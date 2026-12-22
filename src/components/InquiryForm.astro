@@ -13,6 +13,76 @@ const t = LOCALES[lang];
 const c = t.contactUi;
 const f = c.fields;
 const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || "";
+
+const FEEDBACK_BY_LANG = {
+  en: {
+    submitting: "Sending your inquiry...",
+    success: "Thank you! Your inquiry has been received by LUFU. Our team will respond shortly.",
+    validationRequired: "Please fill in all required fields (*) and accept the Privacy Policy.",
+    validationEmail: "Please enter a valid business email address.",
+    payloadTooLarge: "Your message is too long. Please keep it under 10,000 characters.",
+    turnstileRequired: "Please complete the security verification before submitting.",
+    turnstileFailed: "Security verification failed or expired. Please try again.",
+    providerUnavailable: "The inquiry service is currently unavailable. Your entries are preserved — please retry later or copy/download the summary below.",
+    deliveryFailed: "We could not submit your inquiry right now. Your entries are preserved — please retry or copy/download the summary below.",
+    networkError: "Network error while sending. Your entries are preserved — please check your connection and retry, or copy/download the summary below.",
+    copied: "Copied!",
+  },
+  th: {
+    submitting: "กำลังส่งคำขอใบเสนอราคา...",
+    success: "ขอบคุณ! LUFU ได้รับข้อมูลสอบถามของท่านเรียบร้อยแล้ว ทีมงานจะติดต่อกลับโดยเร็ว",
+    validationRequired: "กรุณากรอกข้อมูลในช่องที่จำเป็น (*) ให้ครบถ้วนและยอมรับนโยบายความเป็นส่วนตัว",
+    validationEmail: "กรุณากรอกอีเมลธุรกิจให้ถูกต้อง",
+    payloadTooLarge: "ข้อความยาวเกินกำหนด กรุณาจำกัดไม่เกิน 10,000 ตัวอักษร",
+    turnstileRequired: "กรุณายืนยันความปลอดภัยก่อนส่งแบบฟอร์ม",
+    turnstileFailed: "การยืนยันความปลอดภัยไม่สำเร็จหรือหมดอายุ กรุณาลองใหม่อีกครั้ง",
+    providerUnavailable: "ระบบรับข้อมูลสอบถามไม่พร้อมใช้งานชั่วคราว ข้อมูลที่ท่านกรอกยังคงอยู่ — กรุณาลองใหม่ภายหลังหรือคัดลอก/ดาวน์โหลดสรุปด้านล่าง",
+    deliveryFailed: "ไม่สามารถส่งคำขอได้ในขณะนี้ ข้อมูลที่ท่านกรอกยังคงอยู่ — กรุณาลองใหม่อีกครั้งหรือคัดลอก/ดาวน์โหลดสรุปด้านล่าง",
+    networkError: "เกิดข้อผิดพลาดของเครือข่าย ข้อมูลที่ท่านกรอกยังคงอยู่ — กรุณาตรวจสอบการเชื่อมต่อแล้วลองใหม่ หรือคัดลอก/ดาวน์โหลดสรุปด้านล่าง",
+    copied: "คัดลอกแล้ว!",
+  },
+  hi: {
+    submitting: "आपकी पूछताछ भेजी जा रही है...",
+    success: "धन्यवाद! LUFU को आपकी पूछताछ प्राप्त हो गई है। हमारी टीम शीघ्र ही उत्तर देगी।",
+    validationRequired: "कृपया सभी आवश्यक फ़ील्ड (*) भरें और गोपनीयता नीति स्वीकार करें।",
+    validationEmail: "कृपया एक मान्य बिज़नेस ईमेल पता दर्ज करें।",
+    payloadTooLarge: "आपका संदेश बहुत लंबा है। कृपया इसे 10,000 अक्षरों से कम रखें।",
+    turnstileRequired: "कृपया सबमिट करने से पहले सुरक्षा सत्यापन पूरा करें।",
+    turnstileFailed: "सुरक्षा सत्यापन विफल रहा या समाप्त हो गया। कृपया पुनः प्रयास करें।",
+    providerUnavailable: "पूछताछ सेवा अस्थायी रूप से अनुपलब्ध है। आपका भरा हुआ विवरण सुरक्षित है — कृपया बाद में पुनः प्रयास करें या नीचे सारांश कॉपी/डाउनलोड करें।",
+    deliveryFailed: "अभी आपकी पूछताछ सबमिट नहीं हो सकी। आपका विवरण सुरक्षित है — कृपया पुनः प्रयास करें या नीचे सारांश कॉपी/डाउनलोड करें।",
+    networkError: "भेजते समय नेटवर्क त्रुटि हुई। आपका विवरण सुरक्षित है — कृपया कनेक्शन जांचें और पुनः प्रयास करें, या नीचे सारांश कॉपी/डाउनलोड करें।",
+    copied: "कॉपी हो गया!",
+  },
+  vi: {
+    submitting: "Đang gửi yêu cầu báo giá...",
+    success: "Cảm ơn bạn! LUFU đã nhận được yêu cầu của bạn và sẽ phản hồi trong thời gian sớm nhất.",
+    validationRequired: "Vui lòng điền đầy đủ các trường bắt buộc (*) và đồng ý với Chính sách bảo mật.",
+    validationEmail: "Vui lòng nhập địa chỉ email doanh nghiệp hợp lệ.",
+    payloadTooLarge: "Nội dung tin nhắn quá dài. Vui lòng giữ dưới 10.000 ký tự.",
+    turnstileRequired: "Vui lòng hoàn tất xác minh bảo mật trước khi gửi.",
+    turnstileFailed: "Xác minh bảo mật không thành công hoặc đã hết hạn. Vui lòng thử lại.",
+    providerUnavailable: "Hệ thống tiếp nhận yêu cầu tạm thời không khả dụng. Thông tin bạn đã nhập vẫn được giữ nguyên — vui lòng thử lại sau hoặc sao chép/tải xuống bản tóm tắt bên dưới.",
+    deliveryFailed: "Chưa thể gửi yêu cầu lúc này. Thông tin bạn đã nhập vẫn được giữ nguyên — vui lòng thử lại hoặc sao chép/tải xuống bản tóm tắt bên dưới.",
+    networkError: "Lỗi mạng khi gửi yêu cầu. Thông tin bạn đã nhập vẫn được giữ nguyên — vui lòng kiểm tra kết nối và thử lại, hoặc sao chép/tải xuống bên dưới.",
+    copied: "Đã sao chép!",
+  },
+  es: {
+    submitting: "Enviando su consulta...",
+    success: "¡Gracias! LUFU ha recibido su consulta y nuestro equipo le responderá a la brevedad.",
+    validationRequired: "Por favor, complete todos los campos obligatorios (*) y acepte la Política de Privacidad.",
+    validationEmail: "Por favor, introduzca una dirección de correo electrónico empresarial válida.",
+    payloadTooLarge: "Su mensaje es demasiado largo. Por favor, manténgalo por debajo de 10.000 caracteres.",
+    turnstileRequired: "Por favor, complete la verificación de seguridad antes de enviar.",
+    turnstileFailed: "La verificación de seguridad falló o expiró. Por favor, inténtelo de nuevo.",
+    providerUnavailable: "El servicio de consultas no está disponible temporalmente. Sus datos se conservan — inténtelo más tarde o copie/descargue el resumen abajo.",
+    deliveryFailed: "No pudimos enviar su consulta en este momento. Sus datos se conservan — inténtelo de nuevo o copie/descargue el resumen abajo.",
+    networkError: "Error de red al enviar. Sus datos se conservan — revise su conexión e inténtelo de nuevo, o copie/descargue el resumen abajo.",
+    copied: "¡Copiado!",
+  },
+};
+
+const feedback = FEEDBACK_BY_LANG[lang] || FEEDBACK_BY_LANG.en;
 ---
 <div class="inquiry-paths">
   <button class="inquiry-path" type="button" data-inquiry-path="equipment">
@@ -146,7 +216,7 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || "";
   </form>
 </div>
 
-<script is:inline>
+<script is:inline define:vars={{ feedback, hasTurnstile: Boolean(turnstileSiteKey), copyLabel: f.copyBtn }}>
   (function () {
     var form = document.getElementById("inquiryForm");
     if (!form) return;
@@ -154,6 +224,9 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || "";
     var resultEl = document.getElementById("formResult");
     var resultText = document.getElementById("resultText");
     var submitBtn = document.getElementById("submitBtn");
+    var copyBtn = document.getElementById("copyBtn");
+    var defaultBtnHtml = submitBtn.innerHTML;
+    var isSubmitting = false;
 
     /* Prefill from query string */
     var sp = new URLSearchParams(window.location.search);
@@ -184,6 +257,12 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || "";
       statusEl.textContent = msg;
     }
 
+    function resetTurnstile() {
+      if (typeof window.turnstile !== "undefined" && typeof window.turnstile.reset === "function") {
+        try { window.turnstile.reset(); } catch (_) {}
+      }
+    }
+
     function buildSummary(d) {
       return [
         "LUFU Inquiry Summary",
@@ -202,8 +281,23 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || "";
       ].join("\n");
     }
 
+    function mapServerError(status, body) {
+      var code = body && body.code ? String(body.code) : "";
+      if (code === "MISSING_FIELDS") return { cls: "error", msg: feedback.validationRequired, showFallback: false };
+      if (code === "INVALID_EMAIL") return { cls: "error", msg: feedback.validationEmail, showFallback: false };
+      if (code === "PAYLOAD_TOO_LARGE") return { cls: "error", msg: feedback.payloadTooLarge, showFallback: false };
+      if (code === "TURNSTILE_REQUIRED") return { cls: "error", msg: feedback.turnstileRequired, showFallback: false };
+      if (code === "TURNSTILE_FAILED" || code === "TURNSTILE_ERROR") return { cls: "error", msg: feedback.turnstileFailed, showFallback: false };
+      if (code === "PROVIDER_NOT_CONFIGURED" || status === 501 || status === 503) {
+        return { cls: "notice", msg: feedback.providerUnavailable, showFallback: true };
+      }
+      return { cls: "error", msg: feedback.deliveryFailed, showFallback: true };
+    }
+
     form.addEventListener("submit", function (e) {
       e.preventDefault();
+      if (isSubmitting) return;
+
       var fd = new FormData(form);
       var payload = {
         name: String(fd.get("name") || "").trim(),
@@ -219,50 +313,85 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || "";
         message: String(fd.get("message") || "").trim(),
         website: String(fd.get("website") || "").trim(),
         privacyConsent: document.getElementById("f-consent").checked,
-        turnstileToken: String(fd.get("cf-turnstile-response") || ""),
+        turnstileToken: String(fd.get("cf-turnstile-response") || "").trim(),
         lang: form.getAttribute("data-lang") || "en",
         sourcePage: window.location.pathname,
       };
 
       if (!payload.name || !payload.country || !payload.email || !payload.type || !payload.message || !payload.privacyConsent) {
-        showStatus("error", "Please fill in all required fields (*) and accept the Privacy Policy.");
+        showStatus("error", feedback.validationRequired);
+        return;
+      }
+
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.email)) {
+        showStatus("error", feedback.validationEmail);
+        return;
+      }
+
+      if (payload.message.length > 10000) {
+        showStatus("error", feedback.payloadTooLarge);
+        return;
+      }
+
+      if (hasTurnstile && !payload.turnstileToken) {
+        showStatus("error", feedback.turnstileRequired);
         return;
       }
 
       var summary = buildSummary(payload);
       resultText.textContent = summary;
+
+      isSubmitting = true;
       submitBtn.disabled = true;
+      submitBtn.textContent = feedback.submitting;
+      showStatus("notice", feedback.submitting);
 
       fetch("/api/inquiry", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify(payload),
       })
-        .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, status: r.status, body: j }; }); })
+        .then(function (r) {
+          return r
+            .json()
+            .catch(function () { return null; })
+            .then(function (j) { return { ok: r.ok, status: r.status, body: j }; });
+        })
         .then(function (res) {
-          if (res.ok && res.body && res.body.ok) {
-            showStatus("success", "Thank you! Your inquiry has been sent to LUFU.");
+          if (res.ok && res.body && res.body.ok === true) {
+            showStatus("success", feedback.success);
             resultEl.classList.add("show");
             if (typeof window.gtag === "function") {
               window.gtag("event", "inquiry_submit", { inquiry_type: payload.type, lang: payload.lang });
             }
             form.reset();
+            resetTurnstile();
           } else {
-            showStatus("notice", "Inquiry backend is in staging mode — copy or download your summary below.");
-            resultEl.classList.add("show");
+            var mapped = mapServerError(res.status, res.body);
+            showStatus(mapped.cls, mapped.msg);
+            if (mapped.showFallback) resultEl.classList.add("show");
+            resetTurnstile();
           }
         })
         .catch(function () {
-          showStatus("notice", "Offline/local preview mode — copy or download your inquiry summary below.");
+          showStatus("error", feedback.networkError);
           resultEl.classList.add("show");
+          resetTurnstile();
         })
         .finally(function () {
+          isSubmitting = false;
           submitBtn.disabled = false;
+          submitBtn.innerHTML = defaultBtnHtml;
         });
     });
 
-    document.getElementById("copyBtn").addEventListener("click", function () {
-      if (navigator.clipboard) navigator.clipboard.writeText(resultText.textContent);
+    copyBtn.addEventListener("click", function () {
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(resultText.textContent).then(function () {
+          copyBtn.textContent = feedback.copied;
+          setTimeout(function () { copyBtn.textContent = copyLabel; }, 1800);
+        });
+      }
     });
     document.getElementById("downloadBtn").addEventListener("click", function () {
       var blob = new Blob([resultText.textContent], { type: "text/plain;charset=utf-8" });
