@@ -59,7 +59,7 @@ async function verifyTurnstile(token, secretKey, remoteIp, verifyUrl) {
   }
 }
 
-async function sendViaFormspree(payload, env) {
+async function sendViaFormspree(payload, env, request) {
   const endpoint = cleanStr(env.FORMSPREE_ENDPOINT, 500);
   if (!endpoint || !/^https?:\/\//i.test(endpoint)) {
     return jsonResponse(
@@ -87,14 +87,24 @@ async function sendViaFormspree(payload, env) {
     sourcePage: payload.sourcePage,
   };
 
+  const forwardHeaders = {
+    "Content-Type": "application/json",
+    Accept: "application/json",
+  };
+  const origin = request?.headers?.get("Origin");
+  const referer = request?.headers?.get("Referer");
+  const userAgent = request?.headers?.get("User-Agent");
+  const acceptLang = request?.headers?.get("Accept-Language");
+  if (origin) forwardHeaders["Origin"] = origin;
+  if (referer) forwardHeaders["Referer"] = referer;
+  if (userAgent) forwardHeaders["User-Agent"] = userAgent;
+  if (acceptLang) forwardHeaders["Accept-Language"] = acceptLang;
+
   let res;
   try {
     res = await fetch(endpoint, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Accept: "application/json",
-      },
+      headers: forwardHeaders,
       body: JSON.stringify(body),
     });
   } catch {
@@ -330,7 +340,7 @@ export async function handleInquiryRequest(request, env = {}) {
   // 4. Explicit provider routing (prevents accidental double-sending)
   const provider = cleanStr(env.INQUIRY_PROVIDER, 40).toLowerCase();
   if (provider === "formspree") {
-    return sendViaFormspree(payload, env);
+    return sendViaFormspree(payload, env, request);
   }
   if (provider === "resend") {
     return sendViaResend(payload, env);
