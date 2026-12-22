@@ -1,0 +1,18 @@
+---
+import ProductDetailView from "../../../views/ProductDetailView.astro";
+import { NON_DEFAULT_LANGS, type LangCode } from "../../../lib/i18n";
+import { getProducts } from "../../../lib/sanity";
+export async function getStaticPaths() {
+  const paths = [];
+  for (const lang of NON_DEFAULT_LANGS) {
+    const items = await getProducts(lang);
+    for (const product of items) {
+      paths.push({ params: { lang, slug: product.slug }, props: { product } });
+    }
+  }
+  return paths;
+}
+const { lang } = Astro.params as { lang: LangCode };
+const { product } = Astro.props;
+---
+<ProductDetailView lang={lang} product={product} />

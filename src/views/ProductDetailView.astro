@@ -1,0 +1,79 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import ProductSvg from "../components/ProductSvg.astro";
+import { localePath, type LangCode } from "../lib/i18n";
+import { LOCALES } from "../lib/content";
+import type { ProductItem } from "../lib/types";
+
+export interface Props { lang: LangCode; product: ProductItem; }
+const { lang, product } = Astro.props;
+const t = LOCALES[lang];
+
+const productSchema = {
+  "@type": "Product",
+  name: product.name,
+  sku: product.code,
+  description: product.summary,
+  brand: { "@type": "Brand", name: "LUFU" },
+};
+---
+<BaseLayout
+  lang={lang}
+  routePath={`/products/${product.slug}/`}
+  title={product.seoTitle}
+  description={product.seoDesc}
+  activeNav="products"
+  breadcrumbs={[
+    { name: t.nav.home, path: "/" },
+    { name: t.nav.products, path: "/products/" },
+    { name: product.name, path: `/products/${product.slug}/` },
+  ]}
+  extraSchemas={[productSchema]}
+>
+  <section class="page-hero">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <a href={localePath(lang, "/")}>{t.nav.home}</a><span class="sep">/</span>
+        <a href={localePath(lang, "/products/")}>{t.nav.products}</a><span class="sep">/</span>
+        <span class="cur" aria-current="page">{product.name}</span>
+      </nav>
+      <span class="sec-tag">{product.code} · {product.stage}</span>
+      <h1>{product.name}</h1>
+      <p class="ph-desc">{product.summary}</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <a class="back-link" href={localePath(lang, "/products/")}>← {t.productsUi.backToProducts}</a>
+      <div class="detail-grid" style="margin-top:16px">
+        <div class="detail-img">
+          <ProductSvg kind={product.svgKey} />
+          <div><span class="ph-chip">{t.productsUi.photoPlaceholder}</span></div>
+        </div>
+        <div class="detail-body">
+          <h2>{t.productsUi.keyFunctions}</h2>
+          <ul>
+            {product.keyFunctions.map((fn) => <li>{fn}</li>)}
+          </ul>
+          <h2>{t.productsUi.specHeading}</h2>
+          <table class="spec-table">
+            <tbody>
+              <tr><th>{t.productsUi.application}</th><td>{product.application}</td></tr>
+              <tr><th>{t.productsUi.input}</th><td>{product.input}</td></tr>
+              <tr><th>{t.productsUi.output}</th><td>{product.output}</td></tr>
+              <tr><th>{t.productsUi.capacity}</th><td>{product.capacity}</td></tr>
+              <tr><th>{t.productsUi.power}</th><td>{product.power}</td></tr>
+              <tr><th>{t.productsUi.dimensions}</th><td>{product.dimensions}</td></tr>
+            </tbody>
+          </table>
+          <div style="margin-top:28px">
+            <a class="btn btn-amber" href={`${localePath(lang, "/contact/")}?product=${encodeURIComponent(product.name)}&type=Equipment`}>
+              {t.productsUi.discussMachine} <span class="arr" aria-hidden="true">→</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,195 @@
+---
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import { ACTIVE_LANGS, getLangMeta, localePath, type LangCode } from "../lib/i18n";
+import { LOCALES } from "../lib/content";
+import { getSiteSettings } from "../lib/sanity";
+
+export interface Props {
+  lang: LangCode;
+  routePath: string;
+  title: string;
+  description: string;
+  activeNav?: string;
+  breadcrumbs?: { name: string; path: string }[];
+  extraSchemas?: Record<string, any>[];
+  noindex?: boolean;
+}
+
+const {
+  lang,
+  routePath,
+  title,
+  description,
+  activeNav = "home",
+  breadcrumbs = [],
+  extraSchemas = [],
+  noindex = false,
+} = Astro.props;
+
+const langMeta = getLangMeta(lang);
+const t = LOCALES[lang];
+const settings = await getSiteSettings(lang);
+const siteUrl = (Astro.site?.toString() || "https://www.example.com").replace(/\/$/, "");
+const canonicalUrl = `${siteUrl}${localePath(lang, routePath)}`;
+const gscVerification = import.meta.env.PUBLIC_GSC_VERIFICATION || "";
+const ga4Id = settings.ga4MeasurementId || import.meta.env.PUBLIC_GA4_ID || "";
+
+const orgGraph: Record<string, any>[] = [
+  {
+    "@type": "Organization",
+    name: settings.brandName,
+    url: `${siteUrl}/`,
+    logo: `${siteUrl}/assets/lufu-logo-horizontal.svg`,
+    description: settings.companyIntro,
+  },
+  {
+    "@type": "WebSite",
+    name: settings.brandName,
+    url: `${siteUrl}/`,
+    inLanguage: lang,
+  },
+];
+
+if (breadcrumbs.length > 0) {
+  orgGraph.push({
+    "@type": "BreadcrumbList",
+    itemListElement: breadcrumbs.map((b, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: b.name,
+      item: `${siteUrl}${localePath(lang, b.path)}`,
+    })),
+  });
+}
+
+for (const schema of extraSchemas) {
+  orgGraph.push(schema);
+}
+
+const jsonLd = JSON.stringify({ "@context": "https://schema.org", "@graph": orgGraph });
+---
+<!doctype html>
+<html lang={lang} dir={langMeta.dir}>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="light" />
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16x16.png" />
+  <link rel="shortcut icon" href="/favicon.ico" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon-180x180.png" />
+
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <meta name="robots" content={noindex ? "noindex,follow" : "index,follow"} />
+  {gscVerification && <meta name="google-site-verification" content={gscVerification} />}
+
+  <link rel="canonical" href={canonicalUrl} />
+  {!noindex && ACTIVE_LANGS.map((l) => (
+    <link rel="alternate" hreflang={l.hreflang} href={`${siteUrl}${localePath(l.code, routePath)}`} />
+  ))}
+  {!noindex && <link rel="alternate" hreflang="x-default" href={`${siteUrl}${localePath("en", routePath)}`} />}
+
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="LUFU" />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonicalUrl} />
+  <meta property="og:image" content={`${siteUrl}/assets/hero-stage.webp`} />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content={title} />
+  <meta name="twitter:description" content={description} />
+
+  <script type="application/ld+json" set:html={jsonLd} />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href={langMeta.fontUrl} rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/base.css" />
+  <link rel="stylesheet" href="/assets/theme.css" />
+  <style is:global>
+    /* Compact 1-column 5-language dropdown override for crisp 5-lang launch */
+    .lang-menu { min-width: 210px !important; }
+    .lang-switch.open .lang-menu { grid-template-columns: 1fr !important; }
+    .mobile-langs { grid-template-columns: repeat(3, 1fr) !important; }
+  </style>
+</head>
+<body>
+  <Header lang={lang} routePath={routePath} activeNav={activeNav} settings={settings} />
+
+  <main id="main-content" tabindex="-1">
+    <slot />
+  </main>
+
+  <Footer lang={lang} settings={settings} />
+
+  <div class="mobile-bar">
+    <a class="btn btn-outline" href={localePath(lang, "/products/")}>{t.nav.exploreEquipment}</a>
+    <a class="btn btn-amber" href={localePath(lang, "/contact/")}>{t.nav.getQuote}</a>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/assets/theme.js" defer></script>
+  <script is:inline define:vars={{ ga4Id }}>
+    (function () {
+      var header = document.getElementById("siteHeader");
+      if (header) {
+        window.addEventListener("scroll", function () {
+          header.classList.toggle("scrolled", window.scrollY > 12);
+        }, { passive: true });
+      }
+      var burger = document.getElementById("burger");
+      var mobileNav = document.getElementById("mobileNav");
+      if (burger && mobileNav) {
+        burger.addEventListener("click", function () {
+          var open = mobileNav.classList.toggle("open");
+          burger.setAttribute("aria-expanded", String(open));
+        });
+      }
+      var sw = document.getElementById("langSwitch");
+      var btn = document.getElementById("langBtn");
+      if (sw && btn) {
+        btn.addEventListener("click", function (e) {
+          e.stopPropagation();
+          var open = sw.classList.toggle("open");
+          btn.setAttribute("aria-expanded", String(open));
+        });
+        document.addEventListener("click", function (e) {
+          if (!sw.contains(e.target)) {
+            sw.classList.remove("open");
+            btn.setAttribute("aria-expanded", "false");
+          }
+        });
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape") {
+            sw.classList.remove("open");
+            btn.setAttribute("aria-expanded", "false");
+          }
+        });
+      }
+      /* FAQ accordions */
+      document.querySelectorAll(".faq-q").forEach(function (q) {
+        q.addEventListener("click", function () {
+          var item = q.closest(".faq-item");
+          if (!item) return;
+          var open = item.classList.toggle("open");
+          q.setAttribute("aria-expanded", String(open));
+        });
+      });
+      /* GA4 lazy load only if configured */
+      if (ga4Id && window.localStorage && localStorage.getItem("lufu_analytics_consent") === "granted") {
+        var s = document.createElement("script");
+        s.async = true;
+        s.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(ga4Id);
+        document.head.appendChild(s);
+        window.dataLayer = window.dataLayer || [];
+        window.gtag = function () { window.dataLayer.push(arguments); };
+        window.gtag("js", new Date());
+        window.gtag("config", ga4Id);
+      }
+    })();
+  </script>
+</body>
+</html>

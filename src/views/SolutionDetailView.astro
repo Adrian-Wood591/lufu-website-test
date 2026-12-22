@@ -1,0 +1,65 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import ProductSvg from "../components/ProductSvg.astro";
+import { localePath, type LangCode } from "../lib/i18n";
+import { LOCALES } from "../lib/content";
+import type { SolutionItem } from "../lib/types";
+
+export interface Props { lang: LangCode; solution: SolutionItem; }
+const { lang, solution } = Astro.props;
+const t = LOCALES[lang];
+---
+<BaseLayout
+  lang={lang}
+  routePath={`/solutions/${solution.slug}/`}
+  title={solution.seoTitle}
+  description={solution.seoDesc}
+  activeNav="solutions"
+  breadcrumbs={[
+    { name: t.nav.home, path: "/" },
+    { name: t.nav.solutions, path: "/solutions/" },
+    { name: solution.name, path: `/solutions/${solution.slug}/` },
+  ]}
+>
+  <section class="page-hero">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <a href={localePath(lang, "/")}>{t.nav.home}</a><span class="sep">/</span>
+        <a href={localePath(lang, "/solutions/")}>{t.nav.solutions}</a><span class="sep">/</span>
+        <span class="cur" aria-current="page">{solution.name}</span>
+      </nav>
+      <span class="sec-tag">{solution.latin}</span>
+      <h1>{solution.name}</h1>
+      <p class="ph-desc">{solution.summary}</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <a class="back-link" href={localePath(lang, "/solutions/")}>← {t.solutionsUi.backToSolutions}</a>
+      <div class="sys-panel" style="margin-top:16px">
+        <div style="display:flex;align-items:center;gap:16px;margin-bottom:18px">
+          <ProductSvg kind={solution.svgKey} />
+          <div>
+            <span class="sec-tag" style="margin-bottom:4px">{t.solutionsUi.methodLabel}</span>
+            <h3>{solution.method}</h3>
+          </div>
+        </div>
+        <h4 style="margin-top:24px;font-size:15px;color:var(--green-800)">{t.solutionsUi.flowHeading}</h4>
+        <div class="flow">
+          {solution.steps.map((st, idx) => (
+            <>
+              <span class="step">{st}</span>
+              {idx < solution.steps.length - 1 && <span class="f-arr" aria-hidden="true">→</span>}
+            </>
+          ))}
+        </div>
+        <div style="margin-top:32px">
+          <a class="btn btn-amber" href={`${localePath(lang, "/contact/")}?variety=${encodeURIComponent(solution.name)}&type=Turnkey`}>
+            {t.solutionsUi.discussVariety} <span class="arr" aria-hidden="true">→</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

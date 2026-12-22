@@ -1,0 +1,108 @@
+---
+import { ACTIVE_LANGS, getLangMeta, localePath, type LangCode } from "../lib/i18n";
+import { LOCALES } from "../lib/content";
+import type { SiteSettingsData } from "../lib/types";
+
+export interface Props {
+  lang: LangCode;
+  routePath: string;
+  activeNav: string;
+  settings: SiteSettingsData;
+}
+
+const { lang, routePath, activeNav, settings } = Astro.props;
+const t = LOCALES[lang];
+const curLangMeta = getLangMeta(lang);
+
+const navItems = [
+  { key: "home", label: t.nav.home, path: "/" },
+  { key: "products", label: t.nav.products, path: "/products/" },
+  { key: "solutions", label: t.nav.solutions, path: "/solutions/" },
+  { key: "turnkey", label: t.nav.turnkey, path: "/turnkey-projects/" },
+  { key: "about", label: t.nav.about, path: "/about/" },
+  { key: "resources", label: t.nav.resources, path: "/resources/" },
+  { key: "contact", label: t.nav.contact, path: "/contact/" },
+];
+---
+<div class="util">
+  <div class="wrap">
+    <span class="u-left">{settings.tagline}</span>
+    <span class="u-right">
+      <span>{t.nav.emailLabel}: <span class="ph">{settings.businessEmail}</span></span>
+      <span>{t.nav.whatsappLabel}: <span class="ph">{settings.whatsappNumber}</span></span>
+    </span>
+  </div>
+</div>
+
+<a class="skip-link" href="#main-content">{t.nav.skip}</a>
+
+<header class="site" id="siteHeader">
+  <div class="wrap head-in">
+    <a class="logo" href={localePath(lang, "/")} aria-label="LUFU — home">
+      <img src="/assets/lufu-logo-horizontal.svg" alt="LUFU — Mushroom Technology" class="logo-img" width="173" height="54" />
+    </a>
+
+    <nav class="main" aria-label="Main navigation">
+      <ul>
+        {navItems.map((item) => (
+          <li>
+            <a
+              href={localePath(lang, item.path)}
+              class={activeNav === item.key ? "active" : undefined}
+              aria-current={activeNav === item.key ? "page" : undefined}
+            >
+              {item.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <div class="lang-switch" id="langSwitch">
+      <button class="lang-btn" id="langBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Select language">
+        <Fragment set:html={curLangMeta.flagSvg} />
+        <span>{curLangMeta.shortLabel}</span>
+        <svg width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+          <path d="M3 4.5 6 7.5 9 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </button>
+      <div class="lang-menu" role="menu" aria-label="Language options">
+        {ACTIVE_LANGS.map((l) => (
+          <a
+            class={l.code === lang ? "lang-opt active" : "lang-opt"}
+            href={localePath(l.code, routePath)}
+            hreflang={l.hreflang}
+            aria-current={l.code === lang ? "true" : undefined}
+          >
+            <span class="lang-opt-left">
+              <Fragment set:html={l.flagSvg} />
+              <span>{l.label}</span>
+            </span>
+            <span class="lang-code">{l.shortLabel}</span>
+          </a>
+        ))}
+      </div>
+    </div>
+
+    <a class="btn btn-amber head-cta" href={localePath(lang, "/contact/")}>{t.nav.getQuote}</a>
+
+    <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="mobileNav">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+
+  <nav class="mobile-nav" id="mobileNav" aria-label="Mobile navigation">
+    <div class="mobile-langs" aria-label="Language switcher">
+      {ACTIVE_LANGS.map((l) => (
+        <a href={localePath(l.code, routePath)} class={l.code === lang ? "active" : undefined} hreflang={l.hreflang}>
+          <Fragment set:html={l.flagSvg} />
+          <span>{l.label}</span>
+        </a>
+      ))}
+    </div>
+    {navItems.map((item) => (
+      <a href={localePath(lang, item.path)}>{item.label}</a>
+    ))}
+    <a class="btn btn-amber" href={localePath(lang, "/contact/")}>{t.nav.getQuote}</a>
+  </nav>
+</header>

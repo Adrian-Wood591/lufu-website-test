@@ -1,0 +1,10 @@
+---
+import ArticleDetailView from "../../views/ArticleDetailView.astro";
+import { getArticles } from "../../lib/sanity";
+export async function getStaticPaths() {
+  const items = await getArticles("en");
+  return items.map((article) => ({ params: { slug: article.slug }, props: { article } }));
+}
+const { article } = Astro.props;
+---
+<ArticleDetailView lang="en" article={article} />

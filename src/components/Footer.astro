@@ -1,0 +1,85 @@
+---
+import { localePath, type LangCode } from "../lib/i18n";
+import { LOCALES } from "../lib/content";
+import type { SiteSettingsData } from "../lib/types";
+
+export interface Props {
+  lang: LangCode;
+  settings: SiteSettingsData;
+}
+
+const { lang, settings } = Astro.props;
+const t = LOCALES[lang];
+const year = new Date().getFullYear();
+---
+<footer class="site">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <a class="logo foot-logo" href={localePath(lang, "/")} aria-label="LUFU — back to top">
+          <img src="/assets/lufu-logo-horizontal-white.svg" alt="LUFU — Mushroom Technology" class="logo-img" width="179" height="56" loading="lazy" />
+        </a>
+        <p class="foot-intro">
+          {settings.companyIntro} <span>{settings.companyIntroPlaceholder}</span>
+        </p>
+        <div class="socials" aria-label="Social media (to be added)">
+          <span>LinkedIn <em>[to be added]</em></span>
+          <span>Facebook <em>[to be added]</em></span>
+          <span>Instagram <em>[to be added]</em></span>
+          <span>YouTube <em>[to be added]</em></span>
+        </div>
+      </div>
+
+      <nav aria-label="Footer navigation">
+        <h4>{t.footer.quickLinks}</h4>
+        <ul>
+          <li><a href={localePath(lang, "/")}>{t.nav.home}</a></li>
+          <li><a href={localePath(lang, "/products/")}>{t.nav.products}</a></li>
+          <li><a href={localePath(lang, "/solutions/")}>{t.nav.solutions}</a></li>
+          <li><a href={localePath(lang, "/turnkey-projects/")}>{t.nav.turnkey}</a></li>
+          <li><a href={localePath(lang, "/projects/")}>{t.footer.projectsLink}</a></li>
+          <li><a href={localePath(lang, "/about/")}>{t.nav.about}</a></li>
+          <li><a href={localePath(lang, "/resources/")}>{t.nav.resources}</a></li>
+          <li><a href={localePath(lang, "/contact/")}>{t.nav.contact}</a></li>
+        </ul>
+      </nav>
+
+      <nav aria-label="Product categories">
+        <h4>{t.footer.products}</h4>
+        <ul>
+          {t.products.map((p) => (
+            <li><a href={localePath(lang, `/products/${p.slug}/`)}>{p.name}</a></li>
+          ))}
+          {t.systemsUi.items.slice(0, 3).map((s) => (
+            <li><a href={localePath(lang, "/solutions/")}>{s.title}</a></li>
+          ))}
+        </ul>
+      </nav>
+
+      <div>
+        <h4>{t.footer.solutionsContact}</h4>
+        <ul style="margin-bottom:20px">
+          {t.solutions.slice(0, 4).map((sol) => (
+            <li><a href={localePath(lang, `/solutions/${sol.slug}/`)}>{sol.name}</a></li>
+          ))}
+        </ul>
+        <div class="foot-contact">
+          <div class="fc-row"><span class="fc-k">{t.nav.emailLabel}</span><span class="fc-v">{settings.businessEmail}</span></div>
+          <div class="fc-row"><span class="fc-k">{t.nav.whatsappLabel}</span><span class="fc-v">{settings.whatsappNumber}</span></div>
+          <div class="fc-row"><span class="fc-k">{t.nav.addressLabel}</span><span class="fc-v">{settings.companyAddress}</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot-bar">
+    <div class="wrap">
+      <span>© {year} {t.footer.rights}</span>
+      <nav class="foot-legal" aria-label="Legal">
+        <a href={localePath(lang, "/privacy-policy/")}>{t.footer.privacy}</a>
+        <a href={localePath(lang, "/cookie-policy/")}>{t.footer.cookie}</a>
+        <a href={localePath(lang, "/terms-of-use/")}>{t.footer.terms}</a>
+      </nav>
+    </div>
+  </div>
+</footer>

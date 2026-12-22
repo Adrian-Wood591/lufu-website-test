@@ -1,0 +1,60 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { localePath, type LangCode } from "../lib/i18n";
+import { LOCALES } from "../lib/content";
+import type { ArticleItem } from "../lib/types";
+
+export interface Props { lang: LangCode; article: ArticleItem; }
+const { lang, article } = Astro.props;
+const t = LOCALES[lang];
+
+const articleSchema = {
+  "@type": "Article",
+  headline: article.title,
+  description: article.summary,
+  inLanguage: lang,
+  author: { "@type": "Organization", name: "LUFU" },
+};
+---
+<BaseLayout
+  lang={lang}
+  routePath={`/resources/${article.slug}/`}
+  title={article.seoTitle}
+  description={article.seoDesc}
+  activeNav="resources"
+  breadcrumbs={[
+    { name: t.nav.home, path: "/" },
+    { name: t.nav.resources, path: "/resources/" },
+    { name: article.title, path: `/resources/${article.slug}/` },
+  ]}
+  extraSchemas={[articleSchema]}
+>
+  <section class="page-hero">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <a href={localePath(lang, "/")}>{t.nav.home}</a><span class="sep">/</span>
+        <a href={localePath(lang, "/resources/")}>{t.nav.resources}</a><span class="sep">/</span>
+        <span class="cur" aria-current="page">{article.category}</span>
+      </nav>
+      <span class="sec-tag">{article.category}</span>
+      <h1>{article.title}</h1>
+      <p class="ph-desc">{article.summary}</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap legal-body">
+      <a class="back-link" href={localePath(lang, "/resources/")}>← {t.resourcesUi.backToResources}</a>
+      <div class="sys-panel" style="margin-top:16px">
+        <span class="r-badge" style="margin-top:0;margin-bottom:16px">{article.badge}</span>
+        <h2>{t.resourcesUi.outlineHeading}</h2>
+        <ul style="margin-top:16px;padding-left:20px;display:grid;gap:12px">
+          {article.outline.map((item) => <li>{item}</li>)}
+        </ul>
+        <div style="margin-top:30px">
+          <a class="btn btn-amber" href={localePath(lang, "/contact/")}>{t.finalCta.btn} <span class="arr" aria-hidden="true">→</span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

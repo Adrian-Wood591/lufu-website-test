@@ -1,0 +1,47 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import ProductSvg from "../components/ProductSvg.astro";
+import { localePath, type LangCode } from "../lib/i18n";
+import { LOCALES } from "../lib/content";
+import { getSolutions } from "../lib/sanity";
+
+export interface Props { lang: LangCode; }
+const { lang } = Astro.props;
+const t = LOCALES[lang];
+const solutions = await getSolutions(lang);
+---
+<BaseLayout
+  lang={lang}
+  routePath="/solutions/"
+  title={t.meta.solutionsTitle}
+  description={t.meta.solutionsDesc}
+  activeNav="solutions"
+  breadcrumbs={[{ name: t.nav.home, path: "/" }, { name: t.nav.solutions, path: "/solutions/" }]}
+>
+  <section class="page-hero">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <a href={localePath(lang, "/")}>{t.nav.home}</a><span class="sep">/</span><span class="cur" aria-current="page">{t.nav.solutions}</span>
+      </nav>
+      <span class="sec-tag">{t.solutionsUi.tag}</span>
+      <h1>{t.solutionsUi.h2}</h1>
+      <p class="ph-desc">{t.solutionsUi.lead}</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="varieties">
+        {solutions.map((s) => (
+          <article class={s.isWide ? "variety wide" : "variety"}>
+            <ProductSvg kind={s.svgKey} />
+            <h3>{s.name}</h3>
+            <span class="v-latin">{s.latin}</span>
+            <p>{s.summary}</p>
+            <a class="v-link" href={localePath(lang, `/solutions/${s.slug}/`)}>{t.solutionsUi.explore} <span aria-hidden="true">→</span></a>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

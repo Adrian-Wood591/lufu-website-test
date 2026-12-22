@@ -1,0 +1,46 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { localePath, type LangCode } from "../lib/i18n";
+import { LOCALES } from "../lib/content";
+import { getArticles } from "../lib/sanity";
+
+export interface Props { lang: LangCode; }
+const { lang } = Astro.props;
+const t = LOCALES[lang];
+const articles = await getArticles(lang);
+---
+<BaseLayout
+  lang={lang}
+  routePath="/resources/"
+  title={t.meta.resourcesTitle}
+  description={t.meta.resourcesDesc}
+  activeNav="resources"
+  breadcrumbs={[{ name: t.nav.home, path: "/" }, { name: t.nav.resources, path: "/resources/" }]}
+>
+  <section class="page-hero">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <a href={localePath(lang, "/")}>{t.nav.home}</a><span class="sep">/</span><span class="cur" aria-current="page">{t.nav.resources}</span>
+      </nav>
+      <span class="sec-tag">{t.resourcesUi.tag}</span>
+      <h1>{t.resourcesUi.h2}</h1>
+      <p class="ph-desc">{t.resourcesUi.lead}</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="resources">
+        {articles.map((art) => (
+          <article class="resource">
+            <span class="r-cat">{art.category}</span>
+            <h3>{art.title}</h3>
+            <p>{art.summary}</p>
+            <a class="r-link" href={localePath(lang, `/resources/${art.slug}/`)}>{t.resourcesUi.viewOutline} <span aria-hidden="true">→</span></a>
+            <span class="r-badge">{art.badge}</span>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

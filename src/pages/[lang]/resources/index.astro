@@ -1,0 +1,9 @@
+---
+import ResourcesView from "../../../views/ResourcesView.astro";
+import { NON_DEFAULT_LANGS, type LangCode } from "../../../lib/i18n";
+export function getStaticPaths() {
+  return NON_DEFAULT_LANGS.map((lang) => ({ params: { lang } }));
+}
+const { lang } = Astro.params as { lang: LangCode };
+---
+<ResourcesView lang={lang} />

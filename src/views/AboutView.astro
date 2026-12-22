@@ -1,0 +1,46 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { localePath, type LangCode } from "../lib/i18n";
+import { LOCALES } from "../lib/content";
+
+export interface Props { lang: LangCode; }
+const { lang } = Astro.props;
+const t = LOCALES[lang];
+---
+<BaseLayout
+  lang={lang}
+  routePath="/about/"
+  title={t.meta.aboutTitle}
+  description={t.meta.aboutDesc}
+  activeNav="about"
+  breadcrumbs={[{ name: t.nav.home, path: "/" }, { name: t.nav.about, path: "/about/" }]}
+>
+  <section class="page-hero">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <a href={localePath(lang, "/")}>{t.nav.home}</a><span class="sep">/</span><span class="cur" aria-current="page">{t.nav.about}</span>
+      </nav>
+      <span class="sec-tag">{t.whyUi.tag}</span>
+      <h1>{t.whyUi.h2}</h1>
+      <p class="ph-desc">{t.whyUi.lead}</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="about-ph">
+        <p><strong>{t.whyUi.placeholderStrong}</strong> {t.whyUi.placeholderText}</p>
+      </div>
+      <div class="why-rows">
+        {t.whyUi.rows.map((r) => (
+          <div class="why-row">
+            <span class="w-num">{r.num}</span>
+            <span class="why-ico"><svg width="24" height="24" viewBox="0 0 26 26" fill="none"><circle cx="13" cy="13" r="6" stroke="#fff" stroke-width="2" /><circle cx="13" cy="13" r="2.2" fill="#a6ecc2" /></svg></span>
+            <h3>{r.title}</h3>
+            <p>{r.desc}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

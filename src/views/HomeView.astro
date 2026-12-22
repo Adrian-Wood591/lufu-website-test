@@ -1,0 +1,438 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import ProductSvg from "../components/ProductSvg.astro";
+import { localePath, type LangCode } from "../lib/i18n";
+import { LOCALES } from "../lib/content";
+import { getArticles, getFaqs, getProducts, getSolutions } from "../lib/sanity";
+
+export interface Props {
+  lang: LangCode;
+}
+const { lang } = Astro.props;
+const t = LOCALES[lang];
+const [products, solutions, articles, faqs] = await Promise.all([
+  getProducts(lang),
+  getSolutions(lang),
+  getArticles(lang),
+  getFaqs(lang),
+]);
+
+const faqSchema = {
+  "@type": "FAQPage",
+  mainEntity: faqs.map((f) => ({
+    "@type": "Question",
+    name: f.q,
+    acceptedAnswer: { "@type": "Answer", text: f.a },
+  })),
+};
+---
+<BaseLayout
+  lang={lang}
+  routePath="/"
+  title={t.meta.homeTitle}
+  description={t.meta.homeDesc}
+  activeNav="home"
+  breadcrumbs={[{ name: t.nav.home, path: "/" }]}
+  extraSchemas={[faqSchema]}
+>
+  <!-- Hero -->
+  <section class="hero" id="home">
+    <div class="hero-stage">
+      <img class="hero-img" src="/assets/hero-stage.webp" alt="" width="1600" height="900" fetchpriority="high" />
+      <div class="wrap hero-copy">
+        <span class="hero-eyebrow"><i></i>{t.hero.eyebrow}</span>
+        <h1>{t.hero.h1Part1} <em>&amp;</em> {t.hero.h1Part2}</h1>
+        <p class="hero-sub">{t.hero.sub}</p>
+        <div class="hero-ctas">
+          <a class="btn btn-amber" href={localePath(lang, "/products/")}>{t.hero.ctaPrimary} <span class="arr" aria-hidden="true">→</span></a>
+          <a class="btn btn-outline-w" href={`${localePath(lang, "/contact/")}?type=Turnkey`}>{t.hero.ctaSecondary}</a>
+        </div>
+      </div>
+      <svg class="hills" viewBox="0 0 1440 190" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 118 C160 52 300 38 460 74 C640 114 760 130 940 96 C1120 62 1260 44 1440 84 L1440 190 L0 190 Z" fill="#d7efe0" />
+        <path d="M0 150 L140 104 L300 128 L470 88 L640 122 L810 96 L980 130 L1150 94 L1300 120 L1440 100 L1440 190 L0 190 Z" fill="#3c7c66" />
+        <path d="M0 172 L200 132 L420 154 L620 122 L850 152 L1080 126 L1280 150 L1440 134 L1440 190 L0 190 Z" fill="#316859" />
+      </svg>
+    </div>
+
+    <div class="hero-under">
+      <div class="wrap hero-under-grid">
+        <div class="hero-under-copy">
+          <p class="hero-intro">{t.hero.intro}</p>
+          <dl class="hero-scope">
+            {t.hero.scopes.map((sc) => (
+              <div><dt>{sc.dt}</dt><dd>{sc.dd}</dd></div>
+            ))}
+          </dl>
+        </div>
+        <div class="hero-visual">
+          <div class="blueprint" role="img" aria-label={t.hero.bpTitle}>
+            <div class="bp-label"><span>{t.hero.bpTitle}</span><span>DWG · LUFU-001</span></div>
+            <svg viewBox="0 0 600 296" width="100%" aria-hidden="true">
+              <defs><marker id="ah" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0L7 3L0 6Z" fill="#8be0b0" /></marker></defs>
+              <g font-family="IBM Plex Mono, monospace" font-size="10.5" letter-spacing="0.4">
+                <line x1="16" y1="20" x2="584" y2="20" stroke="rgba(255,255,255,.28)" />
+                <path d="M16 14v12M584 14v12" stroke="rgba(255,255,255,.28)" />
+                <text x="300" y="14" text-anchor="middle" fill="#bce5cc" font-size="10.5">INTEGRATED PRODUCTION LINE — SCHEMATIC</text>
+                <g><rect x="16" y="42" width="168" height="92" rx="12" fill="rgba(255,255,255,.07)" stroke="rgba(255,255,255,.26)" /><text x="28" y="61" text-anchor="start" fill="#8be0b0" font-size="11">01</text><path d="M64 74h72l-13 22H77L64 74Z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round" /><path d="M86 62v12M100 58v16M114 62v12" stroke="#8be0b0" stroke-width="2" stroke-linecap="round" /><text x="100" y="122" text-anchor="middle" fill="#f2fbee">SUBSTRATE PREP.</text></g>
+                <line x1="188" y1="88" x2="210" y2="88" stroke="#8be0b0" stroke-width="2" marker-end="url(#ah)" />
+                <g><rect x="216" y="42" width="168" height="92" rx="12" fill="rgba(255,255,255,.07)" stroke="rgba(255,255,255,.26)" /><text x="228" y="61" text-anchor="start" fill="#8be0b0" font-size="11">02</text><path d="M266 60h68l-15 20h-38L266 60Z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round" /><rect x="285" y="80" width="30" height="22" rx="3" fill="none" stroke="#8be0b0" stroke-width="2" /><text x="300" y="122" text-anchor="middle" fill="#f2fbee">BAG FILLING</text></g>
+                <line x1="388" y1="88" x2="410" y2="88" stroke="#8be0b0" stroke-width="2" marker-end="url(#ah)" />
+                <g><rect x="416" y="42" width="168" height="92" rx="12" fill="rgba(255,255,255,.07)" stroke="rgba(255,255,255,.26)" /><text x="428" y="61" text-anchor="start" fill="#8be0b0" font-size="11">03</text><rect x="464" y="63" width="72" height="32" rx="16" fill="none" stroke="#fff" stroke-width="2" /><circle cx="500" cy="79" r="8" fill="none" stroke="#8be0b0" stroke-width="2" /><path d="M478 95v7M522 95v7" stroke="#fff" stroke-width="2" stroke-linecap="round" /><text x="500" y="122" text-anchor="middle" fill="#f2fbee">STERILIZATION</text></g>
+                <path d="M500 138v28" stroke="#8be0b0" stroke-width="2" marker-end="url(#ah)" />
+                <g><rect x="416" y="172" width="168" height="92" rx="12" fill="rgba(255,255,255,.07)" stroke="rgba(255,255,255,.26)" /><text x="428" y="191" text-anchor="start" fill="#8be0b0" font-size="11">04</text><path d="M500 186v25M490 201l10 10 10-10" fill="none" stroke="#8be0b0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /><rect x="478" y="216" width="44" height="15" rx="3" fill="none" stroke="#fff" stroke-width="2" /><text x="500" y="252" text-anchor="middle" fill="#f2fbee">INOCULATION</text></g>
+                <line x1="412" y1="218" x2="390" y2="218" stroke="#8be0b0" stroke-width="2" marker-end="url(#ah)" />
+                <g><rect x="216" y="172" width="168" height="92" rx="12" fill="rgba(255,255,255,.07)" stroke="rgba(255,255,255,.26)" /><text x="228" y="191" text-anchor="start" fill="#8be0b0" font-size="11">05</text><path d="M254 232V193M346 232V193M254 205h92M254 218h92M254 232h92" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" /><path d="M272 205c2-6 9-9 14-8 4 1 7 4 7 8h-21ZM307 218c2-6 9-9 14-8 4 1 7 4 7 8h-21Z" fill="none" stroke="#8be0b0" stroke-width="2" /><text x="300" y="252" text-anchor="middle" fill="#f2fbee">CULTIVATION</text></g>
+                <line x1="212" y1="218" x2="190" y2="218" stroke="#8be0b0" stroke-width="2" marker-end="url(#ah)" />
+                <g><rect x="16" y="172" width="168" height="92" rx="12" fill="rgba(139,224,176,.14)" stroke="#8be0b0" /><text x="28" y="191" text-anchor="start" fill="#8be0b0" font-size="11">06</text><rect x="64" y="194" width="72" height="34" rx="4" fill="none" stroke="#fff" stroke-width="2" /><path d="M64 208h72M100 194v34" stroke="#8be0b0" stroke-width="2" /><text x="100" y="252" text-anchor="middle" fill="#f2fbee">PACKAGING</text></g>
+                <line x1="16" y1="282" x2="584" y2="282" stroke="rgba(255,255,255,.22)" stroke-dasharray="4 5" />
+                <path d="M16 276v12M216 276v12M416 276v12M584 276v12" stroke="rgba(255,255,255,.22)" />
+              </g>
+            </svg>
+            <div class="bp-photo">
+              <svg width="40" height="40" viewBox="0 0 44 44" fill="none" aria-hidden="true"><rect x="5" y="8" width="34" height="28" rx="3" stroke="#9db8a5" stroke-width="2" /><circle cx="15" cy="18" r="3.4" fill="#9db8a5" /><path d="M7 33l10-8 7 5 5-4 8 7" stroke="#9db8a5" stroke-width="2" stroke-linejoin="round" /></svg>
+              <div><strong>{t.hero.bpPhotoTitle}</strong><span>{t.hero.bpPhotoDesc}</span></div>
+            </div>
+            <div class="bp-caption">
+              <span class="fig">{t.hero.bpFig}</span>
+              <span class="ph-chip">{t.hero.bpChip}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Capability Strip -->
+  <div class="hero-strip" aria-label="LUFU scope of supply">
+    <div class="wrap">
+      {t.hero.strip.map((c) => (
+        <div class="cap"><span class="cap-num">{c.num}</span><h3>{c.title}</h3><p>{c.desc}</p></div>
+      ))}
+    </div>
+  </div>
+
+  <!-- 01 Two Paths -->
+  <section id="paths">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="sec-tag">{t.paths.tag}</span>
+        <h2>{t.paths.h2}</h2>
+        <p>{t.paths.lead}</p>
+      </div>
+      <div class="paths">
+        <article class="path path-a">
+          <span class="p-ghost" aria-hidden="true">A</span>
+          <span class="p-num">{t.paths.a.num}</span>
+          <h3>{t.paths.a.title}</h3>
+          <p class="p-for">{t.paths.a.forText}</p>
+          <p class="p-audience"><strong>{t.paths.a.audienceLabel}</strong>{t.paths.a.audienceText}</p>
+          <span class="p-scope-label">{t.paths.a.scopeLabel}</span>
+          <ul>
+            {t.paths.a.items.map((item) => (
+              <li><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="8" stroke="#45a472" stroke-width="1.6" /><path d="M5.5 9.5 8 12l4.5-6" stroke="#45a472" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>{item}</li>
+            ))}
+          </ul>
+          <p class="p-note"><strong>{t.paths.a.noteLabel}</strong>{t.paths.a.noteText}</p>
+          <a class="btn btn-green" href={localePath(lang, "/products/")}>{t.paths.a.cta} <span class="arr" aria-hidden="true">→</span></a>
+        </article>
+        <article class="path path-b">
+          <span class="p-ghost" aria-hidden="true">B</span>
+          <span class="p-num">{t.paths.b.num}</span>
+          <h3>{t.paths.b.title}</h3>
+          <p class="p-for">{t.paths.b.forText}</p>
+          <p class="p-audience"><strong>{t.paths.b.audienceLabel}</strong>{t.paths.b.audienceText}</p>
+          <span class="p-scope-label">{t.paths.b.scopeLabel}</span>
+          <ul>
+            {t.paths.b.items.map((item) => (
+              <li><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="8" stroke="#9be5ba" stroke-width="1.6" /><path d="M5.5 9.5 8 12l4.5-6" stroke="#9be5ba" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>{item}</li>
+            ))}
+          </ul>
+          <p class="p-note"><strong>{t.paths.b.noteLabel}</strong>{t.paths.b.noteText}</p>
+          <a class="btn btn-amber" href={localePath(lang, "/turnkey-projects/")}>{t.paths.b.cta} <span class="arr" aria-hidden="true">→</span></a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 Core Equipment -->
+  <section class="alt" id="products">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="sec-tag">{t.productsUi.tag}</span>
+        <h2>{t.productsUi.h2}</h2>
+        <p>{t.productsUi.lead}</p>
+      </div>
+      <div class="products">
+        {products.map((p) => (
+          <article class="product">
+            <div class="p-img">
+              <span class="p-stage">{p.stage}</span>
+              <span class="p-code-chip">{p.code}</span>
+              <ProductSvg kind={p.svgKey} />
+              <span class="ph-chip">{t.productsUi.photoPlaceholder}</span>
+            </div>
+            <div class="p-body">
+              <span class="p-code">{p.modelLabel}</span>
+              <h3>{p.name}</h3>
+              <p>{p.summary}</p>
+              <dl class="p-io">
+                <div><dt>{t.productsUi.application}</dt><dd>{p.application}</dd></div>
+                <div><dt>{t.productsUi.input}</dt><dd>{p.input}</dd></div>
+                <div><dt>{t.productsUi.output}</dt><dd>{p.output}</dd></div>
+              </dl>
+              <ul class="p-functions">
+                <li class="pf-label">{t.productsUi.keyFunctions}</li>
+                {p.keyFunctions.map((fn) => <li>{fn}</li>)}
+              </ul>
+              <div class="p-spec">
+                <div><span>{t.productsUi.capacity}</span><strong>{p.capacity}</strong></div>
+                <div><span>{t.productsUi.power}</span><strong>{p.power}</strong></div>
+                <div><span>{t.productsUi.dimensions}</span><strong>{p.dimensions}</strong></div>
+              </div>
+              <div class="p-actions">
+                <a class="btn btn-outline" href={localePath(lang, `/products/${p.slug}/`)}>{t.productsUi.viewDetails}</a>
+                <a class="btn btn-green" href={`${localePath(lang, "/contact/")}?product=${encodeURIComponent(p.name)}&type=Equipment`}>{t.productsUi.requestQuote}</a>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+      <p class="note-line">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="8" stroke="#45a472" stroke-width="1.6" /><path d="M9 8v4.5M9 5.2v.3" stroke="#45a472" stroke-width="1.9" stroke-linecap="round" /></svg>
+        <span>{t.productsUi.note}</span>
+      </p>
+    </div>
+  </section>
+
+  <!-- 03 Solutions by Variety -->
+  <section id="solutions">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="sec-tag">{t.solutionsUi.tag}</span>
+        <h2>{t.solutionsUi.h2}</h2>
+        <p>{t.solutionsUi.lead}</p>
+      </div>
+      <figure class="art-band art-varieties">
+        <img src="/assets/art-varieties.webp" alt="" width="1600" height="580" loading="lazy" />
+      </figure>
+      <div class="varieties">
+        {solutions.map((s) => (
+          <article class={s.isWide ? "variety wide" : "variety"}>
+            <ProductSvg kind={s.svgKey} />
+            <h3>{s.name}</h3>
+            <span class="v-latin">{s.latin}</span>
+            <p>{s.summary}</p>
+            <a class="v-link" href={localePath(lang, `/solutions/${s.slug}/`)}>{t.solutionsUi.explore} <span aria-hidden="true">→</span></a>
+          </article>
+        ))}
+      </div>
+      <p class="note-line">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="8" stroke="#45a472" stroke-width="1.6" /><path d="M9 8v4.5M9 5.2v.3" stroke="#45a472" stroke-width="1.9" stroke-linecap="round" /></svg>
+        <span>{t.solutionsUi.note}</span>
+      </p>
+    </div>
+  </section>
+
+  <!-- 04 Production Systems -->
+  <section class="alt" id="systems">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="sec-tag">{t.systemsUi.tag}</span>
+        <h2>{t.systemsUi.h2}</h2>
+        <p>{t.systemsUi.lead}</p>
+      </div>
+      <div class="systems" data-systems-root>
+        <div class="sys-tabs" role="tablist" aria-label={t.systemsUi.h2}>
+          {t.systemsUi.items.map((sys, idx) => (
+            <button class="sys-tab" type="button" role="tab" aria-selected={idx === 0 ? "true" : "false"} data-sys-idx={idx}>
+              <span class="st-num">{sys.num}</span>
+              <h3>{sys.title}</h3>
+            </button>
+          ))}
+        </div>
+        <div>
+          {t.systemsUi.items.map((sys, idx) => (
+            <div class="sys-panel" role="tabpanel" data-sys-panel={idx} hidden={idx !== 0}>
+              <h3>{sys.title}</h3>
+              <p>{sys.desc}</p>
+              <div class="flow">
+                {sys.steps.map((st, sIdx) => (
+                  <>
+                    <span class="step">{st}</span>
+                    {sIdx < sys.steps.length - 1 && <span class="f-arr" aria-hidden="true">→</span>}
+                  </>
+                ))}
+              </div>
+              <p class="sys-note">{sys.note}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 Why LUFU -->
+  <section id="about">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="sec-tag">{t.whyUi.tag}</span>
+        <h2>{t.whyUi.h2}</h2>
+        <p>{t.whyUi.lead}</p>
+      </div>
+      <figure class="art-band art-valley">
+        <img src="/assets/art-valley.webp" alt="" width="1600" height="686" loading="lazy" />
+      </figure>
+      <div class="about-ph">
+        <svg width="26" height="26" viewBox="0 0 26 26" fill="none" aria-hidden="true"><rect x="3" y="5" width="20" height="16" rx="3" stroke="#45a472" stroke-width="2" /><circle cx="9" cy="11" r="2.2" fill="#45a472" /><path d="M4 19l6-5 4 3 3-2 5 4" stroke="#45a472" stroke-width="2" stroke-linejoin="round" /></svg>
+        <p><strong>{t.whyUi.placeholderStrong}</strong> {t.whyUi.placeholderText}</p>
+      </div>
+      <div class="why-rows">
+        {t.whyUi.rows.map((r) => (
+          <div class="why-row">
+            <span class="w-num">{r.num}</span>
+            <span class="why-ico"><svg width="24" height="24" viewBox="0 0 26 26" fill="none"><circle cx="13" cy="13" r="6" stroke="#fff" stroke-width="2" /><circle cx="13" cy="13" r="2.2" fill="#a6ecc2" /></svg></span>
+            <h3>{r.title}</h3>
+            <p>{r.desc}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 06 Applications & Capabilities -->
+  <section class="alt" id="projects">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="sec-tag">{t.appsUi.tag}</span>
+        <h2>{t.appsUi.h2}</h2>
+        <p>{t.appsUi.lead}</p>
+      </div>
+      <div class="applications">
+        {t.appsUi.items.map((a) => (
+          <article class="application">
+            <span class="a-num">{a.num}</span>
+            <h3>{a.title}</h3>
+            <p>{a.desc}</p>
+            <span class="a-kind">{a.kind}</span>
+          </article>
+        ))}
+      </div>
+      <p class="note-line">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="8" stroke="#45a472" stroke-width="1.6" /><path d="M9 8v4.5M9 5.2v.3" stroke="#45a472" stroke-width="1.9" stroke-linecap="round" /></svg>
+        <span>{t.appsUi.notePrefix} <a href={localePath(lang, "/projects/")} style="font-weight:700;color:var(--green-800)">{t.appsUi.noteLink}</a></span>
+      </p>
+    </div>
+  </section>
+
+  <!-- 07 Project Process -->
+  <section id="turnkey">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="sec-tag">{t.processUi.tag}</span>
+        <h2>{t.processUi.h2}</h2>
+        <p>{t.processUi.lead}</p>
+      </div>
+      <div class="steps">
+        {t.processUi.steps.map((st, idx) => (
+          <div class="step-card">
+            <span class="s-num">{idx + 1}</span>
+            <h3>{st.title}</h3>
+            <p>{st.desc}</p>
+          </div>
+        ))}
+      </div>
+      <div class="scope">
+        <div class="scope-box scope-a">
+          <h3>{t.processUi.scopeATitle}</h3>
+          <ul>
+            {t.processUi.scopeAItems.map((it) => (
+              <li><svg width="17" height="17" viewBox="0 0 18 18" fill="none"><path d="M3 9.5 7 13 15 4.5" stroke="#9be5ba" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg>{it}</li>
+            ))}
+          </ul>
+          <p class="sc-note">{t.processUi.scopeANote}</p>
+        </div>
+        <div class="scope-box scope-b">
+          <h3>{t.processUi.scopeBTitle}</h3>
+          <ul>
+            {t.processUi.scopeBItems.map((it) => (
+              <li><svg width="17" height="17" viewBox="0 0 18 18" fill="none"><path d="M3 9.5 7 13 15 4.5" stroke="#45a472" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg>{it}</li>
+            ))}
+          </ul>
+          <p class="sc-note">{t.processUi.scopeBNote}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 08 Resources -->
+  <section class="alt" id="resources">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="sec-tag">{t.resourcesUi.tag}</span>
+        <h2>{t.resourcesUi.h2}</h2>
+        <p>{t.resourcesUi.lead}</p>
+      </div>
+      <div class="resources">
+        {articles.map((art) => (
+          <article class="resource">
+            <span class="r-cat">{art.category}</span>
+            <h3>{art.title}</h3>
+            <p>{art.summary}</p>
+            <a class="r-link" href={localePath(lang, `/resources/${art.slug}/`)}>{t.resourcesUi.viewOutline} <span aria-hidden="true">→</span></a>
+            <span class="r-badge">{art.badge}</span>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 09 FAQ -->
+  <section id="faq">
+    <div class="wrap faq-wrap">
+      <div>
+        <span class="sec-tag">{t.faqUi.tag}</span>
+        <h2 style="font-size:clamp(28px,3.6vw,42px);font-weight:800">{t.faqUi.h2}</h2>
+        <p style="color:var(--muted);margin-top:14px;font-size:16.5px">{t.faqUi.lead}</p>
+        <a class="btn btn-green" href={localePath(lang, "/contact/")} style="margin-top:26px">{t.faqUi.cta} <span class="arr" aria-hidden="true">→</span></a>
+      </div>
+      <div class="faq-list">
+        {faqs.map((f) => (
+          <div class="faq-item">
+            <button class="faq-q" type="button" aria-expanded="false">{f.q}<span class="fq-ico" aria-hidden="true">+</span></button>
+            <div class="faq-a"><p>{f.a}</p></div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Final CTA -->
+  <section class="final-cta">
+    <div class="wrap">
+      <div>
+        <h2>{t.finalCta.h2}</h2>
+        <p>{t.finalCta.p}</p>
+      </div>
+      <div class="fc-btns">
+        <a class="btn btn-amber" href={localePath(lang, "/contact/")}>{t.finalCta.btn} <span class="arr" aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </section>
+
+  <script is:inline>
+    (function () {
+      var root = document.querySelector("[data-systems-root]");
+      if (!root) return;
+      var tabs = root.querySelectorAll("[data-sys-idx]");
+      var panels = root.querySelectorAll("[data-sys-panel]");
+      tabs.forEach(function (tab) {
+        tab.addEventListener("click", function () {
+          var idx = tab.getAttribute("data-sys-idx");
+          tabs.forEach(function (b) { b.setAttribute("aria-selected", String(b === tab)); });
+          panels.forEach(function (p) { p.hidden = p.getAttribute("data-sys-panel") !== idx; });
+        });
+      });
+    })();
+  </script>
+</BaseLayout>

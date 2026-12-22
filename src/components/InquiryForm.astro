@@ -1,0 +1,275 @@
+---
+import { localePath, type LangCode } from "../lib/i18n";
+import { LOCALES } from "../lib/content";
+import type { SiteSettingsData } from "../lib/types";
+
+export interface Props {
+  lang: LangCode;
+  settings: SiteSettingsData;
+}
+
+const { lang, settings } = Astro.props;
+const t = LOCALES[lang];
+const c = t.contactUi;
+const f = c.fields;
+const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || "";
+---
+<div class="inquiry-paths">
+  <button class="inquiry-path" type="button" data-inquiry-path="equipment">
+    <span class="ip-tag">{c.pathATag}</span>
+    <h3>{c.pathATitle}</h3>
+    <p>{c.pathADesc}</p>
+    <span class="ip-go">{c.pathAGo}</span>
+  </button>
+  <button class="inquiry-path project" type="button" data-inquiry-path="project">
+    <span class="ip-tag">{c.pathBTag}</span>
+    <h3>{c.pathBTitle}</h3>
+    <p>{c.pathBDesc}</p>
+    <span class="ip-go">{c.pathBGo}</span>
+  </button>
+</div>
+
+<div class="inquiry-grid">
+  <div>
+    <div class="contact-card">
+      <h3>{c.cardTitle}</h3>
+      <dl class="contact-rows">
+        <div class="row"><dt>{t.nav.emailLabel}</dt><dd>{settings.businessEmail}</dd></div>
+        <div class="row"><dt>{t.nav.whatsappLabel}</dt><dd>{settings.whatsappNumber}</dd></div>
+        <div class="row"><dt>{t.nav.addressLabel}</dt><dd>{settings.companyAddress}</dd></div>
+        <div class="row"><dt>{t.nav.hoursLabel}</dt><dd>{settings.workingHours}</dd></div>
+      </dl>
+      <div class="proto-note">
+        <svg width="19" height="19" viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="8" stroke="#45a472" stroke-width="1.6" /><path d="M9 8v4.5M9 5.2v.3" stroke="#45a472" stroke-width="1.9" stroke-linecap="round" /></svg>
+        <span><strong>{c.protoNoteStrong}</strong> {c.protoNoteText}</span>
+      </div>
+    </div>
+    <p class="note-line" style="margin-top:22px">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="8" stroke="#45a472" stroke-width="1.6" /><path d="M5.5 9.5 8 12l4.5-6" stroke="#45a472" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
+      <span>{c.helpfulNote}</span>
+    </p>
+  </div>
+
+  <form class="inquiry" id="inquiryForm" novalidate data-lang={lang}>
+    <div class="form-grid">
+      <div class="field">
+        <label for="f-name">{f.name} <span class="req">*</span></label>
+        <input id="f-name" name="name" type="text" autocomplete="name" required />
+      </div>
+      <div class="field">
+        <label for="f-company">{f.company}</label>
+        <input id="f-company" name="company" type="text" autocomplete="organization" />
+      </div>
+      <div class="field">
+        <label for="f-country">{f.country} <span class="req">*</span></label>
+        <input id="f-country" name="country" type="text" autocomplete="country-name" required />
+      </div>
+      <div class="field">
+        <label for="f-email">{f.email} <span class="req">*</span></label>
+        <input id="f-email" name="email" type="email" autocomplete="email" required />
+      </div>
+      <div class="field">
+        <label for="f-phone">{f.phone}</label>
+        <input id="f-phone" name="phone" type="tel" autocomplete="tel" />
+      </div>
+      <div class="field">
+        <label for="f-variety">{f.variety}</label>
+        <input id="f-variety" name="variety" type="text" />
+      </div>
+      <div class="field">
+        <label for="f-type">{f.type} <span class="req">*</span></label>
+        <select id="f-type" name="type" required>
+          <option value="">{f.typeOpt0}</option>
+          <option value="Individual Equipment Inquiry">{f.typeOpt1}</option>
+          <option value="Complete Mushroom Farm / Turnkey Project Inquiry">{f.typeOpt2}</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="f-stage">{f.stage}</label>
+        <select id="f-stage" name="stage">
+          {f.stageOpts.map((opt, idx) => (
+            <option value={idx === 0 ? "" : opt}>{opt}</option>
+          ))}
+        </select>
+      </div>
+      <div class="field">
+        <label for="f-capacity">{f.capacity}</label>
+        <input id="f-capacity" name="capacity" type="text" />
+        <span class="hint">{f.capacityHint}</span>
+      </div>
+      <div class="field full">
+        <label for="f-equipment">{f.equipment}</label>
+        <input id="f-equipment" name="equipment" type="text" />
+        <span class="hint">{f.equipmentHint}</span>
+      </div>
+      <div class="field full">
+        <label for="f-message">{f.message} <span class="req">*</span></label>
+        <textarea id="f-message" name="message" required></textarea>
+      </div>
+    </div>
+
+    <div class="hp-field" aria-hidden="true">
+      <label for="f-website">Website</label>
+      <input id="f-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+    </div>
+
+    {turnstileSiteKey && (
+      <div style="margin-top:20px">
+        <div class="cf-turnstile" data-sitekey={turnstileSiteKey}></div>
+        <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+      </div>
+    )}
+
+    <div class="consent" id="consentBox">
+      <input id="f-consent" name="privacyConsent" type="checkbox" required />
+      <label for="f-consent">
+        {f.consentPrefix} <a href={localePath(lang, "/privacy-policy/")}>{t.footer.privacy}</a>. <span class="req">*</span>
+      </label>
+    </div>
+
+    <div class="form-status" id="formStatus" role="status" aria-live="polite"></div>
+
+    <div class="form-submit">
+      <button class="btn btn-amber" type="submit" id="submitBtn">
+        {f.submit} <span class="arr" aria-hidden="true">→</span>
+      </button>
+      <span class="fs-note">{f.submitNote}</span>
+    </div>
+
+    <div class="form-result" id="formResult" aria-live="polite">
+      <pre id="resultText"></pre>
+      <div class="fr-btns">
+        <button class="btn btn-green" type="button" id="copyBtn">{f.copyBtn}</button>
+        <button class="btn btn-outline" type="button" id="downloadBtn">{f.downloadBtn}</button>
+      </div>
+    </div>
+  </form>
+</div>
+
+<script is:inline>
+  (function () {
+    var form = document.getElementById("inquiryForm");
+    if (!form) return;
+    var statusEl = document.getElementById("formStatus");
+    var resultEl = document.getElementById("formResult");
+    var resultText = document.getElementById("resultText");
+    var submitBtn = document.getElementById("submitBtn");
+
+    /* Prefill from query string */
+    var sp = new URLSearchParams(window.location.search);
+    if (sp.get("product")) document.getElementById("f-equipment").value = sp.get("product");
+    if (sp.get("variety")) document.getElementById("f-variety").value = sp.get("variety");
+    if (sp.get("type")) {
+      var typeSel = document.getElementById("f-type");
+      var val = sp.get("type");
+      if (val.toLowerCase().indexOf("turnkey") >= 0 || val.toLowerCase().indexOf("project") >= 0) {
+        typeSel.value = "Complete Mushroom Farm / Turnkey Project Inquiry";
+      } else {
+        typeSel.value = "Individual Equipment Inquiry";
+      }
+    }
+
+    document.querySelectorAll("[data-inquiry-path]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var path = btn.getAttribute("data-inquiry-path");
+        var typeSel = document.getElementById("f-type");
+        typeSel.value = path === "equipment" ? "Individual Equipment Inquiry" : "Complete Mushroom Farm / Turnkey Project Inquiry";
+        form.scrollIntoView({ behavior: "smooth", block: "start" });
+        document.getElementById("f-name").focus({ preventScroll: true });
+      });
+    });
+
+    function showStatus(cls, msg) {
+      statusEl.className = "form-status show " + cls;
+      statusEl.textContent = msg;
+    }
+
+    function buildSummary(d) {
+      return [
+        "LUFU Inquiry Summary",
+        "--------------------",
+        "Name: " + d.name,
+        "Company: " + (d.company || "-"),
+        "Country: " + d.country,
+        "Email: " + d.email,
+        "Phone/WhatsApp: " + (d.phone || "-"),
+        "Variety: " + (d.variety || "-"),
+        "Type: " + d.type,
+        "Stage: " + (d.stage || "-"),
+        "Capacity: " + (d.capacity || "-"),
+        "Equipment: " + (d.equipment || "-"),
+        "Message:\n" + d.message,
+      ].join("\n");
+    }
+
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var fd = new FormData(form);
+      var payload = {
+        name: String(fd.get("name") || "").trim(),
+        company: String(fd.get("company") || "").trim(),
+        country: String(fd.get("country") || "").trim(),
+        email: String(fd.get("email") || "").trim(),
+        phone: String(fd.get("phone") || "").trim(),
+        variety: String(fd.get("variety") || "").trim(),
+        type: String(fd.get("type") || "").trim(),
+        stage: String(fd.get("stage") || "").trim(),
+        capacity: String(fd.get("capacity") || "").trim(),
+        equipment: String(fd.get("equipment") || "").trim(),
+        message: String(fd.get("message") || "").trim(),
+        website: String(fd.get("website") || "").trim(),
+        privacyConsent: document.getElementById("f-consent").checked,
+        turnstileToken: String(fd.get("cf-turnstile-response") || ""),
+        lang: form.getAttribute("data-lang") || "en",
+        sourcePage: window.location.pathname,
+      };
+
+      if (!payload.name || !payload.country || !payload.email || !payload.type || !payload.message || !payload.privacyConsent) {
+        showStatus("error", "Please fill in all required fields (*) and accept the Privacy Policy.");
+        return;
+      }
+
+      var summary = buildSummary(payload);
+      resultText.textContent = summary;
+      submitBtn.disabled = true;
+
+      fetch("/api/inquiry", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      })
+        .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, status: r.status, body: j }; }); })
+        .then(function (res) {
+          if (res.ok && res.body && res.body.ok) {
+            showStatus("success", "Thank you! Your inquiry has been sent to LUFU.");
+            resultEl.classList.add("show");
+            if (typeof window.gtag === "function") {
+              window.gtag("event", "inquiry_submit", { inquiry_type: payload.type, lang: payload.lang });
+            }
+            form.reset();
+          } else {
+            showStatus("notice", "Inquiry backend is in staging mode — copy or download your summary below.");
+            resultEl.classList.add("show");
+          }
+        })
+        .catch(function () {
+          showStatus("notice", "Offline/local preview mode — copy or download your inquiry summary below.");
+          resultEl.classList.add("show");
+        })
+        .finally(function () {
+          submitBtn.disabled = false;
+        });
+    });
+
+    document.getElementById("copyBtn").addEventListener("click", function () {
+      if (navigator.clipboard) navigator.clipboard.writeText(resultText.textContent);
+    });
+    document.getElementById("downloadBtn").addEventListener("click", function () {
+      var blob = new Blob([resultText.textContent], { type: "text/plain;charset=utf-8" });
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "lufu-inquiry.txt";
+      a.click();
+    });
+  })();
+</script>

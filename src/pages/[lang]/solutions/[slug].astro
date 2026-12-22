@@ -1,0 +1,18 @@
+---
+import SolutionDetailView from "../../../views/SolutionDetailView.astro";
+import { NON_DEFAULT_LANGS, type LangCode } from "../../../lib/i18n";
+import { getSolutions } from "../../../lib/sanity";
+export async function getStaticPaths() {
+  const paths = [];
+  for (const lang of NON_DEFAULT_LANGS) {
+    const items = await getSolutions(lang);
+    for (const solution of items) {
+      paths.push({ params: { lang, slug: solution.slug }, props: { solution } });
+    }
+  }
+  return paths;
+}
+const { lang } = Astro.params as { lang: LangCode };
+const { solution } = Astro.props;
+---
+<SolutionDetailView lang={lang} solution={solution} />

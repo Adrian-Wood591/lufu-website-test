@@ -1,0 +1,68 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import ProductSvg from "../components/ProductSvg.astro";
+import { localePath, type LangCode } from "../lib/i18n";
+import { LOCALES } from "../lib/content";
+import { getProducts } from "../lib/sanity";
+
+export interface Props { lang: LangCode; }
+const { lang } = Astro.props;
+const t = LOCALES[lang];
+const products = await getProducts(lang);
+---
+<BaseLayout
+  lang={lang}
+  routePath="/products/"
+  title={t.meta.productsTitle}
+  description={t.meta.productsDesc}
+  activeNav="products"
+  breadcrumbs={[{ name: t.nav.home, path: "/" }, { name: t.nav.products, path: "/products/" }]}
+>
+  <section class="page-hero">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <a href={localePath(lang, "/")}>{t.nav.home}</a><span class="sep">/</span><span class="cur" aria-current="page">{t.nav.products}</span>
+      </nav>
+      <span class="sec-tag">{t.productsUi.tag}</span>
+      <h1>{t.productsUi.h2}</h1>
+      <p class="ph-desc">{t.productsUi.lead}</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="products">
+        {products.map((p) => (
+          <article class="product">
+            <div class="p-img">
+              <span class="p-stage">{p.stage}</span>
+              <span class="p-code-chip">{p.code}</span>
+              <ProductSvg kind={p.svgKey} />
+              <span class="ph-chip">{t.productsUi.photoPlaceholder}</span>
+            </div>
+            <div class="p-body">
+              <span class="p-code">{p.modelLabel}</span>
+              <h3>{p.name}</h3>
+              <p>{p.summary}</p>
+              <dl class="p-io">
+                <div><dt>{t.productsUi.application}</dt><dd>{p.application}</dd></div>
+                <div><dt>{t.productsUi.input}</dt><dd>{p.input}</dd></div>
+                <div><dt>{t.productsUi.output}</dt><dd>{p.output}</dd></div>
+              </dl>
+              <div class="p-spec">
+                <div><span>{t.productsUi.capacity}</span><strong>{p.capacity}</strong></div>
+                <div><span>{t.productsUi.power}</span><strong>{p.power}</strong></div>
+                <div><span>{t.productsUi.dimensions}</span><strong>{p.dimensions}</strong></div>
+              </div>
+              <div class="p-actions">
+                <a class="btn btn-outline" href={localePath(lang, `/products/${p.slug}/`)}>{t.productsUi.viewDetails}</a>
+                <a class="btn btn-green" href={`${localePath(lang, "/contact/")}?product=${encodeURIComponent(p.name)}&type=Equipment`}>{t.productsUi.requestQuote}</a>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+      <p class="note-line"><span>{t.productsUi.note}</span></p>
+    </div>
+  </section>
+</BaseLayout>

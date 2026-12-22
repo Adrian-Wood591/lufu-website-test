@@ -1,0 +1,44 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { localePath, type LangCode } from "../lib/i18n";
+import { LOCALES } from "../lib/content";
+
+export interface Props { lang: LangCode; }
+const { lang } = Astro.props;
+const t = LOCALES[lang];
+---
+<BaseLayout
+  lang={lang}
+  routePath="/projects/"
+  title={t.meta.projectsTitle}
+  description={t.meta.projectsDesc}
+  activeNav="turnkey"
+  breadcrumbs={[{ name: t.nav.home, path: "/" }, { name: t.footer.projectsLink, path: "/projects/" }]}
+>
+  <section class="page-hero">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <a href={localePath(lang, "/")}>{t.nav.home}</a><span class="sep">/</span><span class="cur" aria-current="page">{t.footer.projectsLink}</span>
+      </nav>
+      <span class="sec-tag">{t.appsUi.tag}</span>
+      <h1>{t.appsUi.h2}</h1>
+      <p class="ph-desc">{t.appsUi.lead}</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="applications">
+        {t.appsUi.items.map((a) => (
+          <article class="application">
+            <span class="a-num">{a.num}</span>
+            <h3>{a.title}</h3>
+            <p>{a.desc}</p>
+            <span class="a-kind">{a.kind}</span>
+          </article>
+        ))}
+      </div>
+      <p class="note-line"><span>{t.appsUi.notePrefix}</span></p>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,18 @@
+---
+import ArticleDetailView from "../../../views/ArticleDetailView.astro";
+import { NON_DEFAULT_LANGS, type LangCode } from "../../../lib/i18n";
+import { getArticles } from "../../../lib/sanity";
+export async function getStaticPaths() {
+  const paths = [];
+  for (const lang of NON_DEFAULT_LANGS) {
+    const items = await getArticles(lang);
+    for (const article of items) {
+      paths.push({ params: { lang, slug: article.slug }, props: { article } });
+    }
+  }
+  return paths;
+}
+const { lang } = Astro.params as { lang: LangCode };
+const { article } = Astro.props;
+---
+<ArticleDetailView lang={lang} article={article} />

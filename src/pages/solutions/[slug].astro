@@ -1,0 +1,10 @@
+---
+import SolutionDetailView from "../../views/SolutionDetailView.astro";
+import { getSolutions } from "../../lib/sanity";
+export async function getStaticPaths() {
+  const items = await getSolutions("en");
+  return items.map((solution) => ({ params: { slug: solution.slug }, props: { solution } }));
+}
+const { solution } = Astro.props;
+---
+<SolutionDetailView lang="en" solution={solution} />
