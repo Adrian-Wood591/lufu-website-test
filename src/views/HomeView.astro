@@ -3,17 +3,16 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import ProductSvg from "../components/ProductSvg.astro";
 import { localePath, type LangCode } from "../lib/i18n";
 import { LOCALES } from "../lib/content";
-import { getArticles, getFaqs, getHomePage, getProducts, getSolutions, getTurnkeySolutions } from "../lib/sanity";
+import { getArticles, getFaqs, getHomePage, getProducts, getSolutions } from "../lib/sanity";
 
 export interface Props {
   lang: LangCode;
 }
 const { lang } = Astro.props;
 const t = LOCALES[lang];
-const [products, solutions, systems, articles, faqs, homeCms] = await Promise.all([
+const [products, solutions, articles, faqs, homeCms] = await Promise.all([
   getProducts(lang),
   getSolutions(lang),
-  getTurnkeySolutions(lang),
   getArticles(lang),
   getFaqs(lang),
   getHomePage(lang),
@@ -249,46 +248,8 @@ const faqSchema = {
     </div>
   </section>
 
-  <!-- 04 Production Systems -->
-  <section class="alt" id="systems">
-    <div class="wrap">
-      <div class="sec-head">
-        <span class="sec-tag">{t.systemsUi.tag}</span>
-        <h2>{t.systemsUi.h2}</h2>
-        <p>{t.systemsUi.lead}</p>
-      </div>
-      <div class="systems" data-systems-root>
-        <div class="sys-tabs" role="tablist" aria-label={t.systemsUi.h2}>
-          {systems.map((sys, idx) => (
-            <button class="sys-tab" type="button" role="tab" aria-selected={idx === 0 ? "true" : "false"} data-sys-idx={idx}>
-              <span class="st-num">{sys.num}</span>
-              <h3>{sys.title}</h3>
-            </button>
-          ))}
-        </div>
-        <div>
-          {systems.map((sys, idx) => (
-            <div class="sys-panel" role="tabpanel" data-sys-panel={idx} hidden={idx !== 0}>
-              <h3>{sys.title}</h3>
-              <p>{sys.desc}</p>
-              <div class="flow">
-                {sys.steps.map((st, sIdx) => (
-                  <>
-                    <span class="step">{st}</span>
-                    {sIdx < sys.steps.length - 1 && <span class="f-arr" aria-hidden="true">→</span>}
-                  </>
-                ))}
-              </div>
-              <p class="sys-note">{sys.note}</p>
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 05 Why LUFU -->
-  <section id="about">
+  <!-- 04 Why LUFU -->
+  <section class="alt" id="about">
     <div class="wrap">
       <div class="sec-head">
         <span class="sec-tag">{t.whyUi.tag}</span>
@@ -434,20 +395,4 @@ const faqSchema = {
       </div>
     </div>
   </section>
-
-  <script is:inline>
-    (function () {
-      var root = document.querySelector("[data-systems-root]");
-      if (!root) return;
-      var tabs = root.querySelectorAll("[data-sys-idx]");
-      var panels = root.querySelectorAll("[data-sys-panel]");
-      tabs.forEach(function (tab) {
-        tab.addEventListener("click", function () {
-          var idx = tab.getAttribute("data-sys-idx");
-          tabs.forEach(function (b) { b.setAttribute("aria-selected", String(b === tab)); });
-          panels.forEach(function (p) { p.hidden = p.getAttribute("data-sys-panel") !== idx; });
-        });
-      });
-    })();
-  </script>
 </BaseLayout>

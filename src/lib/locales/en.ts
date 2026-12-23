@@ -162,7 +162,7 @@ export const EN: LocaleBundle = {
     ],
   },
   whyUi: {
-    tag: "05 — Scope of Work",
+    tag: "04 — Scope of Work",
     h2: "Why Choose LUFU",
     lead: "What LUFU supplies and supports, stated plainly. Company profile, certificates and facility information will be added here once verified.",
     placeholderStrong: "Company introduction to be added.",
@@ -177,7 +177,7 @@ export const EN: LocaleBundle = {
     ],
   },
   appsUi: {
-    tag: "06 — Applications & Capabilities",
+    tag: "05 — Applications & Capabilities",
     h2: "Equipment Applications & Project Capabilities",
     lead: "How LUFU equipment and production systems are applied, shown through process and configuration examples. Illustrative examples are clearly labelled and are not presented as completed customer projects.",
     items: [
@@ -190,7 +190,7 @@ export const EN: LocaleBundle = {
     noteLink: "See applications, examples and the case-study structure →",
   },
   processUi: {
-    tag: "07 — Project Process",
+    tag: "06 — Project Process",
     h2: "How We Support Your Mushroom Farm Project",
     lead: "A clear six-step path from your first inquiry to equipment running in your facility, whether the order is one machine or a complete production line.",
     steps: [
@@ -219,7 +219,7 @@ export const EN: LocaleBundle = {
     scopeBNote: "Depending on project scope, these items may be handled by the customer, local contractors or specialist partners. Responsibilities are identified at proposal stage.",
   },
   resourcesUi: {
-    tag: "08 — Knowledge & Resources",
+    tag: "07 — Knowledge & Resources",
     h2: "Mushroom Farming Knowledge & Industry Insights",
     lead: "Equipment guides and planning resources for growers and investors. Open any guide below to review its structured outline.",
     viewOutline: "View Article Outline",
@@ -227,7 +227,7 @@ export const EN: LocaleBundle = {
     backToResources: "Back to All Resources",
   },
   faqUi: {
-    tag: "09 — FAQ",
+    tag: "08 — FAQ",
     h2: "Questions Buyers Ask Us First",
     lead: "Short, factual answers. Anything that depends on your variety, capacity or facility is confirmed during the quotation discussion.",
     cta: "Ask Your Question",

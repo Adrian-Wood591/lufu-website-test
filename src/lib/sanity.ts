@@ -214,6 +214,18 @@ export async function getProducts(lang: LangCode): Promise<ProductItem[]> {
 
 export async function getSolutions(lang: LangCode): Promise<SolutionItem[]> {
   const local = LOCAL_SOLUTIONS[lang];
+  const allProducts = await getProducts(lang);
+  const productBySlug = new Map(allProducts.map((p) => [p.slug, p]));
+  const defaultRecommended = allProducts.map((p) => ({
+    slug: p.slug,
+    code: p.code,
+    name: p.name,
+    stage: p.stage,
+    svgKey: p.svgKey,
+    imageUrl: p.imageUrl,
+    imageAlt: p.imageAlt,
+  }));
+
   const docs = await fetchCached<any[]>(
     "solutions",
     `*[_type == "solution" && !(_id in path("drafts.**"))] | order(order asc) {
@@ -221,10 +233,19 @@ export async function getSolutions(lang: LangCode): Promise<SolutionItem[]> {
       "varietyLatin": variety->latinName,
       "imageUrl": coverImage.asset->url,
       "imageAlt": coverImage.alt,
-      "recommendedProductsRef": recommendedProducts[]->{ "slug": slug.current, code, name }
+      "recommendedProductsRef": recommendedProducts[]->{
+        "slug": slug.current,
+        code,
+        name,
+        stage,
+        "imageUrl": mainImage.asset->url,
+        "imageAlt": mainImage.alt
+      }
     }`
   );
-  if (!Array.isArray(docs) || docs.length === 0) return local;
+  if (!Array.isArray(docs) || docs.length === 0) {
+    return local.map((item) => ({ ...item, recommendedProducts: defaultRecommended }));
+  }
 
   const bySlug = new Map<string, any>();
   for (const d of docs) {
@@ -238,8 +259,20 @@ export async function getSolutions(lang: LangCode): Promise<SolutionItem[]> {
     const recommendedProducts = Array.isArray(d.recommendedProductsRef)
       ? d.recommendedProductsRef
           .filter((r: any) => r && r.slug)
-          .map((r: any) => ({ slug: r.slug, code: r.code || "", name: pickLocalized(r.name, lang, r.slug) }))
-      : undefined;
+          .map((r: any) => {
+            const matched = productBySlug.get(r.slug);
+            const pName = pickLocalized(r.name, lang, matched?.name || r.slug);
+            return {
+              slug: r.slug,
+              code: r.code || matched?.code || "",
+              name: pName,
+              stage: pickLocalized(r.stage, lang, matched?.stage || ""),
+              svgKey: matched?.svgKey || "bagging",
+              imageUrl: r.imageUrl || matched?.imageUrl,
+              imageAlt: r.imageAlt ? pickLocalized(r.imageAlt, lang, pName) : matched?.imageAlt || pName,
+            };
+          })
+      : [];
     return {
       slug,
       svgKey: fallback?.svgKey || "other",
@@ -253,7 +286,7 @@ export async function getSolutions(lang: LangCode): Promise<SolutionItem[]> {
           : fallback?.steps || [],
       imageUrl: d.imageUrl || undefined,
       imageAlt: d.imageAlt ? pickLocalized(d.imageAlt, lang, name) : name,
-      recommendedProducts: recommendedProducts && recommendedProducts.length > 0 ? recommendedProducts : undefined,
+      recommendedProducts: recommendedProducts.length > 0 ? recommendedProducts : defaultRecommended,
       seoTitle: pickLocalized(d.seo?.seoTitle || d.seoTitle, lang, fallback?.seoTitle || `${name} | LUFU`),
       seoDesc: pickLocalized(d.seo?.seoDescription || d.seoDescription, lang, fallback?.seoDesc || pickLocalized(d.summary, lang, "")),
       isWide: typeof d.isWide === "boolean" ? d.isWide : Boolean(fallback?.isWide),
@@ -262,7 +295,7 @@ export async function getSolutions(lang: LangCode): Promise<SolutionItem[]> {
 
   const merged = local.map((item) => {
     const d = bySlug.get(item.slug);
-    return d ? mapDoc(d, item) : item;
+    return d ? mapDoc(d, item) : { ...item, recommendedProducts: defaultRecommended };
   });
 
   const localSlugs = new Set(local.map((i) => i.slug));

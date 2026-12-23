@@ -70,9 +70,6 @@ const year = new Date().getFullYear();
           {t.products.map((p) => (
             <li><a href={localePath(lang, `/products/${p.slug}/`)}>{p.name}</a></li>
           ))}
-          {t.systemsUi.items.slice(0, 3).map((s) => (
-            <li><a href={localePath(lang, "/solutions/")}>{s.title}</a></li>
-          ))}
         </ul>
       </nav>
 

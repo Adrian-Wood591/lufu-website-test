@@ -134,7 +134,7 @@ export const VI: LocaleBundle = {
     ],
   },
   whyUi: {
-    tag: "05 — Phạm vi năng lực",
+    tag: "04 — Phạm vi năng lực",
     h2: "Tại sao chọn LUFU",
     lead: "Những gì LUFU cung cấp và hỗ trợ được trình bày minh bạch. Hồ sơ năng lực, chứng chỉ và hình ảnh nhà máy sẽ bổ sung sau khi xác thực.",
     placeholderStrong: "Sẽ bổ sung giới thiệu công ty.",
@@ -149,7 +149,7 @@ export const VI: LocaleBundle = {
     ],
   },
   appsUi: {
-    tag: "06 — Ứng dụng & Năng lực",
+    tag: "05 — Ứng dụng & Năng lực",
     h2: "Ứng dụng thiết bị & Năng lực dự án",
     lead: "Minh họa cách thiết bị và hệ thống LUFU vận hành trong thực tế thông qua các ví dụ quy trình và cấu hình tham khảo.",
     items: [
@@ -162,7 +162,7 @@ export const VI: LocaleBundle = {
     noteLink: "Xem ứng dụng, ví dụ và cấu trúc hồ sơ dự án →",
   },
   processUi: {
-    tag: "07 — Quy trình dự án",
+    tag: "06 — Quy trình dự án",
     h2: "Quy trình hỗ trợ dự án trang trại nấm của bạn",
     lead: "6 bước rõ ràng từ lúc gửi yêu cầu đầu tiên đến khi thiết bị vận hành ổn định tại trang trại của bạn.",
     steps: [
@@ -181,7 +181,7 @@ export const VI: LocaleBundle = {
     scopeBNote: "Tùy quy mô dự án, các hạng mục này do chủ đầu tư hoặc nhà thầu địa phương thực hiện và được phân định rõ ngay từ bước đề xuất.",
   },
   resourcesUi: {
-    tag: "08 — Kiến thức & Tài liệu",
+    tag: "07 — Kiến thức & Tài liệu",
     h2: "Kiến thức trồng nấm & Thông tin ngành",
     lead: "Cẩm nang chọn thiết bị và lập kế hoạch trang trại dành cho chủ trại và nhà đầu tư. Mở từng bài để xem đề cương chi tiết.",
     viewOutline: "Xem đề cương bài viết",
@@ -189,7 +189,7 @@ export const VI: LocaleBundle = {
     backToResources: "Quay lại tất cả tài liệu",
   },
   faqUi: {
-    tag: "09 — Câu hỏi thường gặp",
+    tag: "08 — Câu hỏi thường gặp",
     h2: "Những câu hỏi khách hàng thường đặt đầu tiên",
     lead: "Câu trả lời ngắn gọn, thực tế. Các thông số phụ thuộc giống nấm hoặc công suất sẽ được xác nhận chi tiết khi báo giá.",
     cta: "Gửi câu hỏi của bạn",

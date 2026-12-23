@@ -87,6 +87,16 @@ export interface ProjectCaseItem {
   seoDesc: string;
 }
 
+export interface RecommendedProductCard {
+  slug: string;
+  code: string;
+  name: string;
+  stage: string;
+  svgKey: "bagging" | "ringcap" | "packaging";
+  imageUrl?: string;
+  imageAlt?: string;
+}
+
 export interface SolutionItem {
   slug: string;
   svgKey: "shiitake" | "oyster" | "wood-ear" | "enoki" | "white-button" | "tremella" | "other";
@@ -97,7 +107,7 @@ export interface SolutionItem {
   steps: string[];
   imageUrl?: string;
   imageAlt?: string;
-  recommendedProducts?: { slug: string; name: string; code: string }[];
+  recommendedProducts?: RecommendedProductCard[];
   seoTitle: string;
   seoDesc: string;
   isWide?: boolean;

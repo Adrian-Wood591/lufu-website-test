@@ -134,7 +134,7 @@ export const ES: LocaleBundle = {
     ],
   },
   whyUi: {
-    tag: "05 — Alcance de Trabajo",
+    tag: "04 — Alcance de Trabajo",
     h2: "Por Qué Elegir LUFU",
     lead: "Lo que LUFU suministra y respalda, expresado con total transparencia. El perfil corporativo, certificados y fotos de fábrica se publicarán una vez verificados.",
     placeholderStrong: "Presentación de la empresa por añadir.",
@@ -149,7 +149,7 @@ export const ES: LocaleBundle = {
     ],
   },
   appsUi: {
-    tag: "06 — Aplicaciones y Capacidades",
+    tag: "05 — Aplicaciones y Capacidades",
     h2: "Aplicaciones de Equipos y Capacidades de Proyecto",
     lead: "Ejemplos ilustrativos de procesos y configuraciones que muestran cómo se aplican los equipos LUFU.",
     items: [
@@ -162,7 +162,7 @@ export const ES: LocaleBundle = {
     noteLink: "Ver aplicaciones, ejemplos y estructura de casos →",
   },
   processUi: {
-    tag: "07 — Proceso del Proyecto",
+    tag: "06 — Proceso del Proyecto",
     h2: "Cómo Apoyamos su Proyecto de Granja de Hongos",
     lead: "Un camino claro en seis pasos desde su primera consulta hasta los equipos operando en su planta.",
     steps: [
@@ -181,7 +181,7 @@ export const ES: LocaleBundle = {
     scopeBNote: "Según el proyecto, estos rubros corresponden al cliente o contratistas locales y se aclaran en la propuesta.",
   },
   resourcesUi: {
-    tag: "08 — Conocimiento y Recursos",
+    tag: "07 — Conocimiento y Recursos",
     h2: "Conocimiento y Guías del Sector de Hongos",
     lead: "Guías técnicas y recursos de planificación para productores e inversionistas. Abra cada guía para ver su estructura.",
     viewOutline: "Ver Esquema del Artículo",
@@ -189,7 +189,7 @@ export const ES: LocaleBundle = {
     backToResources: "Volver a Todos los Recursos",
   },
   faqUi: {
-    tag: "09 — Preguntas Frecuentes",
+    tag: "08 — Preguntas Frecuentes",
     h2: "Preguntas Más Frecuentes de los Compradores",
     lead: "Respuestas breves y directas. Los detalles específicos de su especie, capacidad o planta se confirman durante la cotización.",
     cta: "Haga su Consulta",
