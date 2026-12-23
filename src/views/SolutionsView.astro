@@ -34,7 +34,18 @@ const solutions = await getSolutions(lang);
       <div class="varieties">
         {solutions.map((s) => (
           <article class={s.isWide ? "variety wide" : "variety"}>
-            <ProductSvg kind={s.svgKey} />
+            {s.imageUrl ? (
+              <div class="v-ico" style="padding:0;overflow:hidden;border-radius:16px;width:64px;height:64px;">
+                <img
+                  src={`${s.imageUrl}?auto=format&w=240&h=240&fit=crop&q=85`}
+                  alt={s.imageAlt || s.name}
+                  loading="lazy"
+                  style="width:100%;height:100%;object-fit:cover;display:block;"
+                />
+              </div>
+            ) : (
+              <ProductSvg kind={s.svgKey} />
+            )}
             <h3>{s.name}</h3>
             <span class="v-latin">{s.latin}</span>
             <p>{s.summary}</p>

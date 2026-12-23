@@ -231,8 +231,8 @@ export async function getSolutions(lang: LangCode): Promise<SolutionItem[]> {
     `*[_type == "solution" && !(_id in path("drafts.**"))] | order(order asc) {
       ...,
       "varietyLatin": variety->latinName,
-      "imageUrl": coverImage.asset->url,
-      "imageAlt": coverImage.alt,
+      "imageUrl": coalesce(coverImage.asset->url, variety->coverImage.asset->url),
+      "imageAlt": coalesce(coverImage.alt, variety->coverImage.alt),
       "recommendedProductsRef": recommendedProducts[]->{
         "slug": slug.current,
         code,
