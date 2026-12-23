@@ -21,124 +21,208 @@ const token = import.meta.env.SANITY_READ_TOKEN || process.env.SANITY_READ_TOKEN
 
 export const isSanityConfigured = Boolean(projectId && projectId !== "your-project-id");
 
+// useCdn: false ensures webhook-triggered static builds always fetch the latest published content immediately.
 export const sanityClient = isSanityConfigured
   ? createClient({
       projectId,
       dataset,
       apiVersion,
-      useCdn: true,
+      useCdn: false,
+      perspective: "published",
       token,
     })
   : null;
 
+// Per-build in-memory cache so building 121 static pages only queries Sanity once per content type.
+const queryCache = new Map<string, Promise<any>>();
+
+function fetchCached<T>(key: string, groq: string): Promise<T | null> {
+  if (!sanityClient) return Promise.resolve(null);
+  if (!queryCache.has(key)) {
+    queryCache.set(
+      key,
+      sanityClient.fetch<T>(groq).catch(() => null)
+    );
+  }
+  return queryCache.get(key)!;
+}
+
 export async function getSiteSettings(lang: LangCode): Promise<SiteSettingsData> {
   const local = LOCAL_SITE_SETTINGS[lang];
-  if (!sanityClient) return local;
-  try {
-    const doc = await sanityClient.fetch(`*[_type == "siteSettings"][0]`);
-    if (!doc) return local;
-    return {
-      ...local,
-      businessEmail: doc.businessEmail || local.businessEmail,
-      whatsappNumber: doc.whatsappNumber || local.whatsappNumber,
-      companyAddress: doc.companyAddress || local.companyAddress,
-      workingHours: doc.workingHours || local.workingHours,
-      companyIntro: pickLocalized(doc.companyIntro, lang, local.companyIntro),
-      ga4MeasurementId: doc.ga4MeasurementId || local.ga4MeasurementId,
-    };
-  } catch {
-    return local;
-  }
+  const doc = await fetchCached<any>(
+    "siteSettings",
+    `*[_type == "siteSettings" && !(_id in path("drafts.**"))][0]`
+  );
+  if (!doc) return local;
+  return {
+    ...local,
+    businessEmail: doc.businessEmail || local.businessEmail,
+    whatsappNumber: doc.whatsappNumber || local.whatsappNumber,
+    companyAddress: doc.companyAddress || local.companyAddress,
+    workingHours: doc.workingHours || local.workingHours,
+    companyIntro: pickLocalized(doc.companyIntro, lang, local.companyIntro),
+    ga4MeasurementId: doc.ga4MeasurementId || local.ga4MeasurementId,
+  };
 }
 
 export async function getProducts(lang: LangCode): Promise<ProductItem[]> {
   const local = LOCAL_PRODUCTS[lang];
-  if (!sanityClient) return local;
-  try {
-    const docs = await sanityClient.fetch(`*[_type == "product"] | order(order asc)`);
-    if (!Array.isArray(docs) || docs.length === 0) return local;
-    return docs.map((d: any, idx: number) => ({
-      slug: d.slug?.current || `product-${idx + 1}`,
-      code: d.code || `EQ-0${idx + 1}`,
-      svgKey: idx === 0 ? "bagging" : idx === 1 ? "ringcap" : "packaging",
-      stage: pickLocalized(d.stage, lang, local[idx]?.stage || ""),
-      modelLabel: d.model || local[idx]?.modelLabel || "To be confirmed",
-      name: pickLocalized(d.name, lang, local[idx]?.name || ""),
-      summary: pickLocalized(d.summary, lang, local[idx]?.summary || ""),
-      application: pickLocalized(d.application, lang, local[idx]?.application || ""),
-      input: pickLocalized(d.input, lang, local[idx]?.input || ""),
-      output: pickLocalized(d.output, lang, local[idx]?.output || ""),
-      keyFunctions: local[idx]?.keyFunctions || [],
-      capacity: d.capacity || local[idx]?.capacity || "To be confirmed",
-      power: d.power || local[idx]?.power || "To be confirmed",
-      dimensions: d.dimensions || local[idx]?.dimensions || "To be confirmed",
-      seoTitle: pickLocalized(d.seoTitle, lang, local[idx]?.seoTitle || ""),
-      seoDesc: pickLocalized(d.seoDescription, lang, local[idx]?.seoDesc || ""),
-    }));
-  } catch {
-    return local;
+  const docs = await fetchCached<any[]>(
+    "products",
+    `*[_type == "product" && !(_id in path("drafts.**"))] | order(order asc) {
+      ...,
+      "imageUrl": mainImage.asset->url,
+      "imageAlt": mainImage.alt
+    }`
+  );
+  if (!Array.isArray(docs) || docs.length === 0) return local;
+
+  const bySlug = new Map<string, any>();
+  for (const d of docs) {
+    const slug = d?.slug?.current;
+    if (slug) bySlug.set(slug, d);
   }
+
+  // Merge by slug so Phase 1 single-product pilot overrides ONLY that product while keeping others intact.
+  const merged: ProductItem[] = local.map((item) => {
+    const d = bySlug.get(item.slug);
+    if (!d) return item;
+    const keyFunctions =
+      Array.isArray(d.keyFunctions) && d.keyFunctions.length > 0
+        ? d.keyFunctions
+            .map((fn: any, i: number) => pickLocalized(fn, lang, item.keyFunctions[i] || ""))
+            .filter(Boolean)
+        : item.keyFunctions;
+
+    return {
+      ...item,
+      code: d.code || item.code,
+      stage: pickLocalized(d.stage, lang, item.stage),
+      modelLabel: d.model || item.modelLabel,
+      name: pickLocalized(d.name, lang, item.name),
+      summary: pickLocalized(d.summary, lang, item.summary),
+      application: pickLocalized(d.application, lang, item.application),
+      input: pickLocalized(d.input, lang, item.input),
+      output: pickLocalized(d.output, lang, item.output),
+      keyFunctions: keyFunctions.length > 0 ? keyFunctions : item.keyFunctions,
+      capacity: d.capacity || item.capacity,
+      power: d.power || item.power,
+      dimensions: d.dimensions || item.dimensions,
+      imageUrl: d.imageUrl || item.imageUrl,
+      imageAlt: d.imageAlt ? pickLocalized(d.imageAlt, lang, item.name) : item.imageAlt,
+      seoTitle: pickLocalized(d.seoTitle, lang, item.seoTitle),
+      seoDesc: pickLocalized(d.seoDescription, lang, item.seoDesc),
+    };
+  });
+
+  // Also include any brand-new products created in Sanity that do not exist in local fallback
+  const localSlugs = new Set(local.map((i) => i.slug));
+  for (const d of docs) {
+    const slug = d?.slug?.current;
+    if (!slug || localSlugs.has(slug)) continue;
+    const name = pickLocalized(d.name, lang, slug);
+    merged.push({
+      slug,
+      code: d.code || "EQ",
+      svgKey: "bagging",
+      stage: pickLocalized(d.stage, lang, ""),
+      modelLabel: d.model || "To be confirmed",
+      name,
+      summary: pickLocalized(d.summary, lang, ""),
+      application: pickLocalized(d.application, lang, ""),
+      input: pickLocalized(d.input, lang, ""),
+      output: pickLocalized(d.output, lang, ""),
+      keyFunctions: Array.isArray(d.keyFunctions)
+        ? d.keyFunctions.map((fn: any) => pickLocalized(fn, lang, "")).filter(Boolean)
+        : [],
+      capacity: d.capacity || "To be confirmed",
+      power: d.power || "To be confirmed",
+      dimensions: d.dimensions || "To be confirmed",
+      imageUrl: d.imageUrl || undefined,
+      imageAlt: d.imageAlt ? pickLocalized(d.imageAlt, lang, name) : undefined,
+      seoTitle: pickLocalized(d.seoTitle, lang, `${name} | LUFU`),
+      seoDesc: pickLocalized(d.seoDescription, lang, pickLocalized(d.summary, lang, "")),
+    });
+  }
+
+  return merged;
 }
 
 export async function getSolutions(lang: LangCode): Promise<SolutionItem[]> {
   const local = LOCAL_SOLUTIONS[lang];
-  if (!sanityClient) return local;
-  try {
-    const docs = await sanityClient.fetch(`*[_type == "solution"] | order(order asc)`);
-    if (!Array.isArray(docs) || docs.length === 0) return local;
-    return docs.map((d: any, idx: number) => ({
-      slug: d.slug?.current || local[idx]?.slug || `solution-${idx + 1}`,
-      svgKey: local[idx]?.svgKey || "other",
-      name: pickLocalized(d.name, lang, local[idx]?.name || ""),
-      latin: d.latinName || local[idx]?.latin || "",
-      summary: pickLocalized(d.summary, lang, local[idx]?.summary || ""),
-      method: pickLocalized(d.cultivationMethod, lang, local[idx]?.method || ""),
-      steps: Array.isArray(d.processSteps) && d.processSteps.length
-        ? d.processSteps.map((s: any) => pickLocalized(s, lang, ""))
-        : local[idx]?.steps || [],
-      seoTitle: pickLocalized(d.seoTitle, lang, local[idx]?.seoTitle || ""),
-      seoDesc: pickLocalized(d.seoDescription, lang, local[idx]?.seoDesc || ""),
-      isWide: Boolean(local[idx]?.isWide),
-    }));
-  } catch {
-    return local;
+  const docs = await fetchCached<any[]>(
+    "solutions",
+    `*[_type == "solution" && !(_id in path("drafts.**"))] | order(order asc)`
+  );
+  if (!Array.isArray(docs) || docs.length === 0) return local;
+
+  const bySlug = new Map<string, any>();
+  for (const d of docs) {
+    const slug = d?.slug?.current;
+    if (slug) bySlug.set(slug, d);
   }
+
+  return local.map((item) => {
+    const d = bySlug.get(item.slug);
+    if (!d) return item;
+    return {
+      ...item,
+      name: pickLocalized(d.name, lang, item.name),
+      latin: d.latinName || item.latin,
+      summary: pickLocalized(d.summary, lang, item.summary),
+      method: pickLocalized(d.cultivationMethod, lang, item.method),
+      steps:
+        Array.isArray(d.processSteps) && d.processSteps.length > 0
+          ? d.processSteps.map((s: any) => pickLocalized(s, lang, "")).filter(Boolean)
+          : item.steps,
+      seoTitle: pickLocalized(d.seoTitle, lang, item.seoTitle),
+      seoDesc: pickLocalized(d.seoDescription, lang, item.seoDesc),
+    };
+  });
 }
 
 export async function getArticles(lang: LangCode): Promise<ArticleItem[]> {
   const local = LOCAL_ARTICLES[lang];
-  if (!sanityClient) return local;
-  try {
-    const docs = await sanityClient.fetch(`*[_type == "article"] | order(publishedAt desc)`);
-    if (!Array.isArray(docs) || docs.length === 0) return local;
-    return docs.map((d: any, idx: number) => ({
-      slug: d.slug?.current || local[idx]?.slug || `article-${idx + 1}`,
-      category: pickLocalized(d.category, lang, local[idx]?.category || ""),
-      title: pickLocalized(d.title, lang, local[idx]?.title || ""),
-      summary: pickLocalized(d.summary, lang, local[idx]?.summary || ""),
-      badge: pickLocalized(d.statusBadge, lang, local[idx]?.badge || ""),
-      outline: Array.isArray(d.outline) && d.outline.length
-        ? d.outline.map((o: any) => pickLocalized(o, lang, ""))
-        : local[idx]?.outline || [],
-      seoTitle: pickLocalized(d.seoTitle, lang, local[idx]?.seoTitle || ""),
-      seoDesc: pickLocalized(d.seoDescription, lang, local[idx]?.seoDesc || ""),
-    }));
-  } catch {
-    return local;
+  const docs = await fetchCached<any[]>(
+    "articles",
+    `*[_type == "article" && !(_id in path("drafts.**"))] | order(publishedAt desc)`
+  );
+  if (!Array.isArray(docs) || docs.length === 0) return local;
+
+  const bySlug = new Map<string, any>();
+  for (const d of docs) {
+    const slug = d?.slug?.current;
+    if (slug) bySlug.set(slug, d);
   }
+
+  return local.map((item) => {
+    const d = bySlug.get(item.slug);
+    if (!d) return item;
+    return {
+      ...item,
+      category: pickLocalized(d.category, lang, item.category),
+      title: pickLocalized(d.title, lang, item.title),
+      summary: pickLocalized(d.summary, lang, item.summary),
+      badge: pickLocalized(d.statusBadge, lang, item.badge),
+      outline:
+        Array.isArray(d.outline) && d.outline.length > 0
+          ? d.outline.map((o: any) => pickLocalized(o, lang, "")).filter(Boolean)
+          : item.outline,
+      seoTitle: pickLocalized(d.seoTitle, lang, item.seoTitle),
+      seoDesc: pickLocalized(d.seoDescription, lang, item.seoDesc),
+    };
+  });
 }
 
 export async function getFaqs(lang: LangCode): Promise<FaqItem[]> {
   const local = LOCAL_FAQS[lang];
-  if (!sanityClient) return local;
-  try {
-    const docs = await sanityClient.fetch(`*[_type == "faq"] | order(order asc)`);
-    if (!Array.isArray(docs) || docs.length === 0) return local;
-    return docs.map((d: any, idx: number) => ({
-      q: pickLocalized(d.question, lang, local[idx]?.q || ""),
-      a: pickLocalized(d.answer, lang, local[idx]?.a || ""),
-    }));
-  } catch {
-    return local;
-  }
+  const docs = await fetchCached<any[]>(
+    "faqs",
+    `*[_type == "faq" && !(_id in path("drafts.**"))] | order(order asc)`
+  );
+  if (!Array.isArray(docs) || docs.length === 0) return local;
+  return docs.map((d: any, idx: number) => ({
+    q: pickLocalized(d.question, lang, local[idx]?.q || ""),
+    a: pickLocalized(d.answer, lang, local[idx]?.a || ""),
+  }));
 }

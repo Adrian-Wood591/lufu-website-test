@@ -9,12 +9,13 @@ export interface Props { lang: LangCode; product: ProductItem; }
 const { lang, product } = Astro.props;
 const t = LOCALES[lang];
 
-const productSchema = {
+const productSchema: Record<string, any> = {
   "@type": "Product",
   name: product.name,
   sku: product.code,
   description: product.summary,
   brand: { "@type": "Brand", name: "LUFU" },
+  ...(product.imageUrl ? { image: `${product.imageUrl}?auto=format&w=1200&q=82` } : {}),
 };
 ---
 <BaseLayout
@@ -48,8 +49,19 @@ const productSchema = {
       <a class="back-link" href={localePath(lang, "/products/")}>← {t.productsUi.backToProducts}</a>
       <div class="detail-grid" style="margin-top:16px">
         <div class="detail-img">
-          <ProductSvg kind={product.svgKey} />
-          <div><span class="ph-chip">{t.productsUi.photoPlaceholder}</span></div>
+          {product.imageUrl ? (
+            <img
+              src={`${product.imageUrl}?auto=format&w=1200&q=82`}
+              alt={product.imageAlt || product.name}
+              loading="eager"
+              style="width:100%;height:auto;border-radius:14px;display:block;object-fit:cover;"
+            />
+          ) : (
+            <>
+              <ProductSvg kind={product.svgKey} />
+              <div><span class="ph-chip">{t.productsUi.photoPlaceholder}</span></div>
+            </>
+          )}
         </div>
         <div class="detail-body">
           <h2>{t.productsUi.keyFunctions}</h2>

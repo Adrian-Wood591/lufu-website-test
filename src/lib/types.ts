@@ -25,6 +25,8 @@ export interface ProductItem {
   capacity: string;
   power: string;
   dimensions: string;
+  imageUrl?: string;
+  imageAlt?: string;
   seoTitle: string;
   seoDesc: string;
 }

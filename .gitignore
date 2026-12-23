@@ -13,3 +13,4 @@ Thumbs.db
 *.log
 sanity/dist/
 sanity/.sanity/
+sanity/node_modules/
