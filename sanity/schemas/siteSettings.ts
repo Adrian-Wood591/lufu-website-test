@@ -26,8 +26,21 @@ export const siteSettings = defineType({
     defineField({ name: "workingHours", title: "工作时间说明", type: "string", group: "company" }),
     defineField({ name: "companyIntro", title: "页脚与关于区简介 (5 语种)", type: "localizedText", group: "company" }),
     defineField({
+      name: "socialAccounts",
+      title: "企业社交媒体账号（预留，申请好后填入对应企业主页完整链接即可生效）",
+      type: "object",
+      group: "company",
+      fields: [
+        defineField({ name: "facebook", title: "Facebook 企业主页链接", type: "url", description: "示例：https://www.facebook.com/your-company" }),
+        defineField({ name: "youtube", title: "YouTube 企业频道链接", type: "url", description: "示例：https://www.youtube.com/@your-company" }),
+        defineField({ name: "instagram", title: "Instagram 企业账号链接", type: "url", description: "示例：https://www.instagram.com/your-company" }),
+        defineField({ name: "linkedin", title: "LinkedIn 公司主页链接", type: "url", description: "示例：https://www.linkedin.com/company/your-company" }),
+        defineField({ name: "tiktok", title: "TikTok 企业账号链接", type: "url", description: "示例：https://www.tiktok.com/@your-company" }),
+      ],
+    }),
+    defineField({
       name: "socialLinks",
-      title: "社交媒体主页链接",
+      title: "其他补充社交媒体链接（可选）",
       type: "array",
       group: "company",
       of: [{ type: "socialLink" }],

@@ -95,6 +95,14 @@ export async function getSiteSettings(lang: LangCode): Promise<SiteSettingsData>
   const socialLinks = Array.isArray(doc.socialLinks)
     ? doc.socialLinks.filter((s: any) => s && s.platform && s.url).map((s: any) => ({ platform: s.platform, url: s.url }))
     : undefined;
+  const rawAccounts = doc.socialAccounts || {};
+  const socialAccounts = {
+    facebook: typeof rawAccounts.facebook === "string" ? rawAccounts.facebook.trim() : "",
+    youtube: typeof rawAccounts.youtube === "string" ? rawAccounts.youtube.trim() : "",
+    instagram: typeof rawAccounts.instagram === "string" ? rawAccounts.instagram.trim() : "",
+    linkedin: typeof rawAccounts.linkedin === "string" ? rawAccounts.linkedin.trim() : "",
+    tiktok: typeof rawAccounts.tiktok === "string" ? rawAccounts.tiktok.trim() : "",
+  };
   return {
     ...local,
     brandName: doc.brandName || local.brandName,
@@ -105,6 +113,7 @@ export async function getSiteSettings(lang: LangCode): Promise<SiteSettingsData>
     workingHours: doc.workingHours || local.workingHours,
     companyIntro: pickLocalized(doc.companyIntro, lang, local.companyIntro),
     ga4MeasurementId: doc.ga4MeasurementId || local.ga4MeasurementId,
+    socialAccounts,
     socialLinks: socialLinks && socialLinks.length > 0 ? socialLinks : undefined,
     footerCopyright: doc.footerCopyright ? pickLocalized(doc.footerCopyright, lang, "") : undefined,
   };

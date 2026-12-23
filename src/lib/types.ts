@@ -3,6 +3,14 @@ export interface SocialLinkItem {
   url: string;
 }
 
+export interface SocialAccounts {
+  facebook?: string;
+  youtube?: string;
+  instagram?: string;
+  linkedin?: string;
+  tiktok?: string;
+}
+
 export interface SiteSettingsData {
   brandName: string;
   tagline: string;
@@ -13,6 +21,7 @@ export interface SiteSettingsData {
   companyIntro: string;
   companyIntroPlaceholder: string;
   ga4MeasurementId: string;
+  socialAccounts?: SocialAccounts;
   socialLinks?: SocialLinkItem[];
   footerCopyright?: string;
 }
