@@ -1,0 +1,150 @@
+import { defineType, defineField } from "sanity";
+
+export const mediaImage = defineType({
+  name: "mediaImage",
+  title: "图片素材 (含多语种 SEO Alt)",
+  type: "image",
+  options: { hotspot: true },
+  fields: [
+    defineField({
+      name: "alt",
+      title: "图片 SEO 描述 (Alt，5 语种)",
+      type: "localizedString",
+    }),
+    defineField({
+      name: "caption",
+      title: "图注说明（可选，5 语种）",
+      type: "localizedString",
+    }),
+  ],
+});
+
+export const seoFields = defineType({
+  name: "seoFields",
+  title: "SEO 设置",
+  type: "object",
+  fields: [
+    defineField({
+      name: "seoTitle",
+      title: "SEO 标题 (5 语种)",
+      type: "localizedString",
+    }),
+    defineField({
+      name: "seoDescription",
+      title: "SEO 描述 (5 语种)",
+      type: "localizedText",
+    }),
+    defineField({
+      name: "ogImage",
+      title: "社交分享封面图 (OpenGraph，可选)",
+      type: "image",
+      options: { hotspot: true },
+    }),
+    defineField({
+      name: "noindex",
+      title: "禁止搜索引擎收录 (noindex)",
+      type: "boolean",
+      initialValue: false,
+    }),
+  ],
+});
+
+export const technicalSpec = defineType({
+  name: "technicalSpec",
+  title: "结构化技术参数项",
+  type: "object",
+  fields: [
+    defineField({
+      name: "specKey",
+      title: "参数编码 (如 bag_diameter / motor_power / voltage)",
+      type: "string",
+      validation: (R) => R.required(),
+    }),
+    defineField({
+      name: "group",
+      title: "参数分组",
+      type: "string",
+      options: {
+        list: [
+          { title: "产能与效率 (Capacity)", value: "capacity" },
+          { title: "电气与动力 (Electrical)", value: "electrical" },
+          { title: "尺寸与重量 (Dimensions)", value: "dimensions" },
+          { title: "适用规格 (Compatibility)", value: "compatibility" },
+          { title: "材质与工艺 (Material)", value: "material" },
+          { title: "其他参数 (Other)", value: "other" },
+        ],
+      },
+      initialValue: "capacity",
+    }),
+    defineField({
+      name: "label",
+      title: "参数名称 (5 语种)",
+      type: "localizedString",
+      validation: (R) => R.required(),
+    }),
+    defineField({
+      name: "value",
+      title: "参数数值 / 范围（五语言共享，未确认填 To be confirmed）",
+      type: "string",
+      validation: (R) => R.required(),
+    }),
+    defineField({
+      name: "unit",
+      title: "单位（五语言共享，如 bags/h, kW, mm, V, kg）",
+      type: "string",
+    }),
+    defineField({
+      name: "highlight",
+      title: "在产品摘要中重点展示",
+      type: "boolean",
+      initialValue: false,
+    }),
+  ],
+  preview: {
+    select: {
+      title: "label.en",
+      value: "value",
+      unit: "unit",
+      group: "group",
+    },
+    prepare({ title, value, unit, group }) {
+      return {
+        title: title || "未命名参数",
+        subtitle: `${value || "-"}${unit ? " " + unit : ""} (${group || "spec"})`,
+      };
+    },
+  },
+});
+
+export const navItem = defineType({
+  name: "navItem",
+  title: "导航菜单项",
+  type: "object",
+  fields: [
+    defineField({ name: "key", title: "菜单标识 (如 products)", type: "string", validation: (R) => R.required() }),
+    defineField({ name: "label", title: "显示文字 (5 语种)", type: "localizedString", validation: (R) => R.required() }),
+    defineField({ name: "path", title: "站内路径 (如 /products/)", type: "string", validation: (R) => R.required() }),
+    defineField({ name: "visible", title: "是否显示", type: "boolean", initialValue: true }),
+  ],
+  preview: {
+    select: { title: "label.en", subtitle: "path" },
+  },
+});
+
+export const socialLink = defineType({
+  name: "socialLink",
+  title: "社交媒体链接",
+  type: "object",
+  fields: [
+    defineField({
+      name: "platform",
+      title: "平台",
+      type: "string",
+      options: {
+        list: ["LinkedIn", "YouTube", "WhatsApp", "Facebook", "Instagram", "X / Twitter", "WeChat"],
+      },
+      validation: (R) => R.required(),
+    }),
+    defineField({ name: "url", title: "主页链接", type: "url", validation: (R) => R.required() }),
+  ],
+});

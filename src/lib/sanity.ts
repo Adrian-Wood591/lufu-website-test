@@ -10,8 +10,10 @@ import {
   type ArticleItem,
   type FaqItem,
   type ProductItem,
+  type ProjectCaseItem,
   type SiteSettingsData,
   type SolutionItem,
+  type TechnicalSpecItem,
 } from "./content";
 
 const projectId = import.meta.env.SANITY_PROJECT_ID || process.env.SANITY_PROJECT_ID || "";
@@ -33,7 +35,7 @@ export const sanityClient = isSanityConfigured
     })
   : null;
 
-// Per-build in-memory cache so building 121 static pages only queries Sanity once per content type.
+// Per-build in-memory cache so building 121+ static pages only queries Sanity once per content type.
 const queryCache = new Map<string, Promise<any>>();
 
 function fetchCached<T>(key: string, groq: string): Promise<T | null> {
@@ -47,6 +49,28 @@ function fetchCached<T>(key: string, groq: string): Promise<T | null> {
   return queryCache.get(key)!;
 }
 
+function mapSpecs(rawSpecs: any, lang: LangCode): TechnicalSpecItem[] {
+  if (!Array.isArray(rawSpecs)) return [];
+  return rawSpecs
+    .filter((s: any) => s && s.value)
+    .map((s: any) => ({
+      specKey: String(s.specKey || ""),
+      group: String(s.group || "other"),
+      label: pickLocalized(s.label, lang, s.specKey || "Spec"),
+      value: String(s.value),
+      unit: s.unit ? String(s.unit) : undefined,
+      highlight: Boolean(s.highlight),
+    }));
+}
+
+function portableTextToParagraphs(blocks: any): string[] {
+  if (!Array.isArray(blocks)) return [];
+  return blocks
+    .filter((b: any) => b && b._type === "block" && Array.isArray(b.children))
+    .map((b: any) => b.children.map((c: any) => String(c.text || "")).join("").trim())
+    .filter(Boolean);
+}
+
 export async function getSiteSettings(lang: LangCode): Promise<SiteSettingsData> {
   const local = LOCAL_SITE_SETTINGS[lang];
   const doc = await fetchCached<any>(
@@ -56,6 +80,8 @@ export async function getSiteSettings(lang: LangCode): Promise<SiteSettingsData>
   if (!doc) return local;
   return {
     ...local,
+    brandName: doc.brandName || local.brandName,
+    tagline: pickLocalized(doc.tagline, lang, local.tagline),
     businessEmail: doc.businessEmail || local.businessEmail,
     whatsappNumber: doc.whatsappNumber || local.whatsappNumber,
     companyAddress: doc.companyAddress || local.companyAddress,
@@ -72,7 +98,9 @@ export async function getProducts(lang: LangCode): Promise<ProductItem[]> {
     `*[_type == "product" && !(_id in path("drafts.**"))] | order(order asc) {
       ...,
       "imageUrl": mainImage.asset->url,
-      "imageAlt": mainImage.alt
+      "imageAlt": mainImage.alt,
+      "galleryUrls": gallery[]{ "url": asset->url, "alt": alt },
+      "relatedSolutionsRef": relatedSolutions[]->{ "slug": slug.current, name }
     }`
   );
   if (!Array.isArray(docs) || docs.length === 0) return local;
@@ -83,66 +111,66 @@ export async function getProducts(lang: LangCode): Promise<ProductItem[]> {
     if (slug) bySlug.set(slug, d);
   }
 
-  // Merge by slug so Phase 1 single-product pilot overrides ONLY that product while keeping others intact.
-  const merged: ProductItem[] = local.map((item) => {
-    const d = bySlug.get(item.slug);
-    if (!d) return item;
+  const mapDocToProduct = (d: any, fallback?: ProductItem): ProductItem => {
+    const slug = d?.slug?.current || fallback?.slug || "product";
+    const name = pickLocalized(d.name, lang, fallback?.name || slug);
     const keyFunctions =
       Array.isArray(d.keyFunctions) && d.keyFunctions.length > 0
         ? d.keyFunctions
-            .map((fn: any, i: number) => pickLocalized(fn, lang, item.keyFunctions[i] || ""))
+            .map((fn: any, i: number) => pickLocalized(fn, lang, fallback?.keyFunctions[i] || ""))
             .filter(Boolean)
-        : item.keyFunctions;
+        : fallback?.keyFunctions || [];
+
+    const specs = mapSpecs(d.specs, lang);
+    const gallery = Array.isArray(d.galleryUrls)
+      ? d.galleryUrls
+          .filter((g: any) => g && g.url)
+          .map((g: any) => ({ url: g.url, alt: pickLocalized(g.alt, lang, name) }))
+      : undefined;
+
+    const relatedSolutions = Array.isArray(d.relatedSolutionsRef)
+      ? d.relatedSolutionsRef
+          .filter((r: any) => r && r.slug)
+          .map((r: any) => ({ slug: r.slug, name: pickLocalized(r.name, lang, r.slug) }))
+      : undefined;
 
     return {
-      ...item,
-      code: d.code || item.code,
-      stage: pickLocalized(d.stage, lang, item.stage),
-      modelLabel: d.model || item.modelLabel,
-      name: pickLocalized(d.name, lang, item.name),
-      summary: pickLocalized(d.summary, lang, item.summary),
-      application: pickLocalized(d.application, lang, item.application),
-      input: pickLocalized(d.input, lang, item.input),
-      output: pickLocalized(d.output, lang, item.output),
-      keyFunctions: keyFunctions.length > 0 ? keyFunctions : item.keyFunctions,
-      capacity: d.capacity || item.capacity,
-      power: d.power || item.power,
-      dimensions: d.dimensions || item.dimensions,
-      imageUrl: d.imageUrl || item.imageUrl,
-      imageAlt: d.imageAlt ? pickLocalized(d.imageAlt, lang, item.name) : item.imageAlt,
-      seoTitle: pickLocalized(d.seoTitle, lang, item.seoTitle),
-      seoDesc: pickLocalized(d.seoDescription, lang, item.seoDesc),
+      slug,
+      code: d.code || fallback?.code || "EQ",
+      svgKey: fallback?.svgKey || "bagging",
+      stage: pickLocalized(d.stage, lang, fallback?.stage || ""),
+      modelLabel: d.model || fallback?.modelLabel || "To be confirmed",
+      name,
+      summary: pickLocalized(d.summary, lang, fallback?.summary || ""),
+      application: pickLocalized(d.application, lang, fallback?.application || ""),
+      input: pickLocalized(d.input, lang, fallback?.input || ""),
+      output: pickLocalized(d.output, lang, fallback?.output || ""),
+      keyFunctions: keyFunctions.length > 0 ? keyFunctions : fallback?.keyFunctions || [],
+      capacity: d.capacity || fallback?.capacity || "To be confirmed",
+      power: d.power || fallback?.power || "To be confirmed",
+      dimensions: d.dimensions || fallback?.dimensions || "To be confirmed",
+      specs: specs.length > 0 ? specs : fallback?.specs,
+      imageUrl: d.imageUrl || fallback?.imageUrl,
+      imageAlt: d.imageAlt ? pickLocalized(d.imageAlt, lang, name) : fallback?.imageAlt,
+      gallery: gallery && gallery.length > 0 ? gallery : fallback?.gallery,
+      relatedSolutions: relatedSolutions && relatedSolutions.length > 0 ? relatedSolutions : fallback?.relatedSolutions,
+      seoTitle: pickLocalized(d.seo?.seoTitle || d.seoTitle, lang, fallback?.seoTitle || `${name} | LUFU`),
+      seoDesc: pickLocalized(d.seo?.seoDescription || d.seoDescription, lang, fallback?.seoDesc || pickLocalized(d.summary, lang, "")),
     };
+  };
+
+  // Merge by slug so incremental migration overrides only Sanity-managed items while keeping local ones intact
+  const merged: ProductItem[] = local.map((item) => {
+    const d = bySlug.get(item.slug);
+    return d ? mapDocToProduct(d, item) : item;
   });
 
-  // Also include any brand-new products created in Sanity that do not exist in local fallback
+  // Automatically include any brand-new products created in Sanity
   const localSlugs = new Set(local.map((i) => i.slug));
   for (const d of docs) {
     const slug = d?.slug?.current;
     if (!slug || localSlugs.has(slug)) continue;
-    const name = pickLocalized(d.name, lang, slug);
-    merged.push({
-      slug,
-      code: d.code || "EQ",
-      svgKey: "bagging",
-      stage: pickLocalized(d.stage, lang, ""),
-      modelLabel: d.model || "To be confirmed",
-      name,
-      summary: pickLocalized(d.summary, lang, ""),
-      application: pickLocalized(d.application, lang, ""),
-      input: pickLocalized(d.input, lang, ""),
-      output: pickLocalized(d.output, lang, ""),
-      keyFunctions: Array.isArray(d.keyFunctions)
-        ? d.keyFunctions.map((fn: any) => pickLocalized(fn, lang, "")).filter(Boolean)
-        : [],
-      capacity: d.capacity || "To be confirmed",
-      power: d.power || "To be confirmed",
-      dimensions: d.dimensions || "To be confirmed",
-      imageUrl: d.imageUrl || undefined,
-      imageAlt: d.imageAlt ? pickLocalized(d.imageAlt, lang, name) : undefined,
-      seoTitle: pickLocalized(d.seoTitle, lang, `${name} | LUFU`),
-      seoDesc: pickLocalized(d.seoDescription, lang, pickLocalized(d.summary, lang, "")),
-    });
+    merged.push(mapDocToProduct(d));
   }
 
   return merged;
@@ -152,7 +180,10 @@ export async function getSolutions(lang: LangCode): Promise<SolutionItem[]> {
   const local = LOCAL_SOLUTIONS[lang];
   const docs = await fetchCached<any[]>(
     "solutions",
-    `*[_type == "solution" && !(_id in path("drafts.**"))] | order(order asc)`
+    `*[_type == "solution" && !(_id in path("drafts.**"))] | order(order asc) {
+      ...,
+      "varietyLatin": variety->latinName
+    }`
   );
   if (!Array.isArray(docs) || docs.length === 0) return local;
 
@@ -162,63 +193,171 @@ export async function getSolutions(lang: LangCode): Promise<SolutionItem[]> {
     if (slug) bySlug.set(slug, d);
   }
 
-  return local.map((item) => {
-    const d = bySlug.get(item.slug);
-    if (!d) return item;
+  const mapDoc = (d: any, fallback?: SolutionItem): SolutionItem => {
+    const slug = d?.slug?.current || fallback?.slug || "solution";
+    const name = pickLocalized(d.name, lang, fallback?.name || slug);
     return {
-      ...item,
-      name: pickLocalized(d.name, lang, item.name),
-      latin: d.latinName || item.latin,
-      summary: pickLocalized(d.summary, lang, item.summary),
-      method: pickLocalized(d.cultivationMethod, lang, item.method),
+      slug,
+      svgKey: fallback?.svgKey || "other",
+      name,
+      latin: d.varietyLatin || d.latinName || fallback?.latin || "",
+      summary: pickLocalized(d.summary, lang, fallback?.summary || ""),
+      method: pickLocalized(d.cultivationMethod, lang, fallback?.method || ""),
       steps:
         Array.isArray(d.processSteps) && d.processSteps.length > 0
           ? d.processSteps.map((s: any) => pickLocalized(s, lang, "")).filter(Boolean)
-          : item.steps,
-      seoTitle: pickLocalized(d.seoTitle, lang, item.seoTitle),
-      seoDesc: pickLocalized(d.seoDescription, lang, item.seoDesc),
+          : fallback?.steps || [],
+      seoTitle: pickLocalized(d.seo?.seoTitle || d.seoTitle, lang, fallback?.seoTitle || `${name} | LUFU`),
+      seoDesc: pickLocalized(d.seo?.seoDescription || d.seoDescription, lang, fallback?.seoDesc || pickLocalized(d.summary, lang, "")),
+      isWide: typeof d.isWide === "boolean" ? d.isWide : Boolean(fallback?.isWide),
     };
+  };
+
+  const merged = local.map((item) => {
+    const d = bySlug.get(item.slug);
+    return d ? mapDoc(d, item) : item;
   });
+
+  const localSlugs = new Set(local.map((i) => i.slug));
+  for (const d of docs) {
+    const slug = d?.slug?.current;
+    if (!slug || localSlugs.has(slug)) continue;
+    merged.push(mapDoc(d));
+  }
+
+  return merged;
+}
+
+export async function getProjectCases(lang: LangCode): Promise<ProjectCaseItem[]> {
+  const docs = await fetchCached<any[]>(
+    "projectCases",
+    `*[_type == "projectCase" && !(_id in path("drafts.**"))] | order(order asc) {
+      ...,
+      "imageUrl": coverImage.asset->url,
+      "imageAlt": coverImage.alt,
+      "productsRef": productsUsed[]->{ "slug": slug.current, name },
+      "solutionsRef": solutions[]->{ "slug": slug.current, name }
+    }`
+  );
+  if (!Array.isArray(docs) || docs.length === 0) return [];
+
+  return docs
+    .filter((d: any) => d?.slug?.current)
+    .map((d: any) => {
+      const slug = d.slug.current;
+      const title = pickLocalized(d.title, lang, slug);
+      const summary = pickLocalized(d.summary, lang, "");
+      return {
+        slug,
+        title,
+        country: typeof d.country === "string" ? d.country : pickLocalized(d.country, lang, ""),
+        capacityScale: d.capacityScale || d.capacity || "",
+        year: d.year || "",
+        summary,
+        highlights: Array.isArray(d.highlights)
+          ? d.highlights.map((h: any) => pickLocalized(h, lang, "")).filter(Boolean)
+          : [],
+        imageUrl: d.imageUrl || undefined,
+        imageAlt: d.imageAlt ? pickLocalized(d.imageAlt, lang, title) : title,
+        productsUsed: Array.isArray(d.productsRef)
+          ? d.productsRef
+              .filter((r: any) => r && r.slug)
+              .map((r: any) => ({ slug: r.slug, name: pickLocalized(r.name, lang, r.slug) }))
+          : [],
+        solutions: Array.isArray(d.solutionsRef)
+          ? d.solutionsRef
+              .filter((r: any) => r && r.slug)
+              .map((r: any) => ({ slug: r.slug, name: pickLocalized(r.name, lang, r.slug) }))
+          : [],
+        isPlaceholder: Boolean(d.isPlaceholder),
+        seoTitle: pickLocalized(d.seo?.seoTitle, lang, `${title} | LUFU`),
+        seoDesc: pickLocalized(d.seo?.seoDescription, lang, summary),
+      };
+    });
 }
 
 export async function getArticles(lang: LangCode): Promise<ArticleItem[]> {
   const local = LOCAL_ARTICLES[lang];
   const docs = await fetchCached<any[]>(
     "articles",
-    `*[_type == "article" && !(_id in path("drafts.**"))] | order(publishedAt desc)`
+    `*[_type == "article" && !(_id in path("drafts.**"))] | order(publishedAt desc) {
+      ...,
+      "categoryName": category->name,
+      "imageUrl": coverImage.asset->url,
+      "imageAlt": coverImage.alt
+    }`
   );
   if (!Array.isArray(docs) || docs.length === 0) return local;
 
+  // Support both document-level multilingual articles (language == lang) and legacy field-level docs
+  const langDocs = docs.filter((d: any) => !d.language || d.language === lang);
+  if (langDocs.length === 0) return local;
+
   const bySlug = new Map<string, any>();
-  for (const d of docs) {
+  for (const d of langDocs) {
     const slug = d?.slug?.current;
     if (slug) bySlug.set(slug, d);
   }
 
-  return local.map((item) => {
-    const d = bySlug.get(item.slug);
-    if (!d) return item;
+  const mapDoc = (d: any, fallback?: ArticleItem): ArticleItem => {
+    const slug = d?.slug?.current || fallback?.slug || "article";
+    const isDocLevel = Boolean(d.language);
+    const title = isDocLevel ? String(d.title || fallback?.title || slug) : pickLocalized(d.title, lang, fallback?.title || slug);
+    const summary = isDocLevel ? String(d.summary || fallback?.summary || "") : pickLocalized(d.summary, lang, fallback?.summary || "");
+    const category = d.categoryName
+      ? pickLocalized(d.categoryName, lang, fallback?.category || "")
+      : isDocLevel
+        ? fallback?.category || ""
+        : pickLocalized(d.category, lang, fallback?.category || "");
+    const badge = isDocLevel
+      ? String(d.statusBadge || fallback?.badge || "")
+      : pickLocalized(d.statusBadge, lang, fallback?.badge || "");
+    const outline = Array.isArray(d.outline) && d.outline.length > 0
+      ? d.outline.map((o: any) => (typeof o === "string" ? o : pickLocalized(o, lang, ""))).filter(Boolean)
+      : fallback?.outline || [];
+    const bodyParagraphs = portableTextToParagraphs(d.body);
+
     return {
-      ...item,
-      category: pickLocalized(d.category, lang, item.category),
-      title: pickLocalized(d.title, lang, item.title),
-      summary: pickLocalized(d.summary, lang, item.summary),
-      badge: pickLocalized(d.statusBadge, lang, item.badge),
-      outline:
-        Array.isArray(d.outline) && d.outline.length > 0
-          ? d.outline.map((o: any) => pickLocalized(o, lang, "")).filter(Boolean)
-          : item.outline,
-      seoTitle: pickLocalized(d.seoTitle, lang, item.seoTitle),
-      seoDesc: pickLocalized(d.seoDescription, lang, item.seoDesc),
+      slug,
+      category,
+      title,
+      summary,
+      badge,
+      outline,
+      bodyParagraphs: bodyParagraphs.length > 0 ? bodyParagraphs : undefined,
+      imageUrl: d.imageUrl || undefined,
+      imageAlt: d.imageAlt ? pickLocalized(d.imageAlt, lang, title) : title,
+      translationGroupId: d.translationGroupId || undefined,
+      seoTitle: isDocLevel
+        ? String(d.seoTitle || fallback?.seoTitle || `${title} | LUFU`)
+        : pickLocalized(d.seoTitle, lang, fallback?.seoTitle || `${title} | LUFU`),
+      seoDesc: isDocLevel
+        ? String(d.seoDescription || fallback?.seoDesc || summary)
+        : pickLocalized(d.seoDescription, lang, fallback?.seoDesc || summary),
     };
+  };
+
+  const merged = local.map((item) => {
+    const d = bySlug.get(item.slug);
+    return d ? mapDoc(d, item) : item;
   });
+
+  // Automatically include any brand-new articles created in Sanity for this language
+  const localSlugs = new Set(local.map((i) => i.slug));
+  for (const d of langDocs) {
+    const slug = d?.slug?.current;
+    if (!slug || localSlugs.has(slug)) continue;
+    merged.push(mapDoc(d));
+  }
+
+  return merged;
 }
 
 export async function getFaqs(lang: LangCode): Promise<FaqItem[]> {
   const local = LOCAL_FAQS[lang];
   const docs = await fetchCached<any[]>(
     "faqs",
-    `*[_type == "faq" && !(_id in path("drafts.**"))] | order(order asc)`
+    `*[_type == "faq" && !(_id in path("drafts.**")) && showOnHome != false] | order(order asc)`
   );
   if (!Array.isArray(docs) || docs.length === 0) return local;
   return docs.map((d: any, idx: number) => ({

@@ -1,0 +1,15 @@
+---
+import ProjectDetailView from "../../views/ProjectDetailView.astro";
+import { getProjectCases } from "../../lib/sanity";
+
+export async function getStaticPaths() {
+  const cases = await getProjectCases("en");
+  return cases.map((project) => ({
+    params: { slug: project.slug },
+    props: { project },
+  }));
+}
+
+const { project } = Astro.props;
+---
+<ProjectDetailView lang="en" project={project} />

@@ -77,6 +77,9 @@ const productSchema: Record<string, any> = {
               <tr><th>{t.productsUi.capacity}</th><td>{product.capacity}</td></tr>
               <tr><th>{t.productsUi.power}</th><td>{product.power}</td></tr>
               <tr><th>{t.productsUi.dimensions}</th><td>{product.dimensions}</td></tr>
+              {product.specs && product.specs.map((spec) => (
+                <tr><th>{spec.label}</th><td>{spec.value}{spec.unit ? ` ${spec.unit}` : ""}</td></tr>
+              ))}
             </tbody>
           </table>
           <div style="margin-top:28px">

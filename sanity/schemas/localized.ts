@@ -1,5 +1,7 @@
 import { defineType } from "sanity";
 
+export const CORE_LANG_CODES = ["en", "th", "hi", "vi", "es"] as const;
+
 export const CORE_LANG_FIELDS = [
   { name: "en", title: "English (EN - 默认)" },
   { name: "th", title: "ภาษาไทย (TH - 泰语)" },
@@ -30,11 +32,28 @@ const extraFieldset = [
   },
 ];
 
+/**
+ * Non-blocking translation completeness warning:
+ * Alerts editors if any of the 5 active launch languages is missing,
+ * without blocking work-in-progress saves or forcing fabricated translations.
+ */
+function checkCoreTranslationCompleteness(value: Record<string, unknown> | undefined) {
+  if (!value) return true;
+  const filled = CORE_LANG_CODES.filter((code) => typeof value[code] === "string" && String(value[code]).trim().length > 0);
+  if (filled.length === 0) return true;
+  const missing = CORE_LANG_CODES.filter((code) => !filled.includes(code));
+  if (missing.length > 0) {
+    return `翻译完整性提示：尚缺 ${missing.map((c) => c.toUpperCase()).join(" / ")} 语种（切勿虚构翻译，未完成前官网将自动回退英文）`;
+  }
+  return true;
+}
+
 export const localizedString = defineType({
   name: "localizedString",
   title: "多语种单行文本",
   type: "object",
   fieldsets: extraFieldset,
+  validation: (Rule) => Rule.custom(checkCoreTranslationCompleteness).warning(),
   fields: [
     ...CORE_LANG_FIELDS.map((l) => ({
       name: l.name,
@@ -55,6 +74,7 @@ export const localizedText = defineType({
   title: "多语种段落文本",
   type: "object",
   fieldsets: extraFieldset,
+  validation: (Rule) => Rule.custom(checkCoreTranslationCompleteness).warning(),
   fields: [
     ...CORE_LANG_FIELDS.map((l) => ({
       name: l.name,

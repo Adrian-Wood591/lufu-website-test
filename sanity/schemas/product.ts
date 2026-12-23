@@ -1,17 +1,41 @@
 import { defineType, defineField } from "sanity";
 
+export const productCategory = defineType({
+  name: "productCategory",
+  title: "产品分类 (Product Categories)",
+  type: "document",
+  fields: [
+    defineField({
+      name: "slug",
+      title: "URL 路径标识 (Slug)",
+      type: "slug",
+      options: { source: "name.en" },
+      validation: (R) => R.required(),
+    }),
+    defineField({ name: "order", title: "排序权重", type: "number", initialValue: 10 }),
+    defineField({ name: "name", title: "分类名称 (5 语种)", type: "localizedString", validation: (R) => R.required() }),
+    defineField({ name: "description", title: "分类说明 (5 语种)", type: "localizedText" }),
+    defineField({ name: "seo", title: "SEO 设置", type: "seoFields" }),
+  ],
+  preview: {
+    select: { title: "name.en", subtitle: "slug.current" },
+  },
+});
+
 export const product = defineType({
   name: "product",
   title: "产品设备 (Products)",
   type: "document",
   groups: [
     { name: "shared", title: "共享参数（五语同步）", default: true },
+    { name: "specs", title: "结构化技术参数表" },
     { name: "content", title: "五语言内容" },
+    { name: "relations", title: "关联引用" },
     { name: "media", title: "图片媒体" },
     { name: "seo", title: "SEO 设置" },
   ],
   fields: [
-    // === 五语言共享字段 ===
+    // === 共享基础字段 ===
     defineField({
       name: "code",
       title: "设备编号 (如 EQ-01)",
@@ -35,6 +59,13 @@ export const product = defineType({
       initialValue: 10,
     }),
     defineField({
+      name: "category",
+      title: "所属产品分类",
+      type: "reference",
+      to: [{ type: "productCategory" }],
+      group: "shared",
+    }),
+    defineField({
       name: "model",
       title: "设备型号标签（五语言共享，待确认可填 To be confirmed）",
       type: "string",
@@ -42,24 +73,33 @@ export const product = defineType({
     }),
     defineField({
       name: "capacity",
-      title: "参考产能（五语言共享，如 1,200 bags/h）",
+      title: "参考产能摘要（卡片快速展示）",
       type: "string",
       group: "shared",
       initialValue: "To be confirmed",
     }),
     defineField({
       name: "power",
-      title: "参考功率（五语言共享，如 3.0 kW / 380V）",
+      title: "参考功率摘要（卡片快速展示）",
       type: "string",
       group: "shared",
       initialValue: "To be confirmed",
     }),
     defineField({
       name: "dimensions",
-      title: "外形尺寸（五语言共享，如 1800 × 900 × 1500 mm）",
+      title: "外形尺寸摘要（卡片快速展示）",
       type: "string",
       group: "shared",
       initialValue: "To be confirmed",
+    }),
+
+    // === 差异化结构化技术参数表 ===
+    defineField({
+      name: "specs",
+      title: "详细结构化技术参数表（不同设备可自由增减差异化参数与单位）",
+      type: "array",
+      group: "specs",
+      of: [{ type: "technicalSpec" }],
     }),
 
     // === 五语言独立翻译字段 ===
@@ -108,23 +148,45 @@ export const product = defineType({
       group: "content",
     }),
 
+    // === 关联引用（Sanity References） ===
+    defineField({
+      name: "relatedVarieties",
+      title: "适用食用菌品种",
+      type: "array",
+      group: "relations",
+      of: [{ type: "reference", to: [{ type: "mushroomVariety" }] }],
+    }),
+    defineField({
+      name: "relatedSolutions",
+      title: "关联菌种解决方案",
+      type: "array",
+      group: "relations",
+      of: [{ type: "reference", to: [{ type: "solution" }] }],
+    }),
+    defineField({
+      name: "resources",
+      title: "关联产品手册 / 技术资料 / 视频",
+      type: "array",
+      group: "relations",
+      of: [{ type: "reference", to: [{ type: "resourceItem" }] }],
+    }),
+
     // === 图片媒体 ===
     defineField({
       name: "mainImage",
       title: "设备主图（上传后自动压缩为 WebP 并替换占位示意图）",
-      type: "image",
+      type: "mediaImage",
       group: "media",
-      options: { hotspot: true },
-      fields: [
-        defineField({
-          name: "alt",
-          title: "图片 SEO 描述 (Alt，5 语种)",
-          type: "localizedString",
-        }),
-      ],
+    }),
+    defineField({
+      name: "gallery",
+      title: "设备多角度实拍图集（可选）",
+      type: "array",
+      group: "media",
+      of: [{ type: "mediaImage" }],
     }),
 
-    // === SEO 独立翻译字段 ===
+    // === SEO 独立翻译字段（兼容现有字段 + 统一 seoFields） ===
     defineField({
       name: "seoTitle",
       title: "SEO 标题（5 语种）",
@@ -135,6 +197,12 @@ export const product = defineType({
       name: "seoDescription",
       title: "SEO 描述（5 语种）",
       type: "localizedText",
+      group: "seo",
+    }),
+    defineField({
+      name: "seo",
+      title: "高级 SEO（OG 图 / noindex）",
+      type: "seoFields",
       group: "seo",
     }),
   ],

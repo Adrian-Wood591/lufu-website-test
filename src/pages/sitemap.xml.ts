@@ -1,12 +1,13 @@
 import type { APIRoute } from "astro";
 import { ACTIVE_LANGS, localePath } from "../lib/i18n";
-import { getArticles, getProducts, getSolutions } from "../lib/sanity";
+import { getArticles, getProducts, getProjectCases, getSolutions } from "../lib/sanity";
 
 export const GET: APIRoute = async ({ site }) => {
   const origin = (site?.toString() || "https://www.example.com").replace(/\/$/, "");
-  const [products, solutions, articles] = await Promise.all([
+  const [products, solutions, cases, articles] = await Promise.all([
     getProducts("en"),
     getSolutions("en"),
+    getProjectCases("en"),
     getArticles("en"),
   ]);
 
@@ -18,6 +19,7 @@ export const GET: APIRoute = async ({ site }) => {
     ...solutions.map((s) => `/solutions/${s.slug}/`),
     "/turnkey-projects/",
     "/projects/",
+    ...cases.map((c) => `/projects/${c.slug}/`),
     "/about/",
     "/resources/",
     ...articles.map((a) => `/resources/${a.slug}/`),

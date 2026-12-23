@@ -1,0 +1,93 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { localePath, type LangCode } from "../lib/i18n";
+import { LOCALES } from "../lib/content";
+import type { ProjectCaseItem } from "../lib/types";
+
+export interface Props { lang: LangCode; project: ProjectCaseItem; }
+const { lang, project } = Astro.props;
+const t = LOCALES[lang];
+---
+<BaseLayout
+  lang={lang}
+  routePath={`/projects/${project.slug}/`}
+  title={project.seoTitle}
+  description={project.seoDesc}
+  activeNav="turnkey"
+  breadcrumbs={[
+    { name: t.nav.home, path: "/" },
+    { name: t.footer.projectsLink, path: "/projects/" },
+    { name: project.title, path: `/projects/${project.slug}/` },
+  ]}
+>
+  <section class="page-hero">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <a href={localePath(lang, "/")}>{t.nav.home}</a><span class="sep">/</span>
+        <a href={localePath(lang, "/projects/")}>{t.footer.projectsLink}</a><span class="sep">/</span>
+        <span class="cur" aria-current="page">{project.title}</span>
+      </nav>
+      <span class="sec-tag">{[project.country, project.year].filter(Boolean).join(" · ") || t.appsUi.tag}</span>
+      <h1>{project.title}</h1>
+      <p class="ph-desc">{project.summary}</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <a class="back-link" href={localePath(lang, "/projects/")}>← {t.footer.projectsLink}</a>
+      <div class="detail-grid" style="margin-top:16px">
+        <div class="detail-img">
+          {project.imageUrl ? (
+            <img
+              src={`${project.imageUrl}?auto=format&w=1200&q=84`}
+              alt={project.imageAlt || project.title}
+              loading="eager"
+              style="width:100%;height:auto;border-radius:14px;display:block;object-fit:cover;"
+            />
+          ) : (
+            <div><span class="ph-chip">{t.productsUi.photoPlaceholder}</span></div>
+          )}
+        </div>
+        <div class="detail-body">
+          {project.capacityScale && (
+            <p style="font-weight:600;color:var(--green-700);margin-bottom:14px">{project.capacityScale}</p>
+          )}
+          {project.highlights.length > 0 && (
+            <>
+              <h2>{t.productsUi.keyFunctions}</h2>
+              <ul>
+                {project.highlights.map((h) => <li>{h}</li>)}
+              </ul>
+            </>
+          )}
+          {project.productsUsed && project.productsUsed.length > 0 && (
+            <div style="margin-top:20px">
+              <h2>{t.nav.products}</h2>
+              <ul>
+                {project.productsUsed.map((p) => (
+                  <li><a href={localePath(lang, `/products/${p.slug}/`)}>{p.name}</a></li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {project.solutions && project.solutions.length > 0 && (
+            <div style="margin-top:20px">
+              <h2>{t.nav.solutions}</h2>
+              <ul>
+                {project.solutions.map((s) => (
+                  <li><a href={localePath(lang, `/solutions/${s.slug}/`)}>{s.name}</a></li>
+                ))}
+              </ul>
+            </div>
+          )}
+          <div style="margin-top:28px">
+            <a class="btn btn-amber" href={`${localePath(lang, "/contact/")}?type=Turnkey`}>
+              {t.nav.getQuote} <span class="arr" aria-hidden="true">→</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

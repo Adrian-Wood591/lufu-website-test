@@ -10,6 +10,15 @@ export interface SiteSettingsData {
   ga4MeasurementId: string;
 }
 
+export interface TechnicalSpecItem {
+  specKey: string;
+  group: string;
+  label: string;
+  value: string;
+  unit?: string;
+  highlight?: boolean;
+}
+
 export interface ProductItem {
   slug: string;
   code: string;
@@ -25,8 +34,28 @@ export interface ProductItem {
   capacity: string;
   power: string;
   dimensions: string;
+  specs?: TechnicalSpecItem[];
   imageUrl?: string;
   imageAlt?: string;
+  gallery?: { url: string; alt: string }[];
+  relatedSolutions?: { slug: string; name: string }[];
+  seoTitle: string;
+  seoDesc: string;
+}
+
+export interface ProjectCaseItem {
+  slug: string;
+  title: string;
+  country: string;
+  capacityScale: string;
+  year: string;
+  summary: string;
+  highlights: string[];
+  imageUrl?: string;
+  imageAlt?: string;
+  productsUsed?: { slug: string; name: string }[];
+  solutions?: { slug: string; name: string }[];
+  isPlaceholder?: boolean;
   seoTitle: string;
   seoDesc: string;
 }
@@ -60,6 +89,10 @@ export interface ArticleItem {
   summary: string;
   badge: string;
   outline: string[];
+  bodyParagraphs?: string[];
+  imageUrl?: string;
+  imageAlt?: string;
+  translationGroupId?: string;
   seoTitle: string;
   seoDesc: string;
 }

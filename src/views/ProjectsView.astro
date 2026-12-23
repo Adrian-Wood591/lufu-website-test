@@ -2,10 +2,12 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { localePath, type LangCode } from "../lib/i18n";
 import { LOCALES } from "../lib/content";
+import { getProjectCases } from "../lib/sanity";
 
 export interface Props { lang: LangCode; }
 const { lang } = Astro.props;
 const t = LOCALES[lang];
+const cases = await getProjectCases(lang);
 ---
 <BaseLayout
   lang={lang}
@@ -26,7 +28,43 @@ const t = LOCALES[lang];
     </div>
   </section>
 
-  <section>
+  {cases.length > 0 && (
+    <section>
+      <div class="wrap">
+        <div class="products">
+          {cases.map((c) => (
+            <article class="product">
+              {c.imageUrl && (
+                <div class="p-img" style="padding:0;height:240px;overflow:hidden;background:#f4faf5;">
+                  {c.country && <span class="p-stage" style="z-index:2">{c.country}</span>}
+                  {c.year && <span class="p-code-chip" style="z-index:2">{c.year}</span>}
+                  <a href={localePath(lang, `/projects/${c.slug}/`)} style="display:block;width:100%;height:100%;" aria-label={c.title}>
+                    <img
+                      src={`${c.imageUrl}?auto=format&w=900&q=82`}
+                      alt={c.imageAlt || c.title}
+                      loading="lazy"
+                      style="width:100%;height:100%;object-fit:cover;display:block;"
+                    />
+                  </a>
+                </div>
+              )}
+              <div class="p-body">
+                {c.capacityScale && <span class="p-code">{c.capacityScale}</span>}
+                <h3>{c.title}</h3>
+                <p>{c.summary}</p>
+                <div class="p-actions">
+                  <a class="btn btn-outline" href={localePath(lang, `/projects/${c.slug}/`)}>{t.productsUi.viewDetails}</a>
+                  <a class="btn btn-green" href={`${localePath(lang, "/contact/")}?type=Turnkey`}>{t.nav.getQuote}</a>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class={cases.length > 0 ? "alt" : undefined}>
     <div class="wrap">
       <div class="applications">
         {t.appsUi.items.map((a) => (

@@ -1,0 +1,22 @@
+---
+import ProjectDetailView from "../../../views/ProjectDetailView.astro";
+import { NON_DEFAULT_LANGS, type LangCode } from "../../../lib/i18n";
+import { getProjectCases } from "../../../lib/sanity";
+
+export async function getStaticPaths() {
+  const paths = [];
+  for (const lang of NON_DEFAULT_LANGS) {
+    const cases = await getProjectCases(lang as LangCode);
+    for (const project of cases) {
+      paths.push({
+        params: { lang, slug: project.slug },
+        props: { lang, project },
+      });
+    }
+  }
+  return paths;
+}
+
+const { lang, project } = Astro.props;
+---
+<ProjectDetailView lang={lang} project={project} />

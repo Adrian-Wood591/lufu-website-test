@@ -1,0 +1,108 @@
+import { defineType, defineField } from "sanity";
+
+export const homePage = defineType({
+  name: "homePage",
+  title: "首页配置 (Homepage)",
+  type: "document",
+  groups: [
+    { name: "hero", title: "首屏 Hero", default: true },
+    { name: "sections", title: "各区块标题与引导语" },
+    { name: "seo", title: "SEO 设置" },
+  ],
+  fields: [
+    defineField({ name: "heroEyebrow", title: "首屏上方眉标 (5 语种)", type: "localizedString", group: "hero" }),
+    defineField({ name: "heroTitlePart1", title: "首屏主标题第一段 (5 语种)", type: "localizedString", group: "hero" }),
+    defineField({ name: "heroTitlePart2", title: "首屏主标题强调段 (5 语种)", type: "localizedString", group: "hero" }),
+    defineField({ name: "heroSubtitle", title: "首屏副标题 (5 语种)", type: "localizedText", group: "hero" }),
+    defineField({ name: "heroIntro", title: "首屏说明文字 (5 语种)", type: "localizedText", group: "hero" }),
+    defineField({ name: "heroImage", title: "首屏主视觉图（可选替换）", type: "mediaImage", group: "hero" }),
+
+    defineField({ name: "productsTag", title: "核心设备区标签 (5 语种)", type: "localizedString", group: "sections" }),
+    defineField({ name: "productsHeading", title: "核心设备区标题 (5 语种)", type: "localizedString", group: "sections" }),
+    defineField({ name: "productsLead", title: "核心设备区引导语 (5 语种)", type: "localizedText", group: "sections" }),
+    defineField({ name: "solutionsHeading", title: "菌种方案区标题 (5 语种)", type: "localizedString", group: "sections" }),
+    defineField({ name: "whyHeading", title: "Why LUFU 标题 (5 语种)", type: "localizedString", group: "sections" }),
+    defineField({ name: "finalCtaHeading", title: "底部行动号召标题 (5 语种)", type: "localizedString", group: "sections" }),
+    defineField({ name: "finalCtaDesc", title: "底部行动号召说明 (5 语种)", type: "localizedText", group: "sections" }),
+
+    defineField({ name: "seo", title: "首页 SEO", type: "seoFields", group: "seo" }),
+  ],
+  preview: {
+    prepare() {
+      return { title: "Homepage (首页配置)" };
+    },
+  },
+});
+
+export const aboutPage = defineType({
+  name: "aboutPage",
+  title: "关于我们配置 (About Us)",
+  type: "document",
+  fields: [
+    defineField({ name: "tag", title: "页面标签 (5 语种)", type: "localizedString" }),
+    defineField({ name: "heading", title: "页面主标题 (5 语种)", type: "localizedString" }),
+    defineField({ name: "lead", title: "页面引导语 (5 语种)", type: "localizedText" }),
+    defineField({ name: "companyStory", title: "公司详细介绍正文 (5 语种)", type: "localizedText" }),
+    defineField({ name: "factoryImage", title: "工厂 / 制造车间实拍图（可选替换占位区）", type: "mediaImage" }),
+    defineField({ name: "seo", title: "SEO 设置", type: "seoFields" }),
+  ],
+  preview: {
+    prepare() {
+      return { title: "About Us (关于我们)" };
+    },
+  },
+});
+
+export const contactPage = defineType({
+  name: "contactPage",
+  title: "联系我们页面配置 (Contact Us)",
+  type: "document",
+  fields: [
+    defineField({ name: "tag", title: "页面标签 (5 语种)", type: "localizedString" }),
+    defineField({ name: "heading", title: "页面主标题 (5 语种)", type: "localizedString" }),
+    defineField({ name: "lead", title: "页面引导语 (5 语种)", type: "localizedText" }),
+    defineField({ name: "helpfulNote", title: "询盘填写建议提示 (5 语种)", type: "localizedText" }),
+    defineField({ name: "seo", title: "SEO 设置", type: "seoFields" }),
+  ],
+  preview: {
+    prepare() {
+      return { title: "Contact Us (联系我们)" };
+    },
+  },
+});
+
+export const legalPage = defineType({
+  name: "legalPage",
+  title: "法律与隐私政策页 (Legal & Privacy)",
+  type: "document",
+  fields: [
+    defineField({
+      name: "pageKey",
+      title: "页面类型",
+      type: "string",
+      options: {
+        list: [
+          { title: "Privacy Policy (隐私政策)", value: "privacy" },
+          { title: "Cookie Policy (Cookie 政策)", value: "cookie" },
+          { title: "Terms of Use (使用条款)", value: "terms" },
+        ],
+      },
+      validation: (R) => R.required(),
+    }),
+    defineField({ name: "title", title: "页面标题 (5 语种)", type: "localizedString", validation: (R) => R.required() }),
+    defineField({
+      name: "paragraphs",
+      title: "条款段落列表 (5 语种)",
+      type: "array",
+      of: [{ type: "localizedText" }],
+    }),
+    defineField({ name: "updatedAt", title: "最后更新日期", type: "date" }),
+    defineField({ name: "seo", title: "SEO 设置", type: "seoFields" }),
+  ],
+  preview: {
+    select: { title: "title.en", key: "pageKey" },
+    prepare({ title, key }) {
+      return { title: title || "Legal Page", subtitle: key || "" };
+    },
+  },
+});
