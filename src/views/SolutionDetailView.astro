@@ -38,6 +38,14 @@ const t = LOCALES[lang];
     <div class="wrap">
       <a class="back-link" href={localePath(lang, "/solutions/")}>← {t.solutionsUi.backToSolutions}</a>
       <div class="sys-panel" style="margin-top:16px">
+        {solution.imageUrl && (
+          <img
+            src={`${solution.imageUrl}?auto=format&w=1200&q=84`}
+            alt={solution.imageAlt || solution.name}
+            loading="eager"
+            style="width:100%;max-height:380px;object-fit:cover;border-radius:14px;display:block;margin-bottom:22px;"
+          />
+        )}
         <div style="display:flex;align-items:center;gap:16px;margin-bottom:18px">
           <ProductSvg kind={solution.svgKey} />
           <div>
@@ -54,6 +62,18 @@ const t = LOCALES[lang];
             </>
           ))}
         </div>
+        {solution.recommendedProducts && solution.recommendedProducts.length > 0 && (
+          <div style="margin-top:26px">
+            <h4 style="font-size:15px;color:var(--green-800);margin-bottom:12px">{t.nav.products}</h4>
+            <div style="display:flex;flex-wrap:wrap;gap:10px">
+              {solution.recommendedProducts.map((p) => (
+                <a class="btn btn-outline" href={localePath(lang, `/products/${p.slug}/`)}>
+                  {p.code ? `${p.code} · ` : ""}{p.name}
+                </a>
+              ))}
+            </div>
+          </div>
+        )}
         <div style="margin-top:32px">
           <a class="btn btn-amber" href={`${localePath(lang, "/contact/")}?variety=${encodeURIComponent(solution.name)}&type=Turnkey`}>
             {t.solutionsUi.discussVariety} <span class="arr" aria-hidden="true">→</span>

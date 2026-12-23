@@ -2,6 +2,7 @@ import { createClient } from "@sanity/client";
 import type { LangCode } from "./i18n";
 import { pickLocalized } from "./i18n";
 import {
+  LOCALES,
   LOCAL_ARTICLES,
   LOCAL_FAQS,
   LOCAL_PRODUCTS,
@@ -11,8 +12,10 @@ import {
   type FaqItem,
   type ProductItem,
   type ProjectCaseItem,
+  type ResourceFileItem,
   type SiteSettingsData,
   type SolutionItem,
+  type SystemItem,
   type TechnicalSpecItem,
 } from "./content";
 
@@ -35,7 +38,6 @@ export const sanityClient = isSanityConfigured
     })
   : null;
 
-// Per-build in-memory cache so building 121+ static pages only queries Sanity once per content type.
 const queryCache = new Map<string, Promise<any>>();
 
 function fetchCached<T>(key: string, groq: string): Promise<T | null> {
@@ -71,6 +73,18 @@ function portableTextToParagraphs(blocks: any): string[] {
     .filter(Boolean);
 }
 
+function mapResourceDoc(r: any, lang: LangCode): ResourceFileItem {
+  return {
+    slug: r?.slug?.current || "resource",
+    resourceType: r?.resourceType || "brochure",
+    title: pickLocalized(r?.title, lang, r?.slug?.current || "Resource"),
+    summary: pickLocalized(r?.summary, lang, ""),
+    fileUrl: r?.fileUrl || undefined,
+    videoUrl: r?.videoUrl || undefined,
+    thumbnailUrl: r?.thumbnailUrl || undefined,
+  };
+}
+
 export async function getSiteSettings(lang: LangCode): Promise<SiteSettingsData> {
   const local = LOCAL_SITE_SETTINGS[lang];
   const doc = await fetchCached<any>(
@@ -78,6 +92,9 @@ export async function getSiteSettings(lang: LangCode): Promise<SiteSettingsData>
     `*[_type == "siteSettings" && !(_id in path("drafts.**"))][0]`
   );
   if (!doc) return local;
+  const socialLinks = Array.isArray(doc.socialLinks)
+    ? doc.socialLinks.filter((s: any) => s && s.platform && s.url).map((s: any) => ({ platform: s.platform, url: s.url }))
+    : undefined;
   return {
     ...local,
     brandName: doc.brandName || local.brandName,
@@ -88,6 +105,8 @@ export async function getSiteSettings(lang: LangCode): Promise<SiteSettingsData>
     workingHours: doc.workingHours || local.workingHours,
     companyIntro: pickLocalized(doc.companyIntro, lang, local.companyIntro),
     ga4MeasurementId: doc.ga4MeasurementId || local.ga4MeasurementId,
+    socialLinks: socialLinks && socialLinks.length > 0 ? socialLinks : undefined,
+    footerCopyright: doc.footerCopyright ? pickLocalized(doc.footerCopyright, lang, "") : undefined,
   };
 }
 
@@ -100,7 +119,12 @@ export async function getProducts(lang: LangCode): Promise<ProductItem[]> {
       "imageUrl": mainImage.asset->url,
       "imageAlt": mainImage.alt,
       "galleryUrls": gallery[]{ "url": asset->url, "alt": alt },
-      "relatedSolutionsRef": relatedSolutions[]->{ "slug": slug.current, name }
+      "relatedSolutionsRef": relatedSolutions[]->{ "slug": slug.current, name },
+      "resourcesRef": resources[]->{
+        slug, resourceType, title, summary, videoUrl,
+        "fileUrl": file.asset->url,
+        "thumbnailUrl": thumbnail.asset->url
+      }
     }`
   );
   if (!Array.isArray(docs) || docs.length === 0) return local;
@@ -134,6 +158,10 @@ export async function getProducts(lang: LangCode): Promise<ProductItem[]> {
           .map((r: any) => ({ slug: r.slug, name: pickLocalized(r.name, lang, r.slug) }))
       : undefined;
 
+    const resources = Array.isArray(d.resourcesRef)
+      ? d.resourcesRef.filter(Boolean).map((r: any) => mapResourceDoc(r, lang))
+      : undefined;
+
     return {
       slug,
       code: d.code || fallback?.code || "EQ",
@@ -154,18 +182,17 @@ export async function getProducts(lang: LangCode): Promise<ProductItem[]> {
       imageAlt: d.imageAlt ? pickLocalized(d.imageAlt, lang, name) : fallback?.imageAlt,
       gallery: gallery && gallery.length > 0 ? gallery : fallback?.gallery,
       relatedSolutions: relatedSolutions && relatedSolutions.length > 0 ? relatedSolutions : fallback?.relatedSolutions,
+      resources: resources && resources.length > 0 ? resources : undefined,
       seoTitle: pickLocalized(d.seo?.seoTitle || d.seoTitle, lang, fallback?.seoTitle || `${name} | LUFU`),
       seoDesc: pickLocalized(d.seo?.seoDescription || d.seoDescription, lang, fallback?.seoDesc || pickLocalized(d.summary, lang, "")),
     };
   };
 
-  // Merge by slug so incremental migration overrides only Sanity-managed items while keeping local ones intact
   const merged: ProductItem[] = local.map((item) => {
     const d = bySlug.get(item.slug);
     return d ? mapDocToProduct(d, item) : item;
   });
 
-  // Automatically include any brand-new products created in Sanity
   const localSlugs = new Set(local.map((i) => i.slug));
   for (const d of docs) {
     const slug = d?.slug?.current;
@@ -182,7 +209,10 @@ export async function getSolutions(lang: LangCode): Promise<SolutionItem[]> {
     "solutions",
     `*[_type == "solution" && !(_id in path("drafts.**"))] | order(order asc) {
       ...,
-      "varietyLatin": variety->latinName
+      "varietyLatin": variety->latinName,
+      "imageUrl": coverImage.asset->url,
+      "imageAlt": coverImage.alt,
+      "recommendedProductsRef": recommendedProducts[]->{ "slug": slug.current, code, name }
     }`
   );
   if (!Array.isArray(docs) || docs.length === 0) return local;
@@ -196,6 +226,11 @@ export async function getSolutions(lang: LangCode): Promise<SolutionItem[]> {
   const mapDoc = (d: any, fallback?: SolutionItem): SolutionItem => {
     const slug = d?.slug?.current || fallback?.slug || "solution";
     const name = pickLocalized(d.name, lang, fallback?.name || slug);
+    const recommendedProducts = Array.isArray(d.recommendedProductsRef)
+      ? d.recommendedProductsRef
+          .filter((r: any) => r && r.slug)
+          .map((r: any) => ({ slug: r.slug, code: r.code || "", name: pickLocalized(r.name, lang, r.slug) }))
+      : undefined;
     return {
       slug,
       svgKey: fallback?.svgKey || "other",
@@ -207,6 +242,9 @@ export async function getSolutions(lang: LangCode): Promise<SolutionItem[]> {
         Array.isArray(d.processSteps) && d.processSteps.length > 0
           ? d.processSteps.map((s: any) => pickLocalized(s, lang, "")).filter(Boolean)
           : fallback?.steps || [],
+      imageUrl: d.imageUrl || undefined,
+      imageAlt: d.imageAlt ? pickLocalized(d.imageAlt, lang, name) : name,
+      recommendedProducts: recommendedProducts && recommendedProducts.length > 0 ? recommendedProducts : undefined,
       seoTitle: pickLocalized(d.seo?.seoTitle || d.seoTitle, lang, fallback?.seoTitle || `${name} | LUFU`),
       seoDesc: pickLocalized(d.seo?.seoDescription || d.seoDescription, lang, fallback?.seoDesc || pickLocalized(d.summary, lang, "")),
       isWide: typeof d.isWide === "boolean" ? d.isWide : Boolean(fallback?.isWide),
@@ -224,6 +262,40 @@ export async function getSolutions(lang: LangCode): Promise<SolutionItem[]> {
     if (!slug || localSlugs.has(slug)) continue;
     merged.push(mapDoc(d));
   }
+
+  return merged;
+}
+
+export async function getTurnkeySolutions(lang: LangCode): Promise<SystemItem[]> {
+  const local = LOCALES[lang].systemsUi.items;
+  const docs = await fetchCached<any[]>(
+    "turnkeySolutions",
+    `*[_type == "turnkeySolution" && !(_id in path("drafts.**"))] | order(order asc)`
+  );
+  if (!Array.isArray(docs) || docs.length === 0) return local;
+
+  const bySlug = new Map<string, any>();
+  for (const d of docs) {
+    const slug = d?.slug?.current;
+    if (slug) bySlug.set(slug, d);
+  }
+
+  const merged = local.map((item) => {
+    const d = bySlug.get(item.key);
+    if (!d) return item;
+    const steps =
+      Array.isArray(d.processFlow) && d.processFlow.length > 0
+        ? d.processFlow.map((s: any) => pickLocalized(s, lang, "")).filter(Boolean)
+        : item.steps;
+    return {
+      key: item.key,
+      num: d.numLabel || item.num,
+      title: pickLocalized(d.title, lang, item.title),
+      desc: pickLocalized(d.summary, lang, item.desc),
+      steps,
+      note: pickLocalized(d.scopeNote, lang, item.note),
+    };
+  });
 
   return merged;
 }
@@ -276,6 +348,19 @@ export async function getProjectCases(lang: LangCode): Promise<ProjectCaseItem[]
     });
 }
 
+export async function getResources(lang: LangCode): Promise<ResourceFileItem[]> {
+  const docs = await fetchCached<any[]>(
+    "resources",
+    `*[_type == "resourceItem" && !(_id in path("drafts.**"))] | order(_createdAt desc) {
+      slug, resourceType, title, summary, videoUrl,
+      "fileUrl": file.asset->url,
+      "thumbnailUrl": thumbnail.asset->url
+    }`
+  );
+  if (!Array.isArray(docs) || docs.length === 0) return [];
+  return docs.map((r: any) => mapResourceDoc(r, lang));
+}
+
 export async function getArticles(lang: LangCode): Promise<ArticleItem[]> {
   const local = LOCAL_ARTICLES[lang];
   const docs = await fetchCached<any[]>(
@@ -289,7 +374,6 @@ export async function getArticles(lang: LangCode): Promise<ArticleItem[]> {
   );
   if (!Array.isArray(docs) || docs.length === 0) return local;
 
-  // Support both document-level multilingual articles (language == lang) and legacy field-level docs
   const langDocs = docs.filter((d: any) => !d.language || d.language === lang);
   if (langDocs.length === 0) return local;
 
@@ -342,7 +426,6 @@ export async function getArticles(lang: LangCode): Promise<ArticleItem[]> {
     return d ? mapDoc(d, item) : item;
   });
 
-  // Automatically include any brand-new articles created in Sanity for this language
   const localSlugs = new Set(local.map((i) => i.slug));
   for (const d of langDocs) {
     const slug = d?.slug?.current;
@@ -364,4 +447,81 @@ export async function getFaqs(lang: LangCode): Promise<FaqItem[]> {
     q: pickLocalized(d.question, lang, local[idx]?.q || ""),
     a: pickLocalized(d.answer, lang, local[idx]?.a || ""),
   }));
+}
+
+export async function getHomePage(lang: LangCode) {
+  const t = LOCALES[lang];
+  const doc = await fetchCached<any>(
+    "homePage",
+    `*[_type == "homePage" && !(_id in path("drafts.**"))][0]{ ..., "heroImageUrl": heroImage.asset->url }`
+  );
+  if (!doc) return null;
+  return {
+    heroEyebrow: pickLocalized(doc.heroEyebrow, lang, t.hero.eyebrow),
+    heroTitlePart1: pickLocalized(doc.heroTitlePart1, lang, t.hero.h1Part1),
+    heroTitlePart2: pickLocalized(doc.heroTitlePart2, lang, t.hero.h1Part2),
+    heroSubtitle: pickLocalized(doc.heroSubtitle, lang, t.hero.sub),
+    heroIntro: pickLocalized(doc.heroIntro, lang, t.hero.intro),
+    heroImageUrl: doc.heroImageUrl || undefined,
+    productsTag: pickLocalized(doc.productsTag, lang, t.productsUi.tag),
+    productsHeading: pickLocalized(doc.productsHeading, lang, t.productsUi.h2),
+    productsLead: pickLocalized(doc.productsLead, lang, t.productsUi.lead),
+    solutionsHeading: pickLocalized(doc.solutionsHeading, lang, t.solutionsUi.h2),
+    whyHeading: pickLocalized(doc.whyHeading, lang, t.whyUi.h2),
+    finalCtaHeading: pickLocalized(doc.finalCtaHeading, lang, t.finalCta.h2),
+    finalCtaDesc: pickLocalized(doc.finalCtaDesc, lang, t.finalCta.p),
+    seoTitle: pickLocalized(doc.seo?.seoTitle, lang, t.meta.homeTitle),
+    seoDesc: pickLocalized(doc.seo?.seoDescription, lang, t.meta.homeDesc),
+  };
+}
+
+export async function getAboutPage(lang: LangCode) {
+  const t = LOCALES[lang];
+  const doc = await fetchCached<any>(
+    "aboutPage",
+    `*[_type == "aboutPage" && !(_id in path("drafts.**"))][0]{ ..., "factoryImageUrl": factoryImage.asset->url, "factoryImageAlt": factoryImage.alt }`
+  );
+  if (!doc) return null;
+  return {
+    tag: pickLocalized(doc.tag, lang, t.whyUi.tag),
+    heading: pickLocalized(doc.heading, lang, t.whyUi.h2),
+    lead: pickLocalized(doc.lead, lang, t.whyUi.lead),
+    companyStory: pickLocalized(doc.companyStory, lang, t.settings.companyIntro),
+    factoryImageUrl: doc.factoryImageUrl || undefined,
+    factoryImageAlt: doc.factoryImageAlt ? pickLocalized(doc.factoryImageAlt, lang, "LUFU Factory") : "LUFU Factory",
+    seoTitle: pickLocalized(doc.seo?.seoTitle, lang, t.meta.aboutTitle),
+    seoDesc: pickLocalized(doc.seo?.seoDescription, lang, t.meta.aboutDesc),
+  };
+}
+
+export async function getContactPage(lang: LangCode) {
+  const t = LOCALES[lang];
+  const doc = await fetchCached<any>(
+    "contactPage",
+    `*[_type == "contactPage" && !(_id in path("drafts.**"))][0]`
+  );
+  if (!doc) return null;
+  return {
+    tag: pickLocalized(doc.tag, lang, t.contactUi.tag),
+    heading: pickLocalized(doc.heading, lang, t.contactUi.h1),
+    lead: pickLocalized(doc.lead, lang, t.contactUi.lead),
+    helpfulNote: pickLocalized(doc.helpfulNote, lang, t.contactUi.helpfulNote),
+    seoTitle: pickLocalized(doc.seo?.seoTitle, lang, t.meta.contactTitle),
+    seoDesc: pickLocalized(doc.seo?.seoDescription, lang, t.meta.contactDesc),
+  };
+}
+
+export async function getLegalPage(lang: LangCode, kind: "privacy" | "cookie" | "terms") {
+  const doc = await fetchCached<any>(
+    `legal-${kind}`,
+    `*[_type == "legalPage" && pageKey == "${kind}" && !(_id in path("drafts.**"))][0]`
+  );
+  if (!doc) return null;
+  const paragraphs = Array.isArray(doc.paragraphs)
+    ? doc.paragraphs.map((p: any) => pickLocalized(p, lang, "")).filter(Boolean)
+    : [];
+  return {
+    title: pickLocalized(doc.title, lang, ""),
+    paragraphs,
+  };
 }

@@ -8,12 +8,13 @@ export interface Props { lang: LangCode; article: ArticleItem; }
 const { lang, article } = Astro.props;
 const t = LOCALES[lang];
 
-const articleSchema = {
+const articleSchema: Record<string, any> = {
   "@type": "Article",
   headline: article.title,
   description: article.summary,
   inLanguage: lang,
   author: { "@type": "Organization", name: "LUFU" },
+  ...(article.imageUrl ? { image: `${article.imageUrl}?auto=format&w=1200&q=82` } : {}),
 };
 ---
 <BaseLayout
@@ -46,11 +47,28 @@ const articleSchema = {
     <div class="wrap legal-body">
       <a class="back-link" href={localePath(lang, "/resources/")}>← {t.resourcesUi.backToResources}</a>
       <div class="sys-panel" style="margin-top:16px">
-        <span class="r-badge" style="margin-top:0;margin-bottom:16px">{article.badge}</span>
-        <h2>{t.resourcesUi.outlineHeading}</h2>
-        <ul style="margin-top:16px;padding-left:20px;display:grid;gap:12px">
-          {article.outline.map((item) => <li>{item}</li>)}
-        </ul>
+        {article.badge && <span class="r-badge" style="margin-top:0;margin-bottom:16px">{article.badge}</span>}
+        {article.imageUrl && (
+          <img
+            src={`${article.imageUrl}?auto=format&w=1200&q=84`}
+            alt={article.imageAlt || article.title}
+            loading="eager"
+            style="width:100%;max-height:420px;object-fit:cover;border-radius:14px;display:block;margin-bottom:22px;"
+          />
+        )}
+        {article.outline.length > 0 && (
+          <>
+            <h2>{t.resourcesUi.outlineHeading}</h2>
+            <ul style="margin-top:16px;padding-left:20px;display:grid;gap:12px">
+              {article.outline.map((item) => <li>{item}</li>)}
+            </ul>
+          </>
+        )}
+        {article.bodyParagraphs && article.bodyParagraphs.length > 0 && (
+          <div style="margin-top:26px;display:grid;gap:14px;line-height:1.85;font-size:16px">
+            {article.bodyParagraphs.map((para) => <p>{para}</p>)}
+          </div>
+        )}
         <div style="margin-top:30px">
           <a class="btn btn-amber" href={localePath(lang, "/contact/")}>{t.finalCta.btn} <span class="arr" aria-hidden="true">→</span></a>
         </div>

@@ -2,6 +2,7 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { localePath, type LangCode } from "../lib/i18n";
 import { LOCALES } from "../lib/content";
+import { getLegalPage } from "../lib/sanity";
 
 export interface Props {
   lang: LangCode;
@@ -9,32 +10,36 @@ export interface Props {
 }
 const { lang, kind } = Astro.props;
 const t = LOCALES[lang];
+const cms = await getLegalPage(lang, kind);
 
-const map = {
+const fallbackMap = {
   privacy: { path: "/privacy-policy/", title: t.footer.privacy, seoTitle: t.meta.privacyTitle, body: t.legal.privacyBody },
   cookie: { path: "/cookie-policy/", title: t.footer.cookie, seoTitle: t.meta.cookieTitle, body: t.legal.cookieBody },
   terms: { path: "/terms-of-use/", title: t.footer.terms, seoTitle: t.meta.termsTitle, body: t.legal.termsBody },
 }[kind];
+
+const title = cms?.title || fallbackMap.title;
+const paragraphs = cms && cms.paragraphs.length > 0 ? cms.paragraphs : fallbackMap.body;
 ---
 <BaseLayout
   lang={lang}
-  routePath={map.path}
-  title={map.seoTitle}
-  description={map.body[0]}
+  routePath={fallbackMap.path}
+  title={fallbackMap.seoTitle}
+  description={paragraphs[0] || title}
   activeNav=""
-  breadcrumbs={[{ name: t.nav.home, path: "/" }, { name: map.title, path: map.path }]}
+  breadcrumbs={[{ name: t.nav.home, path: "/" }, { name: title, path: fallbackMap.path }]}
 >
   <section class="page-hero">
     <div class="wrap">
       <nav class="crumbs" aria-label="Breadcrumb">
-        <a href={localePath(lang, "/")}>{t.nav.home}</a><span class="sep">/</span><span class="cur" aria-current="page">{map.title}</span>
+        <a href={localePath(lang, "/")}>{t.nav.home}</a><span class="sep">/</span><span class="cur" aria-current="page">{title}</span>
       </nav>
-      <h1>{map.title}</h1>
+      <h1>{title}</h1>
     </div>
   </section>
   <section>
     <div class="wrap legal-body">
-      {map.body.map((p) => <p style="margin-bottom:18px">{p}</p>)}
+      {paragraphs.map((p) => <p style="margin-bottom:18px">{p}</p>)}
     </div>
   </section>
 </BaseLayout>

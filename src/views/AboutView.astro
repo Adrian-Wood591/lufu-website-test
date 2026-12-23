@@ -2,16 +2,21 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { localePath, type LangCode } from "../lib/i18n";
 import { LOCALES } from "../lib/content";
+import { getAboutPage } from "../lib/sanity";
 
 export interface Props { lang: LangCode; }
 const { lang } = Astro.props;
 const t = LOCALES[lang];
+const cms = await getAboutPage(lang);
+const tag = cms?.tag || t.whyUi.tag;
+const heading = cms?.heading || t.whyUi.h2;
+const lead = cms?.lead || t.whyUi.lead;
 ---
 <BaseLayout
   lang={lang}
   routePath="/about/"
-  title={t.meta.aboutTitle}
-  description={t.meta.aboutDesc}
+  title={cms?.seoTitle || t.meta.aboutTitle}
+  description={cms?.seoDesc || t.meta.aboutDesc}
   activeNav="about"
   breadcrumbs={[{ name: t.nav.home, path: "/" }, { name: t.nav.about, path: "/about/" }]}
 >
@@ -20,17 +25,33 @@ const t = LOCALES[lang];
       <nav class="crumbs" aria-label="Breadcrumb">
         <a href={localePath(lang, "/")}>{t.nav.home}</a><span class="sep">/</span><span class="cur" aria-current="page">{t.nav.about}</span>
       </nav>
-      <span class="sec-tag">{t.whyUi.tag}</span>
-      <h1>{t.whyUi.h2}</h1>
-      <p class="ph-desc">{t.whyUi.lead}</p>
+      <span class="sec-tag">{tag}</span>
+      <h1>{heading}</h1>
+      <p class="ph-desc">{lead}</p>
     </div>
   </section>
 
   <section>
     <div class="wrap">
-      <div class="about-ph">
-        <p><strong>{t.whyUi.placeholderStrong}</strong> {t.whyUi.placeholderText}</p>
-      </div>
+      {cms?.factoryImageUrl ? (
+        <figure class="art-band" style="margin-bottom:28px">
+          <img
+            src={`${cms.factoryImageUrl}?auto=format&w=1400&q=84`}
+            alt={cms.factoryImageAlt}
+            loading="eager"
+            style="width:100%;max-height:460px;object-fit:cover;border-radius:20px;display:block;"
+          />
+        </figure>
+      ) : (
+        <div class="about-ph">
+          <p><strong>{t.whyUi.placeholderStrong}</strong> {t.whyUi.placeholderText}</p>
+        </div>
+      )}
+      {cms?.companyStory && (
+        <div class="sys-panel" style="margin-bottom:28px">
+          <p style="white-space:pre-line;line-height:1.8;font-size:16px">{cms.companyStory}</p>
+        </div>
+      )}
       <div class="why-rows">
         {t.whyUi.rows.map((r) => (
           <div class="why-row">

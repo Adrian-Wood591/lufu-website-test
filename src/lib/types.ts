@@ -1,3 +1,8 @@
+export interface SocialLinkItem {
+  platform: string;
+  url: string;
+}
+
 export interface SiteSettingsData {
   brandName: string;
   tagline: string;
@@ -8,6 +13,18 @@ export interface SiteSettingsData {
   companyIntro: string;
   companyIntroPlaceholder: string;
   ga4MeasurementId: string;
+  socialLinks?: SocialLinkItem[];
+  footerCopyright?: string;
+}
+
+export interface ResourceFileItem {
+  slug: string;
+  resourceType: "brochure" | "technical_sheet" | "video";
+  title: string;
+  summary: string;
+  fileUrl?: string;
+  videoUrl?: string;
+  thumbnailUrl?: string;
 }
 
 export interface TechnicalSpecItem {
@@ -39,6 +56,7 @@ export interface ProductItem {
   imageAlt?: string;
   gallery?: { url: string; alt: string }[];
   relatedSolutions?: { slug: string; name: string }[];
+  resources?: ResourceFileItem[];
   seoTitle: string;
   seoDesc: string;
 }
@@ -68,6 +86,9 @@ export interface SolutionItem {
   summary: string;
   method: string;
   steps: string[];
+  imageUrl?: string;
+  imageAlt?: string;
+  recommendedProducts?: { slug: string; name: string; code: string }[];
   seoTitle: string;
   seoDesc: string;
   isWide?: boolean;

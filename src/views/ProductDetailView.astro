@@ -82,11 +82,32 @@ const productSchema: Record<string, any> = {
               ))}
             </tbody>
           </table>
-          <div style="margin-top:28px">
+          <div style="margin-top:28px;display:flex;flex-wrap:wrap;gap:12px">
             <a class="btn btn-amber" href={`${localePath(lang, "/contact/")}?product=${encodeURIComponent(product.name)}&type=Equipment`}>
               {t.productsUi.discussMachine} <span class="arr" aria-hidden="true">→</span>
             </a>
+            {product.resources && product.resources.map((res) => (
+              (res.fileUrl || res.videoUrl) && (
+                <a class="btn btn-outline" href={res.fileUrl || res.videoUrl} target="_blank" rel="noopener noreferrer">
+                  {res.title}
+                </a>
+              )
+            ))}
           </div>
+          {product.gallery && product.gallery.length > 0 && (
+            <div style="margin-top:28px;display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px">
+              {product.gallery.map((img) => (
+                <a href={img.url} target="_blank" rel="noopener noreferrer">
+                  <img
+                    src={`${img.url}?auto=format&w=600&q=82`}
+                    alt={img.alt}
+                    loading="lazy"
+                    style="width:100%;height:120px;object-fit:cover;border-radius:10px;display:block;"
+                  />
+                </a>
+              ))}
+            </div>
+          )}
         </div>
       </div>
     </div>

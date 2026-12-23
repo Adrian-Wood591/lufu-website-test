@@ -2,12 +2,15 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { localePath, type LangCode } from "../lib/i18n";
 import { LOCALES } from "../lib/content";
-import { getArticles } from "../lib/sanity";
+import { getArticles, getResources } from "../lib/sanity";
 
 export interface Props { lang: LangCode; }
 const { lang } = Astro.props;
 const t = LOCALES[lang];
-const articles = await getArticles(lang);
+const [articles, resources] = await Promise.all([
+  getArticles(lang),
+  getResources(lang),
+]);
 ---
 <BaseLayout
   lang={lang}
@@ -41,6 +44,26 @@ const articles = await getArticles(lang);
           </article>
         ))}
       </div>
+
+      {resources.length > 0 && (
+        <div style="margin-top:48px">
+          <div class="resources">
+            {resources.map((res) => (
+              <article class="resource">
+                <span class="r-cat">{res.resourceType === "video" ? "Video" : "PDF / Brochure"}</span>
+                <h3>{res.title}</h3>
+                {res.summary && <p>{res.summary}</p>}
+                {res.fileUrl && (
+                  <a class="r-link" href={res.fileUrl} target="_blank" rel="noopener noreferrer">Download PDF <span aria-hidden="true">↓</span></a>
+                )}
+                {res.videoUrl && (
+                  <a class="r-link" href={res.videoUrl} target="_blank" rel="noopener noreferrer">Watch Video <span aria-hidden="true">→</span></a>
+                )}
+              </article>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   </section>
 </BaseLayout>

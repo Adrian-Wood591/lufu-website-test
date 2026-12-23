@@ -3,18 +3,21 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import InquiryForm from "../components/InquiryForm.astro";
 import { localePath, type LangCode } from "../lib/i18n";
 import { LOCALES } from "../lib/content";
-import { getSiteSettings } from "../lib/sanity";
+import { getContactPage, getSiteSettings } from "../lib/sanity";
 
 export interface Props { lang: LangCode; }
 const { lang } = Astro.props;
 const t = LOCALES[lang];
-const settings = await getSiteSettings(lang);
+const [settings, cms] = await Promise.all([
+  getSiteSettings(lang),
+  getContactPage(lang),
+]);
 ---
 <BaseLayout
   lang={lang}
   routePath="/contact/"
-  title={t.meta.contactTitle}
-  description={t.meta.contactDesc}
+  title={cms?.seoTitle || t.meta.contactTitle}
+  description={cms?.seoDesc || t.meta.contactDesc}
   activeNav="contact"
   breadcrumbs={[{ name: t.nav.home, path: "/" }, { name: t.nav.contact, path: "/contact/" }]}
 >
@@ -26,9 +29,9 @@ const settings = await getSiteSettings(lang);
   <section id="inquiry" style="padding-top:36px">
     <div class="wrap">
       <div class="sec-head">
-        <span class="sec-tag">{t.contactUi.tag}</span>
-        <h1 style="font-size:clamp(34px,4.5vw,52px)">{t.contactUi.h1}</h1>
-        <p>{t.contactUi.lead}</p>
+        <span class="sec-tag">{cms?.tag || t.contactUi.tag}</span>
+        <h1 style="font-size:clamp(34px,4.5vw,52px)">{cms?.heading || t.contactUi.h1}</h1>
+        <p>{cms?.lead || t.contactUi.lead}</p>
       </div>
       <InquiryForm lang={lang} settings={settings} />
     </div>

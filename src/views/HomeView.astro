@@ -3,18 +3,20 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import ProductSvg from "../components/ProductSvg.astro";
 import { localePath, type LangCode } from "../lib/i18n";
 import { LOCALES } from "../lib/content";
-import { getArticles, getFaqs, getProducts, getSolutions } from "../lib/sanity";
+import { getArticles, getFaqs, getHomePage, getProducts, getSolutions, getTurnkeySolutions } from "../lib/sanity";
 
 export interface Props {
   lang: LangCode;
 }
 const { lang } = Astro.props;
 const t = LOCALES[lang];
-const [products, solutions, articles, faqs] = await Promise.all([
+const [products, solutions, systems, articles, faqs, homeCms] = await Promise.all([
   getProducts(lang),
   getSolutions(lang),
+  getTurnkeySolutions(lang),
   getArticles(lang),
   getFaqs(lang),
+  getHomePage(lang),
 ]);
 
 const faqSchema = {
@@ -29,8 +31,8 @@ const faqSchema = {
 <BaseLayout
   lang={lang}
   routePath="/"
-  title={t.meta.homeTitle}
-  description={t.meta.homeDesc}
+  title={homeCms?.seoTitle || t.meta.homeTitle}
+  description={homeCms?.seoDesc || t.meta.homeDesc}
   activeNav="home"
   breadcrumbs={[{ name: t.nav.home, path: "/" }]}
   extraSchemas={[faqSchema]}
@@ -38,11 +40,11 @@ const faqSchema = {
   <!-- Hero -->
   <section class="hero" id="home">
     <div class="hero-stage">
-      <img class="hero-img" src="/assets/hero-stage.webp" alt="" width="1600" height="900" fetchpriority="high" />
+      <img class="hero-img" src={homeCms?.heroImageUrl ? `${homeCms.heroImageUrl}?auto=format&w=1600&q=82` : "/assets/hero-stage.webp"} alt="" width="1600" height="900" fetchpriority="high" />
       <div class="wrap hero-copy">
-        <span class="hero-eyebrow"><i></i>{t.hero.eyebrow}</span>
-        <h1>{t.hero.h1Part1} <em>&amp;</em> {t.hero.h1Part2}</h1>
-        <p class="hero-sub">{t.hero.sub}</p>
+        <span class="hero-eyebrow"><i></i>{homeCms?.heroEyebrow || t.hero.eyebrow}</span>
+        <h1>{homeCms?.heroTitlePart1 || t.hero.h1Part1} <em>&amp;</em> {homeCms?.heroTitlePart2 || t.hero.h1Part2}</h1>
+        <p class="hero-sub">{homeCms?.heroSubtitle || t.hero.sub}</p>
         <div class="hero-ctas">
           <a class="btn btn-amber" href={localePath(lang, "/products/")}>{t.hero.ctaPrimary} <span class="arr" aria-hidden="true">→</span></a>
           <a class="btn btn-outline-w" href={`${localePath(lang, "/contact/")}?type=Turnkey`}>{t.hero.ctaSecondary}</a>
@@ -58,7 +60,7 @@ const faqSchema = {
     <div class="hero-under">
       <div class="wrap hero-under-grid">
         <div class="hero-under-copy">
-          <p class="hero-intro">{t.hero.intro}</p>
+          <p class="hero-intro">{homeCms?.heroIntro || t.hero.intro}</p>
           <dl class="hero-scope">
             {t.hero.scopes.map((sc) => (
               <div><dt>{sc.dt}</dt><dd>{sc.dd}</dd></div>
@@ -159,9 +161,9 @@ const faqSchema = {
   <section class="alt" id="products">
     <div class="wrap">
       <div class="sec-head">
-        <span class="sec-tag">{t.productsUi.tag}</span>
-        <h2>{t.productsUi.h2}</h2>
-        <p>{t.productsUi.lead}</p>
+        <span class="sec-tag">{homeCms?.productsTag || t.productsUi.tag}</span>
+        <h2>{homeCms?.productsHeading || t.productsUi.h2}</h2>
+        <p>{homeCms?.productsLead || t.productsUi.lead}</p>
       </div>
       <div class="products">
         {products.map((p) => (
@@ -257,7 +259,7 @@ const faqSchema = {
       </div>
       <div class="systems" data-systems-root>
         <div class="sys-tabs" role="tablist" aria-label={t.systemsUi.h2}>
-          {t.systemsUi.items.map((sys, idx) => (
+          {systems.map((sys, idx) => (
             <button class="sys-tab" type="button" role="tab" aria-selected={idx === 0 ? "true" : "false"} data-sys-idx={idx}>
               <span class="st-num">{sys.num}</span>
               <h3>{sys.title}</h3>
@@ -265,7 +267,7 @@ const faqSchema = {
           ))}
         </div>
         <div>
-          {t.systemsUi.items.map((sys, idx) => (
+          {systems.map((sys, idx) => (
             <div class="sys-panel" role="tabpanel" data-sys-panel={idx} hidden={idx !== 0}>
               <h3>{sys.title}</h3>
               <p>{sys.desc}</p>
@@ -424,8 +426,8 @@ const faqSchema = {
   <section class="final-cta">
     <div class="wrap">
       <div>
-        <h2>{t.finalCta.h2}</h2>
-        <p>{t.finalCta.p}</p>
+        <h2>{homeCms?.finalCtaHeading || t.finalCta.h2}</h2>
+        <p>{homeCms?.finalCtaDesc || t.finalCta.p}</p>
       </div>
       <div class="fc-btns">
         <a class="btn btn-amber" href={localePath(lang, "/contact/")}>{t.finalCta.btn} <span class="arr" aria-hidden="true">→</span></a>
