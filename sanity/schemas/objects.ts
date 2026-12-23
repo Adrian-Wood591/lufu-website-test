@@ -141,7 +141,7 @@ export const socialLink = defineType({
       title: "平台",
       type: "string",
       options: {
-        list: ["LinkedIn", "YouTube", "WhatsApp", "Facebook", "Instagram", "X / Twitter", "WeChat"],
+        list: ["Facebook", "YouTube", "Instagram", "LinkedIn", "TikTok", "WhatsApp", "X / Twitter", "WeChat"],
       },
       validation: (R) => R.required(),
     }),
