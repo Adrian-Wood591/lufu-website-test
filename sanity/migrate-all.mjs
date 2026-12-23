@@ -23,6 +23,8 @@ const isApply = args.has("--apply");
 const skipPilot = args.has("--skip-pilot");
 const onlyArg = [...args].find((a) => a.startsWith("--only="));
 const onlyModule = onlyArg ? onlyArg.split("=")[1] : "all";
+const exportArg = [...args].find((a) => a.startsWith("--export="));
+const exportPath = exportArg ? exportArg.slice("--export=".length) : "";
 
 // 1. Load src/lib/content.ts directly via esbuild (single source of truth)
 const tmpBundle = path.join(os.tmpdir(), `lufu-content-${Date.now()}.mjs`);
@@ -377,6 +379,13 @@ for (const m of selectedModules) {
 }
 console.log(`Total documents queued: ${allDocs.length}`);
 console.log(`Translation completeness warnings: ${missingWarnings}`);
+
+if (exportPath) {
+  const ndjson = allDocs.map((d) => JSON.stringify(d)).join("\n") + "\n";
+  fs.writeFileSync(exportPath, ndjson, "utf8");
+  console.log(`\nEXPORTED ${allDocs.length} docs to ${exportPath}`);
+  process.exit(0);
+}
 
 if (!isApply) {
   console.log("\nDRY-RUN COMPLETE. No online dataset records were modified.");
