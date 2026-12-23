@@ -34,16 +34,18 @@ const products = await getProducts(lang);
       <div class="products">
         {products.map((p) => (
           <article class="product">
-            <div class="p-img" style="overflow:hidden">
+            <div class="p-img" style={p.imageUrl ? "padding:0;height:260px;overflow:hidden;background:#f4faf5;" : undefined}>
               <span class="p-stage" style="z-index:2">{p.stage}</span>
               <span class="p-code-chip" style="z-index:2">{p.code}</span>
               {p.imageUrl ? (
-                <img
-                  src={`${p.imageUrl}?auto=format&w=900&q=82`}
-                  alt={p.imageAlt || p.name}
-                  loading="lazy"
-                  style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;"
-                />
+                <a href={localePath(lang, `/products/${p.slug}/`)} style="display:block;width:100%;height:100%;" aria-label={p.name}>
+                  <img
+                    src={`${p.imageUrl}?auto=format&w=1000&q=84`}
+                    alt={p.imageAlt || p.name}
+                    loading="lazy"
+                    style="width:100%;height:100%;object-fit:cover;object-position:center;display:block;"
+                  />
+                </a>
               ) : (
                 <>
                   <ProductSvg kind={p.svgKey} />
