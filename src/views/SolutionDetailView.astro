@@ -9,17 +9,23 @@ export interface Props { lang: LangCode; solution: SolutionItem; }
 const { lang, solution } = Astro.props;
 const t = LOCALES[lang];
 
-// Group recommended line equipment by process stage (Tanaka Giken style)
-const stageGroups: { stage: string; items: RecommendedProductCard[] }[] = [];
-const stageMap = new Map<string, RecommendedProductCard[]>();
-for (const prod of solution.recommendedProducts || []) {
-  const key = prod.stage || t.nav.products;
-  if (!stageMap.has(key)) {
-    const arr: RecommendedProductCard[] = [];
-    stageMap.set(key, arr);
-    stageGroups.push({ stage: key, items: arr });
+// Prefer explicit Sanity equipmentStages (editable titles & custom stages); fallback to grouping recommendedProducts by stage
+const stageGroups: { stage: string; desc?: string; items: RecommendedProductCard[] }[] = [];
+if (solution.equipmentStages && solution.equipmentStages.length > 0) {
+  for (const st of solution.equipmentStages) {
+    stageGroups.push({ stage: st.stage, desc: st.desc, items: st.items });
   }
-  stageMap.get(key)!.push(prod);
+} else {
+  const stageMap = new Map<string, RecommendedProductCard[]>();
+  for (const prod of solution.recommendedProducts || []) {
+    const key = prod.stage || t.nav.products;
+    if (!stageMap.has(key)) {
+      const arr: RecommendedProductCard[] = [];
+      stageMap.set(key, arr);
+      stageGroups.push({ stage: key, items: arr });
+    }
+    stageMap.get(key)!.push(prod);
+  }
 }
 ---
 <BaseLayout
@@ -85,29 +91,32 @@ for (const prod of solution.recommendedProducts || []) {
                 <span class="ls-num">{String(gIdx + 1).padStart(2, "0")}</span>
                 <h2>{grp.stage}</h2>
               </div>
-              <div class="ls-grid">
-                {grp.items.map((p) => (
-                  <a class="ls-card" href={localePath(lang, `/products/${p.slug}/`)}>
-                    <div class="ls-thumb">
-                      {p.imageUrl ? (
-                        <img
-                          src={`${p.imageUrl}?auto=format&w=800&q=84`}
-                          alt={p.imageAlt || p.name}
-                          loading="lazy"
-                        />
-                      ) : (
-                        <div class="ls-svg">
-                          <ProductSvg kind={p.svgKey} />
-                        </div>
-                      )}
-                    </div>
-                    <div class="ls-caption">
-                      <span class="ls-name">{p.name}</span>
-                      <span class="ls-arrow" aria-hidden="true">→</span>
-                    </div>
-                  </a>
-                ))}
-              </div>
+              {grp.desc && <p class="ls-desc">{grp.desc}</p>}
+              {grp.items.length > 0 && (
+                <div class="ls-grid">
+                  {grp.items.map((p) => (
+                    <a class="ls-card" href={localePath(lang, `/products/${p.slug}/`)}>
+                      <div class="ls-thumb">
+                        {p.imageUrl ? (
+                          <img
+                            src={`${p.imageUrl}?auto=format&w=800&q=84`}
+                            alt={p.imageAlt || p.name}
+                            loading="lazy"
+                          />
+                        ) : (
+                          <div class="ls-svg">
+                            <ProductSvg kind={p.svgKey} />
+                          </div>
+                        )}
+                      </div>
+                      <div class="ls-caption">
+                        <span class="ls-name">{p.name}</span>
+                        <span class="ls-arrow" aria-hidden="true">→</span>
+                      </div>
+                    </a>
+                  ))}
+                </div>
+              )}
             </article>
           ))}
         </div>
@@ -158,6 +167,12 @@ for (const prod of solution.recommendedProducts || []) {
     font-weight: 700;
     color: #1c3a30;
     letter-spacing: -0.01em;
+  }
+  .ls-desc {
+    margin: -12px 0 22px;
+    color: #4c645a;
+    font-size: 15px;
+    line-height: 1.65;
   }
   .ls-grid {
     display: grid;

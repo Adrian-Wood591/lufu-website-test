@@ -80,10 +80,53 @@ export const solution = defineType({
     defineField({ name: "cultivationMethod", title: "主要栽培方式 (5 语种)", type: "localizedString", group: "content" }),
     defineField({
       name: "processSteps",
-      title: "典型工艺步骤列表 (5 语种)",
+      title: "顶部流程图步骤标签 (5 语种)",
       type: "array",
       group: "content",
       of: [{ type: "localizedString" }],
+    }),
+    defineField({
+      name: "equipmentStages",
+      title: "整线工艺阶段与配套设备（下方 01 / 02 / 03... 流程标题与对应设备，可自由增删排序）",
+      description: "每一项对应官网方案页下方的一块工艺流程（如 01 原料搅拌、02 装袋封口、03 高压灭菌...），可直接修改流程名称并选择该流程使用的设备。",
+      type: "array",
+      group: "content",
+      of: [
+        {
+          type: "object",
+          name: "solutionEquipmentStage",
+          title: "工艺阶段",
+          fields: [
+            defineField({
+              name: "stageTitle",
+              title: "流程阶段名称 (5 语种)",
+              type: "localizedString",
+              validation: (R) => R.required(),
+            }),
+            defineField({
+              name: "stageDesc",
+              title: "阶段简要说明（可选，5 语种）",
+              type: "localizedText",
+            }),
+            defineField({
+              name: "products",
+              title: "该阶段使用的设备（可多选，也可暂留空）",
+              type: "array",
+              of: [{ type: "reference", to: [{ type: "product" }] }],
+            }),
+          ],
+          preview: {
+            select: { title: "stageTitle.en", prods: "products" },
+            prepare({ title, prods }) {
+              const count = Array.isArray(prods) ? prods.length : 0;
+              return {
+                title: title || "未命名工艺阶段",
+                subtitle: `已关联 ${count} 台设备`,
+              };
+            },
+          },
+        },
+      ],
     }),
 
     // SEO

@@ -240,6 +240,18 @@ export async function getSolutions(lang: LangCode): Promise<SolutionItem[]> {
         stage,
         "imageUrl": mainImage.asset->url,
         "imageAlt": mainImage.alt
+      },
+      "equipmentStagesRef": equipmentStages[]{
+        stageTitle,
+        stageDesc,
+        "products": products[]->{
+          "slug": slug.current,
+          code,
+          name,
+          stage,
+          "imageUrl": mainImage.asset->url,
+          "imageAlt": mainImage.alt
+        }
       }
     }`
   );
@@ -256,23 +268,37 @@ export async function getSolutions(lang: LangCode): Promise<SolutionItem[]> {
   const mapDoc = (d: any, fallback?: SolutionItem): SolutionItem => {
     const slug = d?.slug?.current || fallback?.slug || "solution";
     const name = pickLocalized(d.name, lang, fallback?.name || slug);
+    const mapProdRef = (r: any) => {
+      const matched = productBySlug.get(r.slug);
+      const pName = pickLocalized(r.name, lang, matched?.name || r.slug);
+      return {
+        slug: r.slug,
+        code: r.code || matched?.code || "",
+        name: pName,
+        stage: pickLocalized(r.stage, lang, matched?.stage || ""),
+        svgKey: matched?.svgKey || "bagging",
+        imageUrl: r.imageUrl || matched?.imageUrl,
+        imageAlt: r.imageAlt ? pickLocalized(r.imageAlt, lang, pName) : matched?.imageAlt || pName,
+      };
+    };
+
     const recommendedProducts = Array.isArray(d.recommendedProductsRef)
-      ? d.recommendedProductsRef
-          .filter((r: any) => r && r.slug)
-          .map((r: any) => {
-            const matched = productBySlug.get(r.slug);
-            const pName = pickLocalized(r.name, lang, matched?.name || r.slug);
-            return {
-              slug: r.slug,
-              code: r.code || matched?.code || "",
-              name: pName,
-              stage: pickLocalized(r.stage, lang, matched?.stage || ""),
-              svgKey: matched?.svgKey || "bagging",
-              imageUrl: r.imageUrl || matched?.imageUrl,
-              imageAlt: r.imageAlt ? pickLocalized(r.imageAlt, lang, pName) : matched?.imageAlt || pName,
-            };
-          })
+      ? d.recommendedProductsRef.filter((r: any) => r && r.slug).map(mapProdRef)
       : [];
+
+    const equipmentStages = Array.isArray(d.equipmentStagesRef)
+      ? d.equipmentStagesRef
+          .filter((st: any) => st && st.stageTitle)
+          .map((st: any) => ({
+            stage: pickLocalized(st.stageTitle, lang, ""),
+            desc: st.stageDesc ? pickLocalized(st.stageDesc, lang, "") : undefined,
+            items: Array.isArray(st.products)
+              ? st.products.filter((r: any) => r && r.slug).map(mapProdRef)
+              : [],
+          }))
+          .filter((st: any) => Boolean(st.stage))
+      : [];
+
     return {
       slug,
       svgKey: fallback?.svgKey || "other",
@@ -286,6 +312,7 @@ export async function getSolutions(lang: LangCode): Promise<SolutionItem[]> {
           : fallback?.steps || [],
       imageUrl: d.imageUrl || undefined,
       imageAlt: d.imageAlt ? pickLocalized(d.imageAlt, lang, name) : name,
+      equipmentStages: equipmentStages.length > 0 ? equipmentStages : undefined,
       recommendedProducts: recommendedProducts.length > 0 ? recommendedProducts : defaultRecommended,
       seoTitle: pickLocalized(d.seo?.seoTitle || d.seoTitle, lang, fallback?.seoTitle || `${name} | LUFU`),
       seoDesc: pickLocalized(d.seo?.seoDescription || d.seoDescription, lang, fallback?.seoDesc || pickLocalized(d.summary, lang, "")),

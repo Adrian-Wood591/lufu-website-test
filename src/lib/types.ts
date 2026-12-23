@@ -97,6 +97,12 @@ export interface RecommendedProductCard {
   imageAlt?: string;
 }
 
+export interface SolutionStageBlock {
+  stage: string;
+  desc?: string;
+  items: RecommendedProductCard[];
+}
+
 export interface SolutionItem {
   slug: string;
   svgKey: "shiitake" | "oyster" | "wood-ear" | "enoki" | "white-button" | "tremella" | "other";
@@ -107,6 +113,7 @@ export interface SolutionItem {
   steps: string[];
   imageUrl?: string;
   imageAlt?: string;
+  equipmentStages?: SolutionStageBlock[];
   recommendedProducts?: RecommendedProductCard[];
   seoTitle: string;
   seoDesc: string;
