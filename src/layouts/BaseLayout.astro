@@ -14,6 +14,9 @@ export interface Props {
   breadcrumbs?: { name: string; path: string }[];
   extraSchemas?: Record<string, any>[];
   noindex?: boolean;
+  ogImage?: string;
+  alternates?: Partial<Record<string, string>>;
+  langSwitchFallback?: string;
 }
 
 const {
@@ -25,6 +28,9 @@ const {
   breadcrumbs = [],
   extraSchemas = [],
   noindex = false,
+  ogImage,
+  alternates,
+  langSwitchFallback,
 } = Astro.props;
 
 const langMeta = getLangMeta(lang);
@@ -40,6 +46,44 @@ const canonicalUrl = localizedUrl(lang, routePath);
 const gscVerification = import.meta.env.PUBLIC_GSC_VERIFICATION || "";
 const ga4Id = settings.ga4MeasurementId || import.meta.env.PUBLIC_GA4_ID || "";
 
+const resolvedOgImage = ogImage
+  ? (ogImage.startsWith("http") ? `${ogImage}?auto=format&w=1200&q=82` : (siteUrl ? `${siteUrl}${ogImage}` : ogImage))
+  : settings.defaultOgImageUrl
+    ? `${settings.defaultOgImageUrl}?auto=format&w=1200&q=82`
+    : (siteUrl ? `${siteUrl}/assets/hero-stage.webp` : "/assets/hero-stage.webp");
+
+const sa = settings.socialAccounts || {};
+const sameAs = [
+  sa.facebook,
+  sa.youtube,
+  sa.instagram,
+  sa.linkedin,
+  sa.tiktok,
+  ...(settings.socialLinks || []).map((s) => s.url),
+].filter((u): u is string => Boolean(u && /^https?:\/\//i.test(u)));
+
+const isRealContact = (v?: string) => Boolean(v && !/\[to be added\]|to be confirmed/i.test(v));
+const contactPoint: Record<string, any> | undefined =
+  isRealContact(settings.businessEmail) || isRealContact(settings.whatsappNumber)
+    ? {
+        "@type": "ContactPoint",
+        contactType: "sales",
+        ...(isRealContact(settings.businessEmail) ? { email: settings.businessEmail } : {}),
+        ...(isRealContact(settings.whatsappNumber) ? { telephone: settings.whatsappNumber } : {}),
+        availableLanguage: ACTIVE_LANGS.map((l) => l.code),
+      }
+    : undefined;
+
+const hreflangEntries = ACTIVE_LANGS
+  .map((l) => {
+    const relPath = alternates ? alternates[l.code] : localePath(l.code, routePath);
+    if (!relPath) return null;
+    return { code: l.code, hreflang: l.hreflang, ogLocale: l.ogLocale, href: siteUrl ? `${siteUrl}${relPath}` : relPath };
+  })
+  .filter((x): x is { code: LangCode; hreflang: string; ogLocale: string; href: string } => Boolean(x));
+
+const xDefaultEntry = hreflangEntries.find((e) => e.code === "en") || hreflangEntries[0];
+
 const orgGraph: Record<string, any>[] = [
   {
     "@type": "Organization",
@@ -47,6 +91,8 @@ const orgGraph: Record<string, any>[] = [
     ...(siteUrl ? { url: `${siteUrl}/` } : {}),
     logo: siteUrl ? `${siteUrl}/assets/lufu-logo-horizontal.svg` : "/assets/lufu-logo-horizontal.svg",
     description: settings.companyIntro,
+    ...(sameAs.length > 0 ? { sameAs } : {}),
+    ...(contactPoint ? { contactPoint } : {}),
   },
   {
     "@type": "WebSite",
@@ -91,21 +137,28 @@ const jsonLd = JSON.stringify({ "@context": "https://schema.org", "@graph": orgG
   <meta name="robots" content={effectiveNoindex ? "noindex,nofollow" : "index,follow"} />
   {gscVerification && !effectiveNoindex && <meta name="google-site-verification" content={gscVerification} />}
 
-  {hasValidSiteUrl && <link rel="canonical" href={canonicalUrl} />}
-  {hasValidSiteUrl && !noindex && ACTIVE_LANGS.map((l) => (
-    <link rel="alternate" hreflang={l.hreflang} href={localizedUrl(l.code, routePath)} />
+  {hasValidSiteUrl && !noindex && <link rel="canonical" href={canonicalUrl} />}
+  {hasValidSiteUrl && !noindex && hreflangEntries.map((entry) => (
+    <link rel="alternate" hreflang={entry.hreflang} href={entry.href} />
   ))}
-  {hasValidSiteUrl && !noindex && <link rel="alternate" hreflang="x-default" href={localizedUrl("en", routePath)} />}
+  {hasValidSiteUrl && !noindex && xDefaultEntry && (
+    <link rel="alternate" hreflang="x-default" href={xDefaultEntry.href} />
+  )}
 
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="LUFU" />
+  <meta property="og:locale" content={langMeta.ogLocale} />
+  {hreflangEntries.filter((e) => e.code !== lang).map((e) => (
+    <meta property="og:locale:alternate" content={e.ogLocale} />
+  ))}
   <meta property="og:title" content={title} />
   <meta property="og:description" content={description} />
-  {hasValidSiteUrl && <meta property="og:url" content={canonicalUrl} />}
-  <meta property="og:image" content={siteUrl ? `${siteUrl}/assets/hero-stage.webp` : "/assets/hero-stage.webp"} />
+  {hasValidSiteUrl && !noindex && <meta property="og:url" content={canonicalUrl} />}
+  <meta property="og:image" content={resolvedOgImage} />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content={title} />
   <meta name="twitter:description" content={description} />
+  <meta name="twitter:image" content={resolvedOgImage} />
 
   <script type="application/ld+json" set:html={jsonLd} />
 
@@ -122,7 +175,14 @@ const jsonLd = JSON.stringify({ "@context": "https://schema.org", "@graph": orgG
   </style>
 </head>
 <body>
-  <Header lang={lang} routePath={routePath} activeNav={activeNav} settings={settings} />
+  <Header
+    lang={lang}
+    routePath={routePath}
+    activeNav={activeNav}
+    settings={settings}
+    alternates={alternates}
+    langSwitchFallback={langSwitchFallback}
+  />
 
   <main id="main-content" tabindex="-1">
     <slot />

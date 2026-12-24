@@ -24,6 +24,7 @@ export interface SiteSettingsData {
   socialAccounts?: SocialAccounts;
   socialLinks?: SocialLinkItem[];
   footerCopyright?: string;
+  defaultOgImageUrl?: string;
 }
 
 export interface ResourceFileItem {
@@ -68,6 +69,9 @@ export interface ProductItem {
   resources?: ResourceFileItem[];
   seoTitle: string;
   seoDesc: string;
+  ogImageUrl?: string;
+  noindex?: boolean;
+  updatedAt?: string;
 }
 
 export interface ProjectCaseItem {
@@ -85,6 +89,9 @@ export interface ProjectCaseItem {
   isPlaceholder?: boolean;
   seoTitle: string;
   seoDesc: string;
+  ogImageUrl?: string;
+  noindex?: boolean;
+  updatedAt?: string;
 }
 
 export interface RecommendedProductCard {
@@ -117,6 +124,9 @@ export interface SolutionItem {
   recommendedProducts?: RecommendedProductCard[];
   seoTitle: string;
   seoDesc: string;
+  ogImageUrl?: string;
+  noindex?: boolean;
+  updatedAt?: string;
   isWide?: boolean;
 }
 
@@ -140,6 +150,11 @@ export interface ArticleItem {
   imageUrl?: string;
   imageAlt?: string;
   translationGroupId?: string;
+  publishedAt?: string;
+  updatedAt?: string;
+  alternates?: Partial<Record<string, string>>;
+  ogImageUrl?: string;
+  noindex?: boolean;
   seoTitle: string;
   seoDesc: string;
 }

@@ -89,7 +89,7 @@ export async function getSiteSettings(lang: LangCode): Promise<SiteSettingsData>
   const local = LOCAL_SITE_SETTINGS[lang];
   const doc = await fetchCached<any>(
     "siteSettings",
-    `*[_type == "siteSettings" && !(_id in path("drafts.**"))][0]`
+    `*[_type == "siteSettings" && !(_id in path("drafts.**"))][0]{ ..., "defaultOgImageUrl": defaultSeo.ogImage.asset->url }`
   );
   if (!doc) return local;
   const socialLinks = Array.isArray(doc.socialLinks)
@@ -116,6 +116,7 @@ export async function getSiteSettings(lang: LangCode): Promise<SiteSettingsData>
     socialAccounts,
     socialLinks: socialLinks && socialLinks.length > 0 ? socialLinks : undefined,
     footerCopyright: doc.footerCopyright ? pickLocalized(doc.footerCopyright, lang, "") : undefined,
+    defaultOgImageUrl: doc.defaultOgImageUrl || undefined,
   };
 }
 
@@ -127,6 +128,7 @@ export async function getProducts(lang: LangCode): Promise<ProductItem[]> {
       ...,
       "imageUrl": mainImage.asset->url,
       "imageAlt": mainImage.alt,
+      "ogImageUrl": seo.ogImage.asset->url,
       "galleryUrls": gallery[]{ "url": asset->url, "alt": alt },
       "relatedSolutionsRef": relatedSolutions[]->{ "slug": slug.current, name },
       "resourcesRef": resources[]->{
@@ -194,6 +196,9 @@ export async function getProducts(lang: LangCode): Promise<ProductItem[]> {
       resources: resources && resources.length > 0 ? resources : undefined,
       seoTitle: pickLocalized(d.seo?.seoTitle || d.seoTitle, lang, fallback?.seoTitle || `${name} | LUFU`),
       seoDesc: pickLocalized(d.seo?.seoDescription || d.seoDescription, lang, fallback?.seoDesc || pickLocalized(d.summary, lang, "")),
+      ogImageUrl: d.ogImageUrl || d.imageUrl || fallback?.imageUrl,
+      noindex: Boolean(d.seo?.noindex),
+      updatedAt: d._updatedAt || undefined,
     };
   };
 
@@ -233,6 +238,7 @@ export async function getSolutions(lang: LangCode): Promise<SolutionItem[]> {
       "varietyLatin": variety->latinName,
       "imageUrl": coalesce(coverImage.asset->url, variety->coverImage.asset->url),
       "imageAlt": coalesce(coverImage.alt, variety->coverImage.alt),
+      "ogImageUrl": seo.ogImage.asset->url,
       "recommendedProductsRef": recommendedProducts[]->{
         "slug": slug.current,
         code,
@@ -357,6 +363,9 @@ export async function getSolutions(lang: LangCode): Promise<SolutionItem[]> {
       recommendedProducts: recommendedProducts.length > 0 ? recommendedProducts : defaultRecommended,
       seoTitle: pickLocalized(d.seo?.seoTitle || d.seoTitle, lang, fallback?.seoTitle || `${name} | LUFU`),
       seoDesc: pickLocalized(d.seo?.seoDescription || d.seoDescription, lang, fallback?.seoDesc || pickLocalized(d.summary, lang, "")),
+      ogImageUrl: d.ogImageUrl || d.imageUrl || undefined,
+      noindex: Boolean(d.seo?.noindex),
+      updatedAt: d._updatedAt || undefined,
       isWide: typeof d.isWide === "boolean" ? d.isWide : Boolean(fallback?.isWide),
     };
   };
@@ -417,6 +426,7 @@ export async function getProjectCases(lang: LangCode): Promise<ProjectCaseItem[]
       ...,
       "imageUrl": coverImage.asset->url,
       "imageAlt": coverImage.alt,
+      "ogImageUrl": seo.ogImage.asset->url,
       "productsRef": productsUsed[]->{ "slug": slug.current, name },
       "solutionsRef": solutions[]->{ "slug": slug.current, name }
     }`
@@ -454,6 +464,9 @@ export async function getProjectCases(lang: LangCode): Promise<ProjectCaseItem[]
         isPlaceholder: Boolean(d.isPlaceholder),
         seoTitle: pickLocalized(d.seo?.seoTitle, lang, `${title} | LUFU`),
         seoDesc: pickLocalized(d.seo?.seoDescription, lang, summary),
+        ogImageUrl: d.ogImageUrl || d.imageUrl || undefined,
+        noindex: Boolean(d.seo?.noindex),
+        updatedAt: d._updatedAt || undefined,
       };
     });
 }
@@ -482,7 +495,39 @@ export async function getArticles(lang: LangCode): Promise<ArticleItem[]> {
       "imageAlt": coverImage.alt
     }`
   );
-  if (!Array.isArray(docs) || docs.length === 0) return local;
+  if (!Array.isArray(docs) || docs.length === 0) {
+    return local.map((item) => ({
+      ...item,
+      translationGroupId: item.translationGroupId || item.slug,
+      alternates: {
+        en: `/resources/${item.slug}/`,
+        th: `/th/resources/${item.slug}/`,
+        hi: `/hi/resources/${item.slug}/`,
+        vi: `/vi/resources/${item.slug}/`,
+        es: `/es/resources/${item.slug}/`,
+      },
+    }));
+  }
+
+  // Build true bidirectional hreflang alternates map keyed by translationGroupId
+  const groupAlternates = new Map<string, Partial<Record<LangCode, string>>>();
+  const validLangs: LangCode[] = ["en", "th", "hi", "vi", "es"];
+  for (const d of docs) {
+    const slug = d?.slug?.current;
+    const dLang = (d?.language || "en") as LangCode;
+    if (!slug || !validLangs.includes(dLang)) continue;
+    const gid = d.translationGroupId || slug;
+    if (!groupAlternates.has(gid)) groupAlternates.set(gid, {});
+    groupAlternates.get(gid)![dLang] = dLang === "en" ? `/resources/${slug}/` : `/${dLang}/resources/${slug}/`;
+  }
+  for (const item of local) {
+    const gid = item.translationGroupId || item.slug;
+    if (!groupAlternates.has(gid)) groupAlternates.set(gid, {});
+    const alts = groupAlternates.get(gid)!;
+    for (const l of validLangs) {
+      if (!alts[l]) alts[l] = l === "en" ? `/resources/${item.slug}/` : `/${l}/resources/${item.slug}/`;
+    }
+  }
 
   const langDocs = docs.filter((d: any) => !d.language || d.language === lang);
   if (langDocs.length === 0) return local;
@@ -510,6 +555,7 @@ export async function getArticles(lang: LangCode): Promise<ArticleItem[]> {
       ? d.outline.map((o: any) => (typeof o === "string" ? o : pickLocalized(o, lang, ""))).filter(Boolean)
       : fallback?.outline || [];
     const bodyParagraphs = portableTextToParagraphs(d.body);
+    const gid = d.translationGroupId || fallback?.translationGroupId || slug;
 
     return {
       slug,
@@ -521,7 +567,12 @@ export async function getArticles(lang: LangCode): Promise<ArticleItem[]> {
       bodyParagraphs: bodyParagraphs.length > 0 ? bodyParagraphs : undefined,
       imageUrl: d.imageUrl || undefined,
       imageAlt: d.imageAlt ? pickLocalized(d.imageAlt, lang, title) : title,
-      translationGroupId: d.translationGroupId || undefined,
+      translationGroupId: gid,
+      publishedAt: d.publishedAt || undefined,
+      updatedAt: d._updatedAt || d.publishedAt || undefined,
+      alternates: groupAlternates.get(gid),
+      ogImageUrl: d.imageUrl || undefined,
+      noindex: Boolean(d.seo?.noindex),
       seoTitle: isDocLevel
         ? String(d.seoTitle || fallback?.seoTitle || `${title} | LUFU`)
         : pickLocalized(d.seoTitle, lang, fallback?.seoTitle || `${title} | LUFU`),
@@ -533,7 +584,7 @@ export async function getArticles(lang: LangCode): Promise<ArticleItem[]> {
 
   const merged = local.map((item) => {
     const d = bySlug.get(item.slug);
-    return d ? mapDoc(d, item) : item;
+    return d ? mapDoc(d, item) : { ...item, alternates: groupAlternates.get(item.translationGroupId || item.slug) };
   });
 
   const localSlugs = new Set(local.map((i) => i.slug));
@@ -568,7 +619,8 @@ export async function getHomePage(lang: LangCode) {
       "heroImageUrl": heroImage.asset->url,
       "heroSlidesRef": heroSlides[]{ "url": asset->url, alt },
       "varietiesBannerUrl": varietiesBannerImage.asset->url,
-      "valleyBannerUrl": valleyBannerImage.asset->url
+      "valleyBannerUrl": valleyBannerImage.asset->url,
+      "ogImageUrl": seo.ogImage.asset->url
     }`
   );
   if (!doc) return null;
@@ -600,6 +652,8 @@ export async function getHomePage(lang: LangCode) {
     finalCtaDesc: pickLocalized(doc.finalCtaDesc, lang, t.finalCta.p),
     seoTitle: pickLocalized(doc.seo?.seoTitle, lang, t.meta.homeTitle),
     seoDesc: pickLocalized(doc.seo?.seoDescription, lang, t.meta.homeDesc),
+    ogImageUrl: doc.ogImageUrl || undefined,
+    noindex: Boolean(doc.seo?.noindex),
   };
 }
 
@@ -607,7 +661,7 @@ export async function getAboutPage(lang: LangCode) {
   const t = LOCALES[lang];
   const doc = await fetchCached<any>(
     "aboutPage",
-    `*[_type == "aboutPage" && !(_id in path("drafts.**"))][0]{ ..., "factoryImageUrl": factoryImage.asset->url, "factoryImageAlt": factoryImage.alt }`
+    `*[_type == "aboutPage" && !(_id in path("drafts.**"))][0]{ ..., "factoryImageUrl": factoryImage.asset->url, "factoryImageAlt": factoryImage.alt, "ogImageUrl": seo.ogImage.asset->url }`
   );
   if (!doc) return null;
   return {
@@ -619,6 +673,8 @@ export async function getAboutPage(lang: LangCode) {
     factoryImageAlt: doc.factoryImageAlt ? pickLocalized(doc.factoryImageAlt, lang, "LUFU Factory") : "LUFU Factory",
     seoTitle: pickLocalized(doc.seo?.seoTitle, lang, t.meta.aboutTitle),
     seoDesc: pickLocalized(doc.seo?.seoDescription, lang, t.meta.aboutDesc),
+    ogImageUrl: doc.ogImageUrl || undefined,
+    noindex: Boolean(doc.seo?.noindex),
   };
 }
 
@@ -626,7 +682,7 @@ export async function getContactPage(lang: LangCode) {
   const t = LOCALES[lang];
   const doc = await fetchCached<any>(
     "contactPage",
-    `*[_type == "contactPage" && !(_id in path("drafts.**"))][0]`
+    `*[_type == "contactPage" && !(_id in path("drafts.**"))][0]{ ..., "ogImageUrl": seo.ogImage.asset->url }`
   );
   if (!doc) return null;
   return {
@@ -636,6 +692,8 @@ export async function getContactPage(lang: LangCode) {
     helpfulNote: pickLocalized(doc.helpfulNote, lang, t.contactUi.helpfulNote),
     seoTitle: pickLocalized(doc.seo?.seoTitle, lang, t.meta.contactTitle),
     seoDesc: pickLocalized(doc.seo?.seoDescription, lang, t.meta.contactDesc),
+    ogImageUrl: doc.ogImageUrl || undefined,
+    noindex: Boolean(doc.seo?.noindex),
   };
 }
 
@@ -660,7 +718,7 @@ export async function getListingPage(
 ) {
   const doc = await fetchCached<any>(
     pageType,
-    `*[_type == "${pageType}" && !(_id in path("drafts.**"))][0]`
+    `*[_type == "${pageType}" && !(_id in path("drafts.**"))][0]{ ..., "ogImageUrl": seo.ogImage.asset->url }`
   );
   if (!doc) return null;
   return {
@@ -670,5 +728,7 @@ export async function getListingPage(
     note: pickLocalized(doc.note, lang, ""),
     seoTitle: pickLocalized(doc.seo?.seoTitle, lang, ""),
     seoDesc: pickLocalized(doc.seo?.seoDescription, lang, ""),
+    ogImageUrl: doc.ogImageUrl || undefined,
+    noindex: Boolean(doc.seo?.noindex),
   };
 }

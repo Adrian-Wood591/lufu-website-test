@@ -33,6 +33,8 @@ if (solution.equipmentStages && solution.equipmentStages.length > 0) {
   routePath={`/solutions/${solution.slug}/`}
   title={solution.seoTitle}
   description={solution.seoDesc}
+  ogImage={solution.ogImageUrl || solution.imageUrl}
+  noindex={solution.noindex}
   activeNav="solutions"
   breadcrumbs={[
     { name: t.nav.home, path: "/" },

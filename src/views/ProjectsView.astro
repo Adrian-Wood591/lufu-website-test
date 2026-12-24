@@ -14,6 +14,8 @@ const [cases, cms] = await Promise.all([getProjectCases(lang), getListingPage(la
   routePath="/projects/"
   title={cms?.seoTitle || t.meta.projectsTitle}
   description={cms?.seoDesc || t.meta.projectsDesc}
+  ogImage={cms?.ogImageUrl}
+  noindex={cms?.noindex}
   activeNav="turnkey"
   breadcrumbs={[{ name: t.nav.home, path: "/" }, { name: t.footer.projectsLink, path: "/projects/" }]}
 >

@@ -17,6 +17,8 @@ const [cms, turnkeySystems] = await Promise.all([
   routePath="/turnkey-projects/"
   title={cms?.seoTitle || t.meta.turnkeyTitle}
   description={cms?.seoDesc || t.meta.turnkeyDesc}
+  ogImage={cms?.ogImageUrl}
+  noindex={cms?.noindex}
   activeNav="turnkey"
   breadcrumbs={[{ name: t.nav.home, path: "/" }, { name: t.nav.turnkey, path: "/turnkey-projects/" }]}
 >

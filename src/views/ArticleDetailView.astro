@@ -14,6 +14,9 @@ const articleSchema: Record<string, any> = {
   description: article.summary,
   inLanguage: lang,
   author: { "@type": "Organization", name: "LUFU" },
+  publisher: { "@type": "Organization", name: "LUFU" },
+  ...(article.publishedAt ? { datePublished: article.publishedAt } : {}),
+  ...(article.updatedAt ? { dateModified: article.updatedAt } : {}),
   ...(article.imageUrl ? { image: `${article.imageUrl}?auto=format&w=1200&q=82` } : {}),
 };
 ---
@@ -22,6 +25,10 @@ const articleSchema: Record<string, any> = {
   routePath={`/resources/${article.slug}/`}
   title={article.seoTitle}
   description={article.seoDesc}
+  ogImage={article.ogImageUrl || article.imageUrl}
+  noindex={article.noindex}
+  alternates={article.alternates}
+  langSwitchFallback="/resources/"
   activeNav="resources"
   breadcrumbs={[
     { name: t.nav.home, path: "/" },

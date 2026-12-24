@@ -13,6 +13,8 @@ const t = LOCALES[lang];
   routePath={`/projects/${project.slug}/`}
   title={project.seoTitle}
   description={project.seoDesc}
+  ogImage={project.ogImageUrl || project.imageUrl}
+  noindex={project.noindex}
   activeNav="turnkey"
   breadcrumbs={[
     { name: t.nav.home, path: "/" },

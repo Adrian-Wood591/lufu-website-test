@@ -9,13 +9,30 @@ export interface Props { lang: LangCode; product: ProductItem; }
 const { lang, product } = Astro.props;
 const t = LOCALES[lang];
 
+const isRealSpec = (v?: string) => Boolean(v && !/to be confirmed|\[to be added\]/i.test(v));
+const additionalProperty: Record<string, any>[] = [
+  ...(isRealSpec(product.capacity) ? [{ "@type": "PropertyValue", name: t.productsUi.capacity, value: product.capacity }] : []),
+  ...(isRealSpec(product.power) ? [{ "@type": "PropertyValue", name: t.productsUi.power, value: product.power }] : []),
+  ...(isRealSpec(product.dimensions) ? [{ "@type": "PropertyValue", name: t.productsUi.dimensions, value: product.dimensions }] : []),
+  ...(product.specs || [])
+    .filter((s) => isRealSpec(s.value))
+    .map((s) => ({
+      "@type": "PropertyValue",
+      name: s.label,
+      value: s.unit ? `${s.value} ${s.unit}` : s.value,
+    })),
+];
+
 const productSchema: Record<string, any> = {
   "@type": "Product",
   name: product.name,
   sku: product.code,
+  category: product.stage || "Mushroom Cultivation Machinery",
   description: product.summary,
   brand: { "@type": "Brand", name: "LUFU" },
+  manufacturer: { "@type": "Organization", name: "LUFU" },
   ...(product.imageUrl ? { image: `${product.imageUrl}?auto=format&w=1200&q=82` } : {}),
+  ...(additionalProperty.length > 0 ? { additionalProperty } : {}),
 };
 ---
 <BaseLayout
@@ -23,6 +40,8 @@ const productSchema: Record<string, any> = {
   routePath={`/products/${product.slug}/`}
   title={product.seoTitle}
   description={product.seoDesc}
+  ogImage={product.ogImageUrl || product.imageUrl}
+  noindex={product.noindex}
   activeNav="products"
   breadcrumbs={[
     { name: t.nav.home, path: "/" },

@@ -18,6 +18,8 @@ const [articles, resources, cms] = await Promise.all([
   routePath="/resources/"
   title={cms?.seoTitle || t.meta.resourcesTitle}
   description={cms?.seoDesc || t.meta.resourcesDesc}
+  ogImage={cms?.ogImageUrl}
+  noindex={cms?.noindex}
   activeNav="resources"
   breadcrumbs={[{ name: t.nav.home, path: "/" }, { name: t.nav.resources, path: "/resources/" }]}
 >

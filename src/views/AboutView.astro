@@ -17,6 +17,8 @@ const lead = cms?.lead || t.whyUi.lead;
   routePath="/about/"
   title={cms?.seoTitle || t.meta.aboutTitle}
   description={cms?.seoDesc || t.meta.aboutDesc}
+  ogImage={cms?.ogImageUrl || cms?.factoryImageUrl}
+  noindex={cms?.noindex}
   activeNav="about"
   breadcrumbs={[{ name: t.nav.home, path: "/" }, { name: t.nav.about, path: "/about/" }]}
 >

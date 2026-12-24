@@ -3,7 +3,7 @@ import type { LocaleBundle } from "../types";
 export const ES: LocaleBundle = {
   meta: {
     homeTitle: "LUFU | Equipos para Cultivo de Hongos y Soluciones Llave en Mano",
-    homeDesc: "LUFU suministra maquinaria para cultivo de hongos y soluciones llave en mano, desde máquinas embolsadoras individuales hasta líneas completas de producción comercial.",
+    homeDesc: "LUFU suministra maquinaria comercial para cultivo de hongos y líneas llave en mano, desde embolsadoras individuales hasta plantas completas.",
     productsTitle: "Equipos y Maquinaria para Producción de Hongos | LUFU",
     productsDesc: "Explore la maquinaria clave de LUFU: embolsadora de sustrato, colocadora de anillo y tapa, y empacadora de hongos frescos.",
     solutionsTitle: "Soluciones de Cultivo de Hongos por Variedad | LUFU",

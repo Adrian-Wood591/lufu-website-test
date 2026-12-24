@@ -3,7 +3,7 @@ import type { LocaleBundle } from "../types";
 export const EN: LocaleBundle = {
   meta: {
     homeTitle: "LUFU | Mushroom Farming Equipment & Turnkey Solutions",
-    homeDesc: "LUFU provides mushroom farming equipment and turnkey solutions, from individual machines such as mushroom bagging machines to complete mushroom production lines for commercial growers worldwide.",
+    homeDesc: "LUFU supplies commercial mushroom farming equipment and turnkey production lines, from bagging and sealing machines to complete farms worldwide.",
     productsTitle: "Mushroom Farming Equipment & Production Machinery | LUFU",
     productsDesc: "Explore LUFU mushroom farming equipment: mushroom bagging machine, ring and cap pressing machine and fresh mushroom packaging machine for commercial mushroom production.",
     solutionsTitle: "Mushroom Farming Solutions by Variety | LUFU",
