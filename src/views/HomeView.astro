@@ -18,6 +18,14 @@ const [products, solutions, articles, faqs, homeCms] = await Promise.all([
   getHomePage(lang),
 ]);
 
+const heroSlides =
+  homeCms?.heroSlides && homeCms.heroSlides.length > 0
+    ? homeCms.heroSlides.map((s) => ({ url: `${s.url}?auto=format&w=1600&q=82`, alt: s.alt }))
+    : homeCms?.heroImageUrl
+      ? [{ url: `${homeCms.heroImageUrl}?auto=format&w=1600&q=82`, alt: "" }]
+      : [{ url: "/assets/hero-stage.webp", alt: "" }];
+const heroVideoUrl = homeCms?.heroVideoUrl || "";
+
 const faqSchema = {
   "@type": "FAQPage",
   mainEntity: faqs.map((f) => ({
@@ -38,8 +46,27 @@ const faqSchema = {
 >
   <!-- Hero -->
   <section class="hero" id="home">
-    <div class="hero-stage">
-      <img class="hero-img" src={homeCms?.heroImageUrl ? `${homeCms.heroImageUrl}?auto=format&w=1600&q=82` : "/assets/hero-stage.webp"} alt="" width="1600" height="900" fetchpriority="high" />
+    <div class="hero-stage" data-hero-slider>
+      {heroVideoUrl ? (
+        <video class="hero-img hero-video" autoplay muted loop playsinline poster={heroSlides[0].url}>
+          <source src={heroVideoUrl} type="video/mp4" />
+        </video>
+      ) : (
+        <div class="hero-slides" aria-hidden="true">
+          {heroSlides.map((slide, idx) => (
+            <img
+              class={idx === 0 ? "hero-img hero-slide is-active" : "hero-img hero-slide"}
+              src={slide.url}
+              alt={slide.alt}
+              width="1600"
+              height="900"
+              fetchpriority={idx === 0 ? "high" : "auto"}
+              loading={idx === 0 ? "eager" : "lazy"}
+              data-hero-slide={idx}
+            />
+          ))}
+        </div>
+      )}
       <div class="wrap hero-copy">
         <span class="hero-eyebrow"><i></i>{homeCms?.heroEyebrow || t.hero.eyebrow}</span>
         <h1>{homeCms?.heroTitlePart1 || t.hero.h1Part1} <em>&amp;</em> {homeCms?.heroTitlePart2 || t.hero.h1Part2}</h1>
@@ -49,6 +76,19 @@ const faqSchema = {
           <a class="btn btn-outline-w" href={`${localePath(lang, "/contact/")}?type=Turnkey`}>{t.hero.ctaSecondary}</a>
         </div>
       </div>
+      {!heroVideoUrl && heroSlides.length > 1 && (
+        <div class="hero-dots" role="tablist" aria-label="Hero slides">
+          {heroSlides.map((_, idx) => (
+            <button
+              type="button"
+              class={idx === 0 ? "hero-dot is-active" : "hero-dot"}
+              aria-label={`Slide ${idx + 1}`}
+              aria-selected={idx === 0 ? "true" : "false"}
+              data-hero-dot={idx}
+            />
+          ))}
+        </div>
+      )}
       <svg class="hills" viewBox="0 0 1440 190" preserveAspectRatio="none" aria-hidden="true">
         <path d="M0 118 C160 52 300 38 460 74 C640 114 760 130 940 96 C1120 62 1260 44 1440 84 L1440 190 L0 190 Z" fill="#d7efe0" />
         <path d="M0 150 L140 104 L300 128 L470 88 L640 122 L810 96 L980 130 L1150 94 L1300 120 L1440 100 L1440 190 L0 190 Z" fill="#3c7c66" />
@@ -228,7 +268,7 @@ const faqSchema = {
         <p>{t.solutionsUi.lead}</p>
       </div>
       <figure class="art-band art-varieties">
-        <img src="/assets/art-varieties.webp" alt="" width="1600" height="580" loading="lazy" />
+        <img src={homeCms?.varietiesBannerUrl ? `${homeCms.varietiesBannerUrl}?auto=format&w=1600&q=82` : "/assets/art-varieties.webp"} alt="" width="1600" height="580" loading="lazy" />
       </figure>
       <div class="varieties">
         {solutions.map((s) => (
@@ -268,7 +308,7 @@ const faqSchema = {
         <p>{t.whyUi.lead}</p>
       </div>
       <figure class="art-band art-valley">
-        <img src="/assets/art-valley.webp" alt="" width="1600" height="686" loading="lazy" />
+        <img src={homeCms?.valleyBannerUrl ? `${homeCms.valleyBannerUrl}?auto=format&w=1600&q=82` : "/assets/art-valley.webp"} alt="" width="1600" height="686" loading="lazy" />
       </figure>
       <div class="about-ph">
         <svg width="26" height="26" viewBox="0 0 26 26" fill="none" aria-hidden="true"><rect x="3" y="5" width="20" height="16" rx="3" stroke="#45a472" stroke-width="2" /><circle cx="9" cy="11" r="2.2" fill="#45a472" /><path d="M4 19l6-5 4 3 3-2 5 4" stroke="#45a472" stroke-width="2" stroke-linejoin="round" /></svg>
@@ -406,4 +446,98 @@ const faqSchema = {
       </div>
     </div>
   </section>
+
+  <script is:inline>
+    (function () {
+      var stage = document.querySelector("[data-hero-slider]");
+      if (!stage) return;
+      var slides = stage.querySelectorAll("[data-hero-slide]");
+      if (slides.length <= 1) return;
+      var dots = stage.querySelectorAll("[data-hero-dot]");
+      var cur = 0;
+      var timer = null;
+
+      function go(idx) {
+        cur = (idx + slides.length) % slides.length;
+        slides.forEach(function (el, i) { el.classList.toggle("is-active", i === cur); });
+        dots.forEach(function (btn, i) {
+          btn.classList.toggle("is-active", i === cur);
+          btn.setAttribute("aria-selected", String(i === cur));
+        });
+      }
+
+      function start() {
+        stop();
+        timer = setInterval(function () { go(cur + 1); }, 5500);
+      }
+      function stop() {
+        if (timer) { clearInterval(timer); timer = null; }
+      }
+
+      dots.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          go(Number(btn.getAttribute("data-hero-dot") || 0));
+          start();
+        });
+      });
+      stage.addEventListener("mouseenter", stop);
+      stage.addEventListener("mouseleave", start);
+      start();
+    })();
+  </script>
 </BaseLayout>
+
+<style>
+  .hero-slides {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+  }
+  .hero-slide {
+    opacity: 0;
+    transform: scale(1.06);
+    transition: opacity 1.15s ease, transform 6.5s ease-out;
+    will-change: opacity, transform;
+  }
+  .hero-slide.is-active {
+    opacity: 1;
+    transform: scale(1);
+    z-index: 1;
+  }
+  .hero-video {
+    object-fit: cover;
+  }
+  .hero-dots {
+    position: absolute;
+    right: max(28px, calc((100% - 1220px) / 2));
+    bottom: 130px;
+    z-index: 6;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    border-radius: 999px;
+    background: rgba(24, 58, 46, 0.34);
+    backdrop-filter: blur(6px);
+  }
+  .hero-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    border: none;
+    padding: 0;
+    background: rgba(255, 255, 255, 0.55);
+    cursor: pointer;
+    transition: width 0.25s ease, background 0.25s ease;
+  }
+  .hero-dot.is-active {
+    width: 22px;
+    background: #ffffff;
+  }
+  @media (max-width: 720px) {
+    .hero-dots {
+      right: 18px;
+      bottom: 84px;
+    }
+  }
+</style>

@@ -522,16 +522,34 @@ export async function getHomePage(lang: LangCode) {
   const t = LOCALES[lang];
   const doc = await fetchCached<any>(
     "homePage",
-    `*[_type == "homePage" && !(_id in path("drafts.**"))][0]{ ..., "heroImageUrl": heroImage.asset->url }`
+    `*[_type == "homePage" && !(_id in path("drafts.**"))][0]{
+      ...,
+      "heroImageUrl": heroImage.asset->url,
+      "heroSlidesRef": heroSlides[]{ "url": asset->url, alt },
+      "varietiesBannerUrl": varietiesBannerImage.asset->url,
+      "valleyBannerUrl": valleyBannerImage.asset->url
+    }`
   );
   if (!doc) return null;
+  const heroSlides = Array.isArray(doc.heroSlidesRef)
+    ? doc.heroSlidesRef
+        .filter((s: any) => s && s.url)
+        .map((s: any) => ({
+          url: String(s.url),
+          alt: s.alt ? pickLocalized(s.alt, lang, "") : "",
+        }))
+    : [];
   return {
     heroEyebrow: pickLocalized(doc.heroEyebrow, lang, t.hero.eyebrow),
     heroTitlePart1: pickLocalized(doc.heroTitlePart1, lang, t.hero.h1Part1),
     heroTitlePart2: pickLocalized(doc.heroTitlePart2, lang, t.hero.h1Part2),
     heroSubtitle: pickLocalized(doc.heroSubtitle, lang, t.hero.sub),
     heroIntro: pickLocalized(doc.heroIntro, lang, t.hero.intro),
+    heroSlides,
+    heroVideoUrl: typeof doc.heroVideoUrl === "string" ? doc.heroVideoUrl.trim() : "",
     heroImageUrl: doc.heroImageUrl || undefined,
+    varietiesBannerUrl: doc.varietiesBannerUrl || undefined,
+    valleyBannerUrl: doc.valleyBannerUrl || undefined,
     productsTag: pickLocalized(doc.productsTag, lang, t.productsUi.tag),
     productsHeading: pickLocalized(doc.productsHeading, lang, t.productsUi.h2),
     productsLead: pickLocalized(doc.productsLead, lang, t.productsUi.lead),
