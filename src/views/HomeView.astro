@@ -570,13 +570,204 @@ const faqSchema = {
     font-size: 13.5px;
   }
   @media (max-width: 900px) {
-    .hero-scrim {
-      background: linear-gradient(
-        180deg,
-        rgba(246, 252, 248, 0.92) 0%,
-        rgba(244, 251, 246, 0.84) 55%,
-        rgba(244, 251, 246, 0.35) 100%
-      );
+    /* Mobile-first split Hero: crisp HD photo slider on top, clean copy below */
+    .hero-stage {
+      margin: 0 !important;
+      border-radius: 0 !important;
+      height: auto !important;
+      min-height: 0 !important;
+      display: flex !important;
+      flex-direction: column !important;
+      background: #ffffff !important;
+      overflow: hidden !important;
+    }
+    .hero-stage::before,
+    .hero-scrim,
+    .hero-stage :global(.hills) {
+      display: none !important;
+    }
+    .hero-slides,
+    .hero-video {
+      position: relative !important;
+      inset: auto !important;
+      width: 100% !important;
+      height: 248px !important;
+      flex: none !important;
+      background: #183a2e !important;
+    }
+    .hero-slides::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 64px;
+      background: linear-gradient(180deg, rgba(16, 40, 30, 0) 0%, rgba(16, 40, 30, 0.42) 100%);
+      pointer-events: none;
+      z-index: 2;
+    }
+    .hero-slide {
+      object-position: center center !important;
+    }
+    .hero-dots {
+      top: 214px !important;
+      bottom: auto !important;
+      right: auto !important;
+      left: 50% !important;
+      transform: translateX(-50%) !important;
+      z-index: 5 !important;
+    }
+    .hero-stage :global(.hero-copy) {
+      padding: 22px 16px 28px !important;
+      background: #ffffff !important;
+      width: 100% !important;
+    }
+    .hero-stage :global(.hero-copy > *) {
+      max-width: 100% !important;
+    }
+    .hero-stage :global(.hero-eyebrow) {
+      font-size: 10px !important;
+      padding: 5px 11px !important;
+      letter-spacing: 0.05em !important;
+    }
+    .hero-stage :global(.hero-copy h1) {
+      font-size: clamp(27px, 7.2vw, 34px) !important;
+      line-height: 1.16 !important;
+      margin-top: 12px !important;
+    }
+    .hero-stage :global(.hero-sub) {
+      font-size: 14.5px !important;
+      line-height: 1.55 !important;
+      margin-top: 12px !important;
+      padding-left: 12px !important;
+    }
+    .hero-stage :global(.hero-ctas) {
+      margin-top: 20px !important;
+      gap: 10px !important;
+      display: grid !important;
+      grid-template-columns: 1fr !important;
+    }
+    .hero-stage :global(.hero-ctas .btn) {
+      width: 100% !important;
+      min-height: 46px !important;
+      padding: 10px 18px !important;
+      font-size: 14px !important;
+      justify-content: center !important;
+      text-align: center !important;
+    }
+    .hero-stage :global(.hero-ctas .btn-outline-w) {
+      border-color: rgba(49, 104, 89, 0.35) !important;
+      color: var(--green-800) !important;
+      background: var(--green-50) !important;
+    }
+
+    /* Compact flush deep-green summary band (hide tiny desktop schematic on mobile) */
+    :global(.hero-under) {
+      margin: 0 !important;
+      border-radius: 0 !important;
+      padding: 28px 0 32px !important;
+      box-shadow: none !important;
+    }
+    :global(.hero-under::before) {
+      display: none !important;
+    }
+    :global(.hero-visual) {
+      display: none !important;
+    }
+    :global(.hero-intro) {
+      font-size: 14.5px !important;
+      line-height: 1.7 !important;
+    }
+    :global(.hero-scope) {
+      margin-top: 20px !important;
+    }
+    :global(.hero-scope div) {
+      grid-template-columns: 1fr !important;
+      gap: 4px !important;
+      padding: 11px 0 !important;
+    }
+
+    /* 2x2 compact capability strip instead of tall 1-col stack */
+    :global(.hero-strip .wrap) {
+      display: grid !important;
+      grid-template-columns: 1fr 1fr !important;
+      gap: 10px !important;
+      padding: 20px 16px !important;
+    }
+    :global(.hero-strip .cap) {
+      padding: 14px 12px !important;
+      border-radius: 14px !important;
+      background: #f6fbf7 !important;
+      border: 1px solid rgba(49, 104, 89, 0.1) !important;
+    }
+    :global(.hero-strip .cap h3) {
+      font-size: 14px !important;
+      margin-top: 6px !important;
+    }
+    :global(.hero-strip .cap p) {
+      font-size: 12px !important;
+      line-height: 1.45 !important;
+      margin-top: 4px !important;
+    }
+
+    /* Streamlined Homepage Product Cards (details live on Product Detail page) */
+    :global(#products .p-io),
+    :global(#products .p-functions) {
+      display: none !important;
+    }
+    :global(#products .p-body > p) {
+      display: -webkit-box !important;
+      -webkit-line-clamp: 2 !important;
+      -webkit-box-orient: vertical !important;
+      overflow: hidden !important;
+    }
+
+    /* Compact 2-column Mushroom Varieties Grid on Mobile */
+    :global(#solutions .varieties) {
+      display: grid !important;
+      grid-template-columns: repeat(2, 1fr) !important;
+      gap: 10px !important;
+      margin: 16px 0 0 !important;
+    }
+    :global(#solutions .note-line),
+    :global(#about .about-ph) {
+      margin-left: 0 !important;
+      margin-right: 0 !important;
+    }
+    :global(#solutions .variety) {
+      padding: 16px 14px 14px !important;
+      border-radius: 16px !important;
+    }
+    :global(#solutions .variety.wide) {
+      grid-column: 1 / -1 !important;
+    }
+    :global(#solutions .variety .v-ico),
+    :global(#solutions .variety > svg) {
+      width: 48px !important;
+      height: 48px !important;
+      border-radius: 12px !important;
+    }
+    :global(#solutions .variety h3) {
+      font-size: 15px !important;
+      line-height: 1.28 !important;
+      margin-top: 10px !important;
+    }
+    :global(#solutions .variety .v-latin) {
+      font-size: 11px !important;
+    }
+    :global(#solutions .variety:not(.wide) p) {
+      display: none !important;
+    }
+    :global(#solutions .variety.wide p) {
+      font-size: 13px !important;
+      line-height: 1.55 !important;
+      margin-top: 6px !important;
+    }
+    :global(#solutions .v-link) {
+      margin-top: 10px !important;
+      min-height: 34px !important;
+      font-size: 12.5px !important;
+      padding: 4px 0 !important;
     }
   }
   .hero-dots {
@@ -605,11 +796,5 @@ const faqSchema = {
   .hero-dot.is-active {
     width: 22px;
     background: #ffffff;
-  }
-  @media (max-width: 720px) {
-    .hero-dots {
-      right: 18px;
-      bottom: 84px;
-    }
   }
 </style>
