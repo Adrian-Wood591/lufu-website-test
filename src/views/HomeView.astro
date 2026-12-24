@@ -67,6 +67,7 @@ const faqSchema = {
           ))}
         </div>
       )}
+      <div class="hero-scrim" aria-hidden="true"></div>
       <div class="wrap hero-copy">
         <span class="hero-eyebrow"><i></i>{homeCms?.heroEyebrow || t.hero.eyebrow}</span>
         <h1>{homeCms?.heroTitlePart1 || t.hero.h1Part1} <em>&amp;</em> {homeCms?.heroTitlePart2 || t.hero.h1Part2}</h1>
@@ -518,6 +519,37 @@ const faqSchema = {
   }
   .hero-video {
     object-fit: cover;
+  }
+  .hero-scrim {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    background: linear-gradient(
+      95deg,
+      rgba(246, 252, 248, 0.95) 0%,
+      rgba(244, 251, 246, 0.88) 36%,
+      rgba(244, 251, 246, 0.56) 53%,
+      rgba(244, 251, 246, 0.1) 70%,
+      rgba(244, 251, 246, 0) 100%
+    );
+  }
+  .hero-stage :global(.hills) {
+    z-index: 3;
+  }
+  .hero-stage :global(.hero-copy) {
+    position: relative;
+    z-index: 4;
+  }
+  @media (max-width: 900px) {
+    .hero-scrim {
+      background: linear-gradient(
+        180deg,
+        rgba(246, 252, 248, 0.92) 0%,
+        rgba(244, 251, 246, 0.84) 55%,
+        rgba(244, 251, 246, 0.35) 100%
+      );
+    }
   }
   .hero-dots {
     position: absolute;
