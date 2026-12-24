@@ -527,11 +527,11 @@ const faqSchema = {
     pointer-events: none;
     background: linear-gradient(
       95deg,
-      rgba(246, 252, 248, 0.95) 0%,
-      rgba(244, 251, 246, 0.88) 36%,
-      rgba(244, 251, 246, 0.56) 53%,
-      rgba(244, 251, 246, 0.1) 70%,
-      rgba(244, 251, 246, 0) 100%
+      rgba(246, 252, 248, 0.94) 0%,
+      rgba(244, 251, 246, 0.85) 28%,
+      rgba(244, 251, 246, 0.45) 44%,
+      rgba(244, 251, 246, 0.06) 58%,
+      rgba(244, 251, 246, 0) 72%
     );
   }
   .hero-stage :global(.hills) {
@@ -540,6 +540,34 @@ const faqSchema = {
   .hero-stage :global(.hero-copy) {
     position: relative;
     z-index: 4;
+    padding-top: clamp(48px, 7.5vh, 84px);
+  }
+  .hero-stage :global(.hero-copy > *) {
+    max-width: 470px;
+  }
+  .hero-stage :global(.hero-eyebrow) {
+    font-size: 11px;
+    padding: 5px 12px;
+    gap: 8px;
+  }
+  .hero-stage :global(.hero-copy h1) {
+    font-size: clamp(32px, 3.3vw, 46px);
+    line-height: 1.12;
+    margin-top: 14px;
+  }
+  .hero-stage :global(.hero-sub) {
+    font-size: clamp(14.5px, 1.25vw, 16.5px);
+    line-height: 1.55;
+    margin-top: 16px;
+  }
+  .hero-stage :global(.hero-ctas) {
+    margin-top: 24px;
+    gap: 10px;
+  }
+  .hero-stage :global(.hero-ctas .btn) {
+    min-height: 42px;
+    padding: 9px 20px;
+    font-size: 13.5px;
   }
   @media (max-width: 900px) {
     .hero-scrim {
