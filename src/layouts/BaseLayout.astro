@@ -30,8 +30,13 @@ const {
 const langMeta = getLangMeta(lang);
 const t = LOCALES[lang];
 const settings = await getSiteSettings(lang);
-const siteUrl = (Astro.site?.toString() || "https://www.example.com").replace(/\/$/, "");
-const canonicalUrl = `${siteUrl}${localePath(lang, routePath)}`;
+const rawSiteUrl = (Astro.site?.toString() || import.meta.env.SITE_URL || "").trim().replace(/\/$/, "");
+const hasValidSiteUrl = Boolean(rawSiteUrl && /^https?:\/\//i.test(rawSiteUrl) && !/example\.com/i.test(rawSiteUrl));
+const siteUrl = hasValidSiteUrl ? rawSiteUrl : "";
+const isTestEnv = !hasValidSiteUrl || /\.workers\.dev$/i.test(new URL(siteUrl).hostname) || import.meta.env.PUBLIC_NOINDEX === "true";
+const effectiveNoindex = Boolean(noindex || isTestEnv);
+const localizedUrl = (l: LangCode, p: string) => (siteUrl ? `${siteUrl}${localePath(l, p)}` : localePath(l, p));
+const canonicalUrl = localizedUrl(lang, routePath);
 const gscVerification = import.meta.env.PUBLIC_GSC_VERIFICATION || "";
 const ga4Id = settings.ga4MeasurementId || import.meta.env.PUBLIC_GA4_ID || "";
 
@@ -39,14 +44,14 @@ const orgGraph: Record<string, any>[] = [
   {
     "@type": "Organization",
     name: settings.brandName,
-    url: `${siteUrl}/`,
-    logo: `${siteUrl}/assets/lufu-logo-horizontal.svg`,
+    ...(siteUrl ? { url: `${siteUrl}/` } : {}),
+    logo: siteUrl ? `${siteUrl}/assets/lufu-logo-horizontal.svg` : "/assets/lufu-logo-horizontal.svg",
     description: settings.companyIntro,
   },
   {
     "@type": "WebSite",
     name: settings.brandName,
-    url: `${siteUrl}/`,
+    ...(siteUrl ? { url: `${siteUrl}/` } : {}),
     inLanguage: lang,
   },
 ];
@@ -58,7 +63,7 @@ if (breadcrumbs.length > 0) {
       "@type": "ListItem",
       position: i + 1,
       name: b.name,
-      item: `${siteUrl}${localePath(lang, b.path)}`,
+      item: localizedUrl(lang, b.path),
     })),
   });
 }
@@ -83,21 +88,21 @@ const jsonLd = JSON.stringify({ "@context": "https://schema.org", "@graph": orgG
 
   <title>{title}</title>
   <meta name="description" content={description} />
-  <meta name="robots" content={noindex ? "noindex,follow" : "index,follow"} />
-  {gscVerification && <meta name="google-site-verification" content={gscVerification} />}
+  <meta name="robots" content={effectiveNoindex ? "noindex,nofollow" : "index,follow"} />
+  {gscVerification && !effectiveNoindex && <meta name="google-site-verification" content={gscVerification} />}
 
-  <link rel="canonical" href={canonicalUrl} />
-  {!noindex && ACTIVE_LANGS.map((l) => (
-    <link rel="alternate" hreflang={l.hreflang} href={`${siteUrl}${localePath(l.code, routePath)}`} />
+  {hasValidSiteUrl && <link rel="canonical" href={canonicalUrl} />}
+  {hasValidSiteUrl && !noindex && ACTIVE_LANGS.map((l) => (
+    <link rel="alternate" hreflang={l.hreflang} href={localizedUrl(l.code, routePath)} />
   ))}
-  {!noindex && <link rel="alternate" hreflang="x-default" href={`${siteUrl}${localePath("en", routePath)}`} />}
+  {hasValidSiteUrl && !noindex && <link rel="alternate" hreflang="x-default" href={localizedUrl("en", routePath)} />}
 
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="LUFU" />
   <meta property="og:title" content={title} />
   <meta property="og:description" content={description} />
-  <meta property="og:url" content={canonicalUrl} />
-  <meta property="og:image" content={`${siteUrl}/assets/hero-stage.webp`} />
+  {hasValidSiteUrl && <meta property="og:url" content={canonicalUrl} />}
+  <meta property="og:image" content={siteUrl ? `${siteUrl}/assets/hero-stage.webp` : "/assets/hero-stage.webp"} />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content={title} />
   <meta name="twitter:description" content={description} />

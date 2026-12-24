@@ -8,9 +8,9 @@ import { CORE_LANG_FIELDS } from "./schemas/localized";
 export const structure: StructureResolver = (S) =>
   S.list()
     .id("root")
-    .title("LUFU 官网内容管理中心 (CMS V1.0)")
+    .title("LUFU 官网内容管理中心 (CMS V2.0)")
     .items([
-      // 1. Products
+      // 1. Products & Equipment Demos
       S.listItem()
         .id("products-group")
         .title("1. Products · 产品中心")
@@ -21,21 +21,23 @@ export const structure: StructureResolver = (S) =>
             .items([
               S.documentTypeListItem("product").id("products-items").title("产品设备 (Products)"),
               S.documentTypeListItem("productCategory").id("product-categories").title("产品分类 (Categories)"),
+              S.documentTypeListItem("equipmentDemo").id("equipment-demos").title("设备演示视频 (Equipment Demos)"),
             ])
         ),
 
-      // 2. Solutions
+      // 2. Process Stages & Solutions
       S.listItem()
         .id("solutions-group")
-        .title("2. Solutions · 解决方案")
+        .title("2. Process & Solutions · 工艺与方案")
         .child(
           S.list()
             .id("solutions-list")
-            .title("Solutions · 解决方案")
+            .title("Process & Solutions · 工艺与方案")
             .items([
+              S.documentTypeListItem("processStage").id("process-stages").title("标准工艺阶段库 (Process Stages)"),
+              S.documentTypeListItem("mushroomVariety").id("mushroom-varieties").title("食用菌品种库 (Mushroom Varieties)"),
               S.documentTypeListItem("solution").id("variety-solutions").title("菌种解决方案 (Variety Solutions)"),
               S.documentTypeListItem("turnkeySolution").id("turnkey-solutions").title("整厂交钥匙方案 (Turnkey Solutions)"),
-              S.documentTypeListItem("mushroomVariety").id("mushroom-varieties").title("食用菌品种库 (Mushroom Varieties)"),
             ])
         ),
 
@@ -44,7 +46,7 @@ export const structure: StructureResolver = (S) =>
         .id("projects-cases")
         .title("3. Projects & Cases · 客户项目与案例"),
 
-      // 4. Knowledge Center (Articles grouped by language + Categories + FAQs)
+      // 4. Knowledge Center
       S.listItem()
         .id("knowledge-center-group")
         .title("4. Knowledge Center · 知识中心")
@@ -89,10 +91,10 @@ export const structure: StructureResolver = (S) =>
             ])
         ),
 
-      // 5. Resources
+      // 5. Downloads / Resources
       S.documentTypeListItem("resourceItem")
         .id("resources-items")
-        .title("5. Resources · 产品手册 / 资料 / 视频"),
+        .title("5. Downloads · 产品手册 / 资料下载"),
 
       S.divider(),
 
@@ -110,9 +112,29 @@ export const structure: StructureResolver = (S) =>
                 .title("Homepage · 首页")
                 .child(S.document().schemaType("homePage").documentId("homePage")),
               S.listItem()
+                .id("page-products")
+                .title("Products Page · 产品列表页")
+                .child(S.document().schemaType("productsPage").documentId("productsPage")),
+              S.listItem()
+                .id("page-solutions")
+                .title("Solutions Page · 菌种方案页")
+                .child(S.document().schemaType("solutionsPage").documentId("solutionsPage")),
+              S.listItem()
+                .id("page-turnkey")
+                .title("Turnkey Page · 整厂交钥匙页")
+                .child(S.document().schemaType("turnkeyPage").documentId("turnkeyPage")),
+              S.listItem()
+                .id("page-projects")
+                .title("Projects Page · 项目案例页")
+                .child(S.document().schemaType("projectsPage").documentId("projectsPage")),
+              S.listItem()
                 .id("page-about")
                 .title("About Us · 关于我们")
                 .child(S.document().schemaType("aboutPage").documentId("aboutPage")),
+              S.listItem()
+                .id("page-resources")
+                .title("Resources Page · 知识中心页")
+                .child(S.document().schemaType("resourcesPage").documentId("resourcesPage")),
               S.listItem()
                 .id("page-contact")
                 .title("Contact Us · 联系我们")

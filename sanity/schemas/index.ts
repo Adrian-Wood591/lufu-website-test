@@ -1,20 +1,37 @@
 import { localizedString, localizedText } from "./localized";
 import { mediaImage, seoFields, technicalSpec, navItem, socialLink } from "./objects";
+import { processStage } from "./processStage";
+import { equipmentDemo } from "./equipmentDemo";
 import { productCategory, product } from "./product";
 import { mushroomVariety, solution, turnkeySolution } from "./solution";
 import { projectCase, articleCategory, article, faq, resourceItem } from "./contentTypes";
-import { homePage, aboutPage, contactPage, legalPage } from "./pages";
+import {
+  homePage,
+  productsPage,
+  solutionsPage,
+  turnkeyPage,
+  projectsPage,
+  aboutPage,
+  resourcesPage,
+  contactPage,
+  legalPage,
+} from "./pages";
 import { siteSettings } from "./siteSettings";
 
 export const SINGLETON_TYPES = new Set([
   "siteSettings",
   "homePage",
+  "productsPage",
+  "solutionsPage",
+  "turnkeyPage",
+  "projectsPage",
   "aboutPage",
+  "resourcesPage",
   "contactPage",
 ]);
 
 export const schemaTypes = [
-  // Reusable objects (5)
+  // Reusable objects (7)
   localizedString,
   localizedText,
   mediaImage,
@@ -23,11 +40,13 @@ export const schemaTypes = [
   navItem,
   socialLink,
 
-  // Products (2)
+  // Products & Demos (3)
   productCategory,
   product,
+  equipmentDemo,
 
-  // Solutions (3)
+  // Process Stages & Solutions (4)
+  processStage,
   mushroomVariety,
   solution,
   turnkeySolution,
@@ -40,12 +59,17 @@ export const schemaTypes = [
   article,
   faq,
 
-  // Resources (1)
+  // Downloads / Resources (1)
   resourceItem,
 
-  // Website Pages - Singletons (4)
+  // Website Pages - Singletons (9)
   homePage,
+  productsPage,
+  solutionsPage,
+  turnkeyPage,
+  projectsPage,
   aboutPage,
+  resourcesPage,
   contactPage,
   legalPage,
 

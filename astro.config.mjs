@@ -1,9 +1,10 @@
 import { defineConfig } from "astro/config";
 
-const SITE_URL = process.env.SITE_URL || "https://www.example.com";
+const rawSiteUrl = (process.env.SITE_URL || "").trim().replace(/\/$/, "");
+const isValidSiteUrl = Boolean(rawSiteUrl && /^https?:\/\//i.test(rawSiteUrl) && !/example\.com/i.test(rawSiteUrl));
 
 export default defineConfig({
-  site: SITE_URL,
+  ...(isValidSiteUrl ? { site: rawSiteUrl } : {}),
   output: "static",
   trailingSlash: "always",
   build: {

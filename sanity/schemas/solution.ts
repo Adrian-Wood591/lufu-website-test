@@ -44,6 +44,22 @@ export const solution = defineType({
     defineField({ name: "order", title: "排序权重", type: "number", group: "shared", initialValue: 10 }),
     defineField({ name: "isWide", title: "首页宽卡片展示", type: "boolean", group: "shared", initialValue: false }),
     defineField({
+      name: "cultivationSystem",
+      title: "主导栽培模式",
+      type: "string",
+      group: "shared",
+      options: {
+        list: [
+          { title: "袋栽 (Bag Cultivation)", value: "bag" },
+          { title: "瓶栽 (Bottle Cultivation)", value: "bottle" },
+          { title: "袋栽 / 瓶栽皆可 (Bag / Bottle)", value: "bag_or_bottle" },
+          { title: "菇架/床架 (Shelf Cultivation)", value: "shelf" },
+          { title: "定制模式 (Custom)", value: "custom" },
+        ],
+      },
+      initialValue: "bag",
+    }),
+    defineField({
       name: "variety",
       title: "关联食用菌品种",
       type: "reference",
@@ -53,8 +69,61 @@ export const solution = defineType({
     defineField({ name: "latinName", title: "拉丁学名（兼容字段）", type: "string", group: "shared" }),
     defineField({ name: "coverImage", title: "方案配图", type: "mediaImage", group: "shared" }),
     defineField({
+      name: "stageLineup",
+      title: "标准整线工艺与设备配置（V2.0 推荐：引用标准工艺阶段，顶部流程图与下方设备区自动同步）",
+      description: "按生产先后顺序添加工艺阶段，并选择该阶段推荐设备；若该阶段设备暂按产线定制，设备列表可留空。",
+      type: "array",
+      group: "shared",
+      of: [
+        {
+          type: "object",
+          name: "solutionStageItem",
+          title: "整线工艺节点",
+          fields: [
+            defineField({
+              name: "stage",
+              title: "引用标准工艺阶段",
+              type: "reference",
+              to: [{ type: "processStage" }],
+              validation: (R) => R.required(),
+            }),
+            defineField({
+              name: "customTitle",
+              title: "该菌种专属阶段名（可选，留空自动使用标准工艺阶段名称，5 语种）",
+              type: "localizedString",
+            }),
+            defineField({
+              name: "customNote",
+              title: "该菌种在此阶段的工艺说明（可选，5 语种）",
+              type: "localizedText",
+            }),
+            defineField({
+              name: "products",
+              title: "该阶段配套设备（可多选，留空则显示定制配置）",
+              type: "array",
+              of: [{ type: "reference", to: [{ type: "product" }] }],
+            }),
+          ],
+          preview: {
+            select: {
+              stageName: "stage.name.en",
+              customName: "customTitle.en",
+              prods: "products",
+            },
+            prepare({ stageName, customName, prods }) {
+              const count = Array.isArray(prods) ? prods.length : 0;
+              return {
+                title: customName || stageName || "未选择工艺阶段",
+                subtitle: count > 0 ? `已关联 ${count} 台设备` : "按产线定制 / 暂未挂载设备",
+              };
+            },
+          },
+        },
+      ],
+    }),
+    defineField({
       name: "recommendedProducts",
-      title: "推荐配置设备",
+      title: "推荐配置设备（兼容旧字段，优先使用上方「标准整线工艺与设备配置」）",
       type: "array",
       group: "shared",
       of: [{ type: "reference", to: [{ type: "product" }] }],

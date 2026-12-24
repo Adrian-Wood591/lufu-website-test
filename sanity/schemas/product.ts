@@ -1,4 +1,5 @@
 import { defineType, defineField } from "sanity";
+import { CULTIVATION_SYSTEM_OPTIONS } from "./processStage";
 
 export const productCategory = defineType({
   name: "productCategory",
@@ -64,6 +65,15 @@ export const product = defineType({
       type: "reference",
       to: [{ type: "productCategory" }],
       group: "shared",
+    }),
+    defineField({
+      name: "cultivationSystems",
+      title: "适用栽培系统（用于防止袋栽/瓶栽设备错配）",
+      type: "array",
+      group: "shared",
+      of: [{ type: "string" }],
+      options: { list: CULTIVATION_SYSTEM_OPTIONS },
+      initialValue: ["bag"],
     }),
     defineField({
       name: "model",
@@ -149,6 +159,13 @@ export const product = defineType({
     }),
 
     // === 关联引用（Sanity References） ===
+    defineField({
+      name: "processStages",
+      title: "适用标准工艺阶段（可多选，与解决方案整线联动）",
+      type: "array",
+      group: "relations",
+      of: [{ type: "reference", to: [{ type: "processStage" }] }],
+    }),
     defineField({
       name: "relatedVarieties",
       title: "适用食用菌品种",

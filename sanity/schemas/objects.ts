@@ -26,13 +26,27 @@ export const seoFields = defineType({
   fields: [
     defineField({
       name: "seoTitle",
-      title: "SEO 标题 (5 语种)",
+      title: "SEO 标题 (5 语种，建议英文 ≤ 60 字符)",
       type: "localizedString",
+      validation: (Rule) =>
+        Rule.custom((val: Record<string, string> | undefined) => {
+          if (val?.en && val.en.length > 65) {
+            return `英文 SEO 标题当前 ${val.en.length} 字符，建议控制在 60 字符以内以获得最佳搜索展示`;
+          }
+          return true;
+        }).warning(),
     }),
     defineField({
       name: "seoDescription",
-      title: "SEO 描述 (5 语种)",
+      title: "SEO 描述 (5 语种，建议英文 ≤ 160 字符)",
       type: "localizedText",
+      validation: (Rule) =>
+        Rule.custom((val: Record<string, string> | undefined) => {
+          if (val?.en && val.en.length > 165) {
+            return `英文 SEO 描述当前 ${val.en.length} 字符，建议控制在 155–160 字符以内`;
+          }
+          return true;
+        }).warning(),
     }),
     defineField({
       name: "ogImage",

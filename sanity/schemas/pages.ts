@@ -122,3 +122,28 @@ export const legalPage = defineType({
     },
   },
 });
+
+const makeListingPageSingleton = (name: string, title: string, previewTitle: string) =>
+  defineType({
+    name,
+    title,
+    type: "document",
+    fields: [
+      defineField({ name: "tag", title: "页面眉标 (5 语种)", type: "localizedString" }),
+      defineField({ name: "heading", title: "页面主标题 (5 语种)", type: "localizedString" }),
+      defineField({ name: "lead", title: "页面引导说明 (5 语种)", type: "localizedText" }),
+      defineField({ name: "note", title: "底部补充提示（可选，5 语种）", type: "localizedText" }),
+      defineField({ name: "seo", title: "页面 SEO 设置", type: "seoFields" }),
+    ],
+    preview: {
+      prepare() {
+        return { title: previewTitle };
+      },
+    },
+  });
+
+export const productsPage = makeListingPageSingleton("productsPage", "产品列表页配置 (Products Page)", "Products Page (产品列表页)");
+export const solutionsPage = makeListingPageSingleton("solutionsPage", "菌种方案列表页配置 (Solutions Page)", "Solutions Page (菌种方案页)");
+export const turnkeyPage = makeListingPageSingleton("turnkeyPage", "整厂交钥匙页配置 (Turnkey Page)", "Turnkey Page (整厂交钥匙页)");
+export const projectsPage = makeListingPageSingleton("projectsPage", "项目案例列表页配置 (Projects Page)", "Projects Page (项目案例页)");
+export const resourcesPage = makeListingPageSingleton("resourcesPage", "知识中心与资料页配置 (Resources Page)", "Resources Page (知识中心页)");

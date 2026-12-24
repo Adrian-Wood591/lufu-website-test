@@ -3,7 +3,17 @@ import { ACTIVE_LANGS, localePath } from "../lib/i18n";
 import { getArticles, getProducts, getProjectCases, getSolutions } from "../lib/sanity";
 
 export const GET: APIRoute = async ({ site }) => {
-  const origin = (site?.toString() || "https://www.example.com").replace(/\/$/, "");
+  const rawOrigin = (site?.toString() || process.env.SITE_URL || "").trim().replace(/\/$/, "");
+  const hasValidOrigin = Boolean(rawOrigin && /^https?:\/\//i.test(rawOrigin) && !/example\.com/i.test(rawOrigin));
+  const isTestNoindex = !hasValidOrigin || /\.workers\.dev$/i.test(new URL(rawOrigin).hostname) || process.env.PUBLIC_NOINDEX === "true";
+
+  if (!hasValidOrigin || isTestNoindex) {
+    return new Response(
+      '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"></urlset>\n',
+      { headers: { "Content-Type": "application/xml; charset=utf-8" } }
+    );
+  }
+  const origin = rawOrigin;
   const [products, solutions, cases, articles] = await Promise.all([
     getProducts("en"),
     getSolutions("en"),
