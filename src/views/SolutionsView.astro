@@ -3,18 +3,18 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import ProductSvg from "../components/ProductSvg.astro";
 import { localePath, type LangCode } from "../lib/i18n";
 import { LOCALES } from "../lib/content";
-import { getSolutions } from "../lib/sanity";
+import { getListingPage, getSolutions } from "../lib/sanity";
 
 export interface Props { lang: LangCode; }
 const { lang } = Astro.props;
 const t = LOCALES[lang];
-const solutions = await getSolutions(lang);
+const [solutions, cms] = await Promise.all([getSolutions(lang), getListingPage(lang, "solutionsPage")]);
 ---
 <BaseLayout
   lang={lang}
   routePath="/solutions/"
-  title={t.meta.solutionsTitle}
-  description={t.meta.solutionsDesc}
+  title={cms?.seoTitle || t.meta.solutionsTitle}
+  description={cms?.seoDesc || t.meta.solutionsDesc}
   activeNav="solutions"
   breadcrumbs={[{ name: t.nav.home, path: "/" }, { name: t.nav.solutions, path: "/solutions/" }]}
 >
@@ -23,9 +23,9 @@ const solutions = await getSolutions(lang);
       <nav class="crumbs" aria-label="Breadcrumb">
         <a href={localePath(lang, "/")}>{t.nav.home}</a><span class="sep">/</span><span class="cur" aria-current="page">{t.nav.solutions}</span>
       </nav>
-      <span class="sec-tag">{t.solutionsUi.tag}</span>
-      <h1>{t.solutionsUi.h2}</h1>
-      <p class="ph-desc">{t.solutionsUi.lead}</p>
+      <span class="sec-tag">{cms?.tag || t.solutionsUi.tag}</span>
+      <h1>{cms?.heading || t.solutionsUi.h2}</h1>
+      <p class="ph-desc">{cms?.lead || t.solutionsUi.lead}</p>
     </div>
   </section>
 

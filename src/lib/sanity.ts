@@ -241,6 +241,21 @@ export async function getSolutions(lang: LangCode): Promise<SolutionItem[]> {
         "imageUrl": mainImage.asset->url,
         "imageAlt": mainImage.alt
       },
+      "stageLineupRef": stageLineup[]{
+        "stageName": stage->name,
+        "stageShort": stage->shortLabel,
+        "stageDesc": stage->description,
+        customTitle,
+        customNote,
+        "products": products[]->{
+          "slug": slug.current,
+          code,
+          name,
+          stage,
+          "imageUrl": mainImage.asset->url,
+          "imageAlt": mainImage.alt
+        }
+      },
       "equipmentStagesRef": equipmentStages[]{
         stageTitle,
         stageDesc,
@@ -286,7 +301,21 @@ export async function getSolutions(lang: LangCode): Promise<SolutionItem[]> {
       ? d.recommendedProductsRef.filter((r: any) => r && r.slug).map(mapProdRef)
       : [];
 
-    const equipmentStages = Array.isArray(d.equipmentStagesRef)
+    const stageLineupRaw = Array.isArray(d.stageLineupRef)
+      ? d.stageLineupRef
+          .map((st: any) => {
+            const title = pickLocalized(st?.customTitle, lang, pickLocalized(st?.stageName, lang, ""));
+            const shortLabel = pickLocalized(st?.customTitle, lang, pickLocalized(st?.stageShort, lang, title));
+            const desc = pickLocalized(st?.customNote, lang, pickLocalized(st?.stageDesc, lang, ""));
+            const items = Array.isArray(st?.products)
+              ? st.products.filter((r: any) => r && r.slug).map(mapProdRef)
+              : [];
+            return { stage: title, shortLabel, desc: desc || undefined, items };
+          })
+          .filter((st: any) => Boolean(st.stage))
+      : [];
+
+    const legacyEquipmentStages = Array.isArray(d.equipmentStagesRef)
       ? d.equipmentStagesRef
           .filter((st: any) => st && st.stageTitle)
           .map((st: any) => ({
@@ -299,6 +328,21 @@ export async function getSolutions(lang: LangCode): Promise<SolutionItem[]> {
           .filter((st: any) => Boolean(st.stage))
       : [];
 
+    // Unified Single Source of Truth: stageLineup drives both top process flow and bottom equipment stage blocks
+    const resolvedSteps =
+      stageLineupRaw.length > 0
+        ? stageLineupRaw.map((st: any) => st.shortLabel || st.stage)
+        : Array.isArray(d.processSteps) && d.processSteps.length > 0
+          ? d.processSteps.map((s: any) => pickLocalized(s, lang, "")).filter(Boolean)
+          : fallback?.steps || [];
+
+    const resolvedEquipmentStages =
+      stageLineupRaw.length > 0
+        ? stageLineupRaw
+            .filter((st: any) => st.items.length > 0 || Boolean(st.desc))
+            .map((st: any) => ({ stage: st.stage, desc: st.desc, items: st.items }))
+        : legacyEquipmentStages;
+
     return {
       slug,
       svgKey: fallback?.svgKey || "other",
@@ -306,13 +350,10 @@ export async function getSolutions(lang: LangCode): Promise<SolutionItem[]> {
       latin: d.varietyLatin || d.latinName || fallback?.latin || "",
       summary: pickLocalized(d.summary, lang, fallback?.summary || ""),
       method: pickLocalized(d.cultivationMethod, lang, fallback?.method || ""),
-      steps:
-        Array.isArray(d.processSteps) && d.processSteps.length > 0
-          ? d.processSteps.map((s: any) => pickLocalized(s, lang, "")).filter(Boolean)
-          : fallback?.steps || [],
+      steps: resolvedSteps,
       imageUrl: d.imageUrl || undefined,
       imageAlt: d.imageAlt ? pickLocalized(d.imageAlt, lang, name) : name,
-      equipmentStages: equipmentStages.length > 0 ? equipmentStages : undefined,
+      equipmentStages: resolvedEquipmentStages.length > 0 ? resolvedEquipmentStages : undefined,
       recommendedProducts: recommendedProducts.length > 0 ? recommendedProducts : defaultRecommended,
       seoTitle: pickLocalized(d.seo?.seoTitle || d.seoTitle, lang, fallback?.seoTitle || `${name} | LUFU`),
       seoDesc: pickLocalized(d.seo?.seoDescription || d.seoDescription, lang, fallback?.seoDesc || pickLocalized(d.summary, lang, "")),
@@ -610,5 +651,24 @@ export async function getLegalPage(lang: LangCode, kind: "privacy" | "cookie" | 
   return {
     title: pickLocalized(doc.title, lang, ""),
     paragraphs,
+  };
+}
+
+export async function getListingPage(
+  lang: LangCode,
+  pageType: "productsPage" | "solutionsPage" | "turnkeyPage" | "projectsPage" | "resourcesPage"
+) {
+  const doc = await fetchCached<any>(
+    pageType,
+    `*[_type == "${pageType}" && !(_id in path("drafts.**"))][0]`
+  );
+  if (!doc) return null;
+  return {
+    tag: pickLocalized(doc.tag, lang, ""),
+    heading: pickLocalized(doc.heading, lang, ""),
+    lead: pickLocalized(doc.lead, lang, ""),
+    note: pickLocalized(doc.note, lang, ""),
+    seoTitle: pickLocalized(doc.seo?.seoTitle, lang, ""),
+    seoDesc: pickLocalized(doc.seo?.seoDescription, lang, ""),
   };
 }

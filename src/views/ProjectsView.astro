@@ -2,18 +2,18 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { localePath, type LangCode } from "../lib/i18n";
 import { LOCALES } from "../lib/content";
-import { getProjectCases } from "../lib/sanity";
+import { getListingPage, getProjectCases } from "../lib/sanity";
 
 export interface Props { lang: LangCode; }
 const { lang } = Astro.props;
 const t = LOCALES[lang];
-const cases = await getProjectCases(lang);
+const [cases, cms] = await Promise.all([getProjectCases(lang), getListingPage(lang, "projectsPage")]);
 ---
 <BaseLayout
   lang={lang}
   routePath="/projects/"
-  title={t.meta.projectsTitle}
-  description={t.meta.projectsDesc}
+  title={cms?.seoTitle || t.meta.projectsTitle}
+  description={cms?.seoDesc || t.meta.projectsDesc}
   activeNav="turnkey"
   breadcrumbs={[{ name: t.nav.home, path: "/" }, { name: t.footer.projectsLink, path: "/projects/" }]}
 >
@@ -22,9 +22,9 @@ const cases = await getProjectCases(lang);
       <nav class="crumbs" aria-label="Breadcrumb">
         <a href={localePath(lang, "/")}>{t.nav.home}</a><span class="sep">/</span><span class="cur" aria-current="page">{t.footer.projectsLink}</span>
       </nav>
-      <span class="sec-tag">{t.appsUi.tag}</span>
-      <h1>{t.appsUi.h2}</h1>
-      <p class="ph-desc">{t.appsUi.lead}</p>
+      <span class="sec-tag">{cms?.tag || t.appsUi.tag}</span>
+      <h1>{cms?.heading || t.appsUi.h2}</h1>
+      <p class="ph-desc">{cms?.lead || t.appsUi.lead}</p>
     </div>
   </section>
 
