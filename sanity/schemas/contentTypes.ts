@@ -70,6 +70,7 @@ export const projectCase = defineType({
 
     // SEO
     defineField({ name: "seo", title: "SEO 设置", type: "seoFields", group: "seo" }),
+    defineField({ name: "editorial", title: "发布控制与翻译复核状态", type: "editorialControl", group: "shared" }),
   ],
   preview: {
     select: { title: "title.en", country: "country.en", capacity: "capacityScale", media: "coverImage" },
@@ -197,6 +198,7 @@ export const article = defineType({
     // SEO
     defineField({ name: "seoTitle", title: "SEO 标题", type: "string", group: "seo" }),
     defineField({ name: "seoDescription", title: "SEO 描述", type: "text", rows: 3, group: "seo" }),
+    defineField({ name: "editorial", title: "发布控制与翻译复核状态", type: "editorialControl", group: "meta" }),
   ],
   preview: {
     select: {

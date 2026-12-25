@@ -162,3 +162,50 @@ export const socialLink = defineType({
     defineField({ name: "url", title: "主页链接", type: "url", validation: (R) => R.required() }),
   ],
 });
+
+const REVIEW_STATE_OPTIONS = [
+  { title: "待翻译 / 待核对 (Pending)", value: "pending" },
+  { title: "已初翻待复核 (In Review)", value: "in_review" },
+  { title: "已确认可发布 (Approved)", value: "approved" },
+];
+
+export const editorialControl = defineType({
+  name: "editorialControl",
+  title: "发布状态与翻译复核记录",
+  type: "object",
+  options: { collapsible: true, collapsed: true },
+  fields: [
+    defineField({
+      name: "publicationStatus",
+      title: "内容发布状态",
+      type: "string",
+      options: {
+        list: [
+          { title: "草稿编辑中 (Draft)", value: "draft" },
+          { title: "待技术/业务复核 (In Review)", value: "in_review" },
+          { title: "已审核可上线 (Ready)", value: "ready" },
+          { title: "已正式上线 (Published)", value: "published" },
+        ],
+      },
+      initialValue: "published",
+    }),
+    defineField({
+      name: "translationReview",
+      title: "五语种翻译复核状态",
+      type: "object",
+      fields: [
+        defineField({ name: "en", title: "English (EN)", type: "string", options: { list: REVIEW_STATE_OPTIONS }, initialValue: "approved" }),
+        defineField({ name: "th", title: "ภาษาไทย (TH)", type: "string", options: { list: REVIEW_STATE_OPTIONS }, initialValue: "in_review" }),
+        defineField({ name: "hi", title: "हिन्दी (HI)", type: "string", options: { list: REVIEW_STATE_OPTIONS }, initialValue: "in_review" }),
+        defineField({ name: "vi", title: "Tiếng Việt (VI)", type: "string", options: { list: REVIEW_STATE_OPTIONS }, initialValue: "in_review" }),
+        defineField({ name: "es", title: "Español (ES)", type: "string", options: { list: REVIEW_STATE_OPTIONS }, initialValue: "in_review" }),
+      ],
+    }),
+    defineField({
+      name: "reviewNotes",
+      title: "内部核对备注（不会在官网前台展示）",
+      type: "text",
+      rows: 2,
+    }),
+  ],
+});

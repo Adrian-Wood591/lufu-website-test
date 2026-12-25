@@ -160,6 +160,13 @@ export const product = defineType({
 
     // === 关联引用（Sanity References） ===
     defineField({
+      name: "cultivationSystemRefs",
+      title: "关联栽培系统文档（可多选，与系统体系联动）",
+      type: "array",
+      group: "relations",
+      of: [{ type: "reference", to: [{ type: "cultivationSystem" }] }],
+    }),
+    defineField({
       name: "processStages",
       title: "适用标准工艺阶段（可多选，与解决方案整线联动）",
       type: "array",
@@ -221,6 +228,12 @@ export const product = defineType({
       title: "高级 SEO（OG 图 / noindex）",
       type: "seoFields",
       group: "seo",
+    }),
+    defineField({
+      name: "editorial",
+      title: "发布控制与翻译复核状态",
+      type: "editorialControl",
+      group: "shared",
     }),
   ],
   preview: {

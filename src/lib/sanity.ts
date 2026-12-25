@@ -221,15 +221,20 @@ export async function getSolutions(lang: LangCode): Promise<SolutionItem[]> {
   const local = LOCAL_SOLUTIONS[lang];
   const allProducts = await getProducts(lang);
   const productBySlug = new Map(allProducts.map((p) => [p.slug, p]));
-  const defaultRecommended = allProducts.map((p) => ({
-    slug: p.slug,
-    code: p.code,
-    name: p.name,
-    stage: p.stage,
-    svgKey: p.svgKey,
-    imageUrl: p.imageUrl,
-    imageAlt: p.imageAlt,
-  }));
+  // Never blindly recommend bag-only equipment for bottle/shelf/custom solutions
+  const bagSlugs = new Set(["shiitake", "oyster-mushroom", "wood-ear", "king-oyster-mushroom", "antler-mushroom"]);
+  const getFallbackRecommended = (slug: string) =>
+    allProducts
+      .filter((p) => bagSlugs.has(slug) || p.slug === "fresh-mushroom-packaging-machine")
+      .map((p) => ({
+        slug: p.slug,
+        code: p.code,
+        name: p.name,
+        stage: p.stage,
+        svgKey: p.svgKey,
+        imageUrl: p.imageUrl,
+        imageAlt: p.imageAlt,
+      }));
 
   const docs = await fetchCached<any[]>(
     "solutions",
@@ -244,6 +249,7 @@ export async function getSolutions(lang: LangCode): Promise<SolutionItem[]> {
         code,
         name,
         stage,
+        cultivationSystems,
         "imageUrl": mainImage.asset->url,
         "imageAlt": mainImage.alt
       },
@@ -258,6 +264,7 @@ export async function getSolutions(lang: LangCode): Promise<SolutionItem[]> {
           code,
           name,
           stage,
+          cultivationSystems,
           "imageUrl": mainImage.asset->url,
           "imageAlt": mainImage.alt
         }
@@ -277,7 +284,7 @@ export async function getSolutions(lang: LangCode): Promise<SolutionItem[]> {
     }`
   );
   if (!Array.isArray(docs) || docs.length === 0) {
-    return local.map((item) => ({ ...item, recommendedProducts: defaultRecommended }));
+    return local.map((item) => ({ ...item, recommendedProducts: getFallbackRecommended(item.slug) }));
   }
 
   const bySlug = new Map<string, any>();
@@ -303,8 +310,18 @@ export async function getSolutions(lang: LangCode): Promise<SolutionItem[]> {
       };
     };
 
+    const solSys = String(d.cultivationSystem || "");
+    const isCompatibleProduct = (r: any) => {
+      if (!r || !r.slug) return false;
+      if (solSys !== "bottle" && solSys !== "shelf") return true;
+      const systems = Array.isArray(r.cultivationSystems) ? r.cultivationSystems : [];
+      // For bottle or shelf solutions, never auto-show bag-only machines without verified compatibility
+      if (systems.length > 0 && !systems.includes("general") && !systems.includes(solSys)) return false;
+      return true;
+    };
+
     const recommendedProducts = Array.isArray(d.recommendedProductsRef)
-      ? d.recommendedProductsRef.filter((r: any) => r && r.slug).map(mapProdRef)
+      ? d.recommendedProductsRef.filter(isCompatibleProduct).map(mapProdRef)
       : [];
 
     const stageLineupRaw = Array.isArray(d.stageLineupRef)
@@ -314,7 +331,7 @@ export async function getSolutions(lang: LangCode): Promise<SolutionItem[]> {
             const shortLabel = pickLocalized(st?.customTitle, lang, pickLocalized(st?.stageShort, lang, title));
             const desc = pickLocalized(st?.customNote, lang, pickLocalized(st?.stageDesc, lang, ""));
             const items = Array.isArray(st?.products)
-              ? st.products.filter((r: any) => r && r.slug).map(mapProdRef)
+              ? st.products.filter(isCompatibleProduct).map(mapProdRef)
               : [];
             return { stage: title, shortLabel, desc: desc || undefined, items };
           })
@@ -360,7 +377,12 @@ export async function getSolutions(lang: LangCode): Promise<SolutionItem[]> {
       imageUrl: d.imageUrl || undefined,
       imageAlt: d.imageAlt ? pickLocalized(d.imageAlt, lang, name) : name,
       equipmentStages: resolvedEquipmentStages.length > 0 ? resolvedEquipmentStages : undefined,
-      recommendedProducts: recommendedProducts.length > 0 ? recommendedProducts : defaultRecommended,
+      recommendedProducts:
+        stageLineupRaw.length > 0
+          ? recommendedProducts
+          : recommendedProducts.length > 0
+            ? recommendedProducts
+            : getFallbackRecommended(slug),
       seoTitle: pickLocalized(d.seo?.seoTitle || d.seoTitle, lang, fallback?.seoTitle || `${name} | LUFU`),
       seoDesc: pickLocalized(d.seo?.seoDescription || d.seoDescription, lang, fallback?.seoDesc || pickLocalized(d.summary, lang, "")),
       ogImageUrl: d.ogImageUrl || d.imageUrl || undefined,
@@ -372,7 +394,7 @@ export async function getSolutions(lang: LangCode): Promise<SolutionItem[]> {
 
   const merged = local.map((item) => {
     const d = bySlug.get(item.slug);
-    return d ? mapDoc(d, item) : { ...item, recommendedProducts: defaultRecommended };
+    return d ? mapDoc(d, item) : { ...item, recommendedProducts: getFallbackRecommended(item.slug) };
   });
 
   const localSlugs = new Set(local.map((i) => i.slug));

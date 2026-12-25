@@ -34,6 +34,7 @@ export const structure: StructureResolver = (S) =>
             .id("solutions-list")
             .title("Process & Solutions · 工艺与方案")
             .items([
+              S.documentTypeListItem("cultivationSystem").id("cultivation-systems").title("栽培系统体系 (Cultivation Systems)"),
               S.documentTypeListItem("processStage").id("process-stages").title("标准工艺阶段库 (Process Stages)"),
               S.documentTypeListItem("mushroomVariety").id("mushroom-varieties").title("食用菌品种库 (Mushroom Varieties)"),
               S.documentTypeListItem("solution").id("variety-solutions").title("菌种解决方案 (Variety Solutions)"),

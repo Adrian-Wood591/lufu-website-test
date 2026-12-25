@@ -60,6 +60,13 @@ export const solution = defineType({
       initialValue: "bag",
     }),
     defineField({
+      name: "cultivationSystemRef",
+      title: "关联栽培系统文档（如 袋栽系统 / 瓶栽系统）",
+      type: "reference",
+      to: [{ type: "cultivationSystem" }],
+      group: "shared",
+    }),
+    defineField({
       name: "variety",
       title: "关联食用菌品种",
       type: "reference",
@@ -99,9 +106,31 @@ export const solution = defineType({
             }),
             defineField({
               name: "products",
-              title: "该阶段配套设备（可多选，留空则显示定制配置）",
+              title: "该阶段配套设备（可多选，留空则显示按产线定制）",
               type: "array",
               of: [{ type: "reference", to: [{ type: "product" }] }],
+              validation: (Rule) =>
+                Rule.custom(async (refs, context) => {
+                  if (!Array.isArray(refs) || refs.length === 0) return true;
+                  const doc = context.document as Record<string, any> | undefined;
+                  const solSys = doc?.cultivationSystem;
+                  if (!solSys || solSys === "custom" || solSys === "bag_or_bottle") return true;
+                  const ids = refs.map((r: any) => r?._ref).filter(Boolean);
+                  if (ids.length === 0) return true;
+                  const client = context.getClient({ apiVersion: "2025-01-01" });
+                  const prods: { name?: { en?: string }; cultivationSystems?: string[] }[] =
+                    await client.fetch(`*[_id in $ids]{ name, cultivationSystems }`, { ids });
+                  const incompatible = prods.filter((p) => {
+                    const systems = Array.isArray(p.cultivationSystems) ? p.cultivationSystems : [];
+                    if (systems.length === 0 || systems.includes("general")) return false;
+                    return !systems.includes(solSys);
+                  });
+                  if (incompatible.length > 0) {
+                    const names = incompatible.map((p) => p.name?.en || "Unnamed").join(", ");
+                    return `工艺兼容性警告：当前方案为 ${solSys} 系统，但选中的设备 [${names}] 未标记支持该栽培系统，请核实后再发布！`;
+                  }
+                  return true;
+                }).warning(),
             }),
           ],
           preview: {
@@ -202,6 +231,7 @@ export const solution = defineType({
     defineField({ name: "seoTitle", title: "SEO 标题 (5 语种)", type: "localizedString", group: "seo" }),
     defineField({ name: "seoDescription", title: "SEO 描述 (5 语种)", type: "localizedText", group: "seo" }),
     defineField({ name: "seo", title: "高级 SEO", type: "seoFields", group: "seo" }),
+    defineField({ name: "editorial", title: "发布控制与翻译复核状态", type: "editorialControl", group: "shared" }),
   ],
   preview: {
     select: { title: "name.en", subtitle: "slug.current", media: "coverImage" },

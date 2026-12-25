@@ -1,5 +1,6 @@
 import { localizedString, localizedText } from "./localized";
-import { mediaImage, seoFields, technicalSpec, navItem, socialLink } from "./objects";
+import { mediaImage, seoFields, technicalSpec, navItem, socialLink, editorialControl } from "./objects";
+import { cultivationSystem } from "./cultivationSystem";
 import { processStage } from "./processStage";
 import { equipmentDemo } from "./equipmentDemo";
 import { productCategory, product } from "./product";
@@ -39,13 +40,15 @@ export const schemaTypes = [
   technicalSpec,
   navItem,
   socialLink,
+  editorialControl,
 
   // Products & Demos (3)
   productCategory,
   product,
   equipmentDemo,
 
-  // Process Stages & Solutions (4)
+  // Cultivation Systems, Process Stages & Solutions (5)
+  cultivationSystem,
   processStage,
   mushroomVariety,
   solution,

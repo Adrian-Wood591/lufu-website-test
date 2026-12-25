@@ -45,6 +45,12 @@ export const processStage = defineType({
       initialValue: ["general"],
     }),
     defineField({
+      name: "cultivationSystemRefs",
+      title: "关联栽培系统文档（可多选）",
+      type: "array",
+      of: [{ type: "reference", to: [{ type: "cultivationSystem" }] }],
+    }),
+    defineField({
       name: "name",
       title: "工艺阶段名称 (5 语种)",
       type: "localizedString",
