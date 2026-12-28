@@ -346,7 +346,7 @@ export async function getSolutions(lang: LangCode): Promise<SolutionItem[]> {
   const allProducts = await getProducts(lang);
   const productBySlug = new Map(allProducts.map((p) => [p.slug, p]));
   // Never blindly recommend bag-only equipment for bottle/shelf/custom solutions
-  const bagSlugs = new Set(["shiitake", "oyster-mushroom", "wood-ear", "king-oyster-mushroom", "antler-mushroom"]);
+  const bagSlugs = new Set(["shiitake", "oyster-mushroom", "wood-ear", "king-oyster-mushroom", "velvet-mushroom"]);
   const getFallbackRecommended = (slug: string) =>
     allProducts
       .filter((p) => bagSlugs.has(slug) || p.slug === "fresh-mushroom-packaging-machine")
