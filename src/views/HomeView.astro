@@ -80,23 +80,37 @@ const faqSchema = {
         </div>
       </div>
       {!heroVideoUrl && heroSlides.length > 1 && (
-        <div class="hero-dots" role="tablist" aria-label="Hero slides">
-          {heroSlides.map((_, idx) => (
-            <button
-              type="button"
-              class={idx === 0 ? "hero-dot is-active" : "hero-dot"}
-              aria-label={`Slide ${idx + 1}`}
-              aria-selected={idx === 0 ? "true" : "false"}
-              data-hero-dot={idx}
-            />
-          ))}
+        <div class="hero-controls" role="group" aria-label="Hero slideshow controls">
+          <button
+            type="button"
+            class="hero-pause"
+            data-hero-pause
+            aria-pressed="false"
+            aria-label="Pause slideshow"
+            title="Pause / Play"
+          >
+            <svg class="ico-pause" width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
+              <rect x="2" y="1.5" width="2.8" height="9" rx="0.6" />
+              <rect x="7.2" y="1.5" width="2.8" height="9" rx="0.6" />
+            </svg>
+            <svg class="ico-play" width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
+              <path d="M2.5 1.6L10.5 6L2.5 10.4V1.6Z" />
+            </svg>
+          </button>
+          <div class="hero-dots" role="group" aria-label="Select slide">
+            {heroSlides.map((_, idx) => (
+              <button
+                type="button"
+                class={idx === 0 ? "hero-dot is-active" : "hero-dot"}
+                aria-label={`Slide ${idx + 1} of ${heroSlides.length}`}
+                aria-pressed={idx === 0 ? "true" : "false"}
+                aria-current={idx === 0 ? "true" : undefined}
+                data-hero-dot={idx}
+              />
+            ))}
+          </div>
         </div>
       )}
-      <svg class="hills" viewBox="0 0 1440 190" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M0 118 C160 52 300 38 460 74 C640 114 760 130 940 96 C1120 62 1260 44 1440 84 L1440 190 L0 190 Z" fill="#d7efe0" />
-        <path d="M0 150 L140 104 L300 128 L470 88 L640 122 L810 96 L980 130 L1150 94 L1300 120 L1440 100 L1440 190 L0 190 Z" fill="#3c7c66" />
-        <path d="M0 172 L200 132 L420 154 L620 122 L850 152 L1080 126 L1280 150 L1440 134 L1440 190 L0 190 Z" fill="#316859" />
-      </svg>
     </div>
 
     <div class="hero-under">
@@ -457,8 +471,18 @@ const faqSchema = {
       var slides = stage.querySelectorAll("[data-hero-slide]");
       if (slides.length <= 1) return;
       var dots = stage.querySelectorAll("[data-hero-dot]");
+      var pauseBtn = stage.querySelector("[data-hero-pause]");
+      var mq = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)");
+      var paused = Boolean(mq && mq.matches);
       var cur = 0;
       var timer = null;
+
+      function syncPauseUi() {
+        if (!pauseBtn) return;
+        pauseBtn.setAttribute("aria-pressed", String(paused));
+        pauseBtn.setAttribute("aria-label", paused ? "Play slideshow" : "Pause slideshow");
+        stage.classList.toggle("is-paused", paused);
+      }
 
       function go(idx) {
         cur = (idx + slides.length) % slides.length;
@@ -472,23 +496,56 @@ const faqSchema = {
           }
         });
         dots.forEach(function (btn, i) {
-          btn.classList.toggle("is-active", i === cur);
-          btn.setAttribute("aria-selected", String(i === cur));
+          var active = i === cur;
+          btn.classList.toggle("is-active", active);
+          btn.setAttribute("aria-pressed", String(active));
+          if (active) {
+            btn.setAttribute("aria-current", "true");
+          } else {
+            btn.removeAttribute("aria-current");
+          }
         });
       }
 
+      function stop() {
+        if (timer) {
+          clearInterval(timer);
+          timer = null;
+        }
+      }
+
       function start() {
-        if (timer) clearInterval(timer);
-        timer = setInterval(function () { go(cur + 1); }, 4500);
+        stop();
+        if (paused) return;
+        timer = setInterval(function () { go(cur + 1); }, 4800);
+      }
+
+      if (pauseBtn) {
+        pauseBtn.addEventListener("click", function () {
+          paused = !paused;
+          syncPauseUi();
+          if (paused) stop();
+          else start();
+        });
       }
 
       dots.forEach(function (btn) {
         btn.addEventListener("click", function () {
           go(Number(btn.getAttribute("data-hero-dot") || 0));
-          start();
+          if (!paused) start();
         });
       });
 
+      if (mq && typeof mq.addEventListener === "function") {
+        mq.addEventListener("change", function (e) {
+          paused = e.matches;
+          syncPauseUi();
+          if (paused) stop();
+          else start();
+        });
+      }
+
+      syncPauseUi();
       start();
     })();
   </script>
@@ -503,6 +560,17 @@ const faqSchema = {
       transform: scale(1);
     }
   }
+  /* Industrial precision Hero framing & balanced vertical rhythm */
+  .hero-stage {
+    height: clamp(460px, 60vh, 560px) !important;
+    border-radius: 16px 16px 0 0 !important;
+    border-bottom: 3px solid #316859;
+    display: flex;
+    align-items: center;
+  }
+  :global(.hero-under) {
+    border-radius: 0 0 16px 16px !important;
+  }
   .hero-slides {
     position: absolute;
     inset: 0;
@@ -510,14 +578,17 @@ const faqSchema = {
   }
   .hero-slide {
     opacity: 0;
-    transform: scale(1.08);
-    transition: opacity 1.1s ease;
+    transform: scale(1.06);
+    transition: opacity 0.9s ease;
     will-change: opacity, transform;
   }
   .hero-slide.is-active {
     opacity: 1;
     z-index: 1;
     animation: heroKenBurns 5.5s ease-out forwards;
+  }
+  .hero-stage.is-paused .hero-slide.is-active {
+    animation-play-state: paused;
   }
   .hero-video {
     object-fit: cover;
@@ -528,48 +599,62 @@ const faqSchema = {
     z-index: 2;
     pointer-events: none;
     background: linear-gradient(
-      95deg,
-      rgba(246, 252, 248, 0.94) 0%,
-      rgba(244, 251, 246, 0.85) 28%,
-      rgba(244, 251, 246, 0.45) 44%,
-      rgba(244, 251, 246, 0.06) 58%,
-      rgba(244, 251, 246, 0) 72%
+      92deg,
+      rgba(248, 251, 249, 0.96) 0%,
+      rgba(245, 249, 247, 0.88) 32%,
+      rgba(245, 249, 247, 0.42) 48%,
+      rgba(245, 249, 247, 0.05) 62%,
+      rgba(245, 249, 247, 0) 74%
     );
-  }
-  .hero-stage :global(.hills) {
-    z-index: 3;
   }
   .hero-stage :global(.hero-copy) {
     position: relative;
     z-index: 4;
-    padding-top: clamp(48px, 7.5vh, 84px);
+    width: 100%;
+    padding-top: 32px !important;
+    padding-bottom: 32px !important;
   }
   .hero-stage :global(.hero-copy > *) {
-    max-width: 470px;
+    max-width: 480px;
   }
   .hero-stage :global(.hero-eyebrow) {
     font-size: 11px;
-    padding: 5px 12px;
+    padding: 5px 11px;
     gap: 8px;
+    border-radius: 6px;
+    letter-spacing: 0.08em;
+  }
+  .hero-stage :global(.hero-eyebrow i) {
+    border-radius: 2px;
+    box-shadow: none;
   }
   .hero-stage :global(.hero-copy h1) {
-    font-size: clamp(32px, 3.3vw, 46px);
+    font-size: clamp(32px, 3.2vw, 44px);
     line-height: 1.12;
     margin-top: 14px;
   }
   .hero-stage :global(.hero-sub) {
-    font-size: clamp(14.5px, 1.25vw, 16.5px);
+    font-size: clamp(14.5px, 1.2vw, 16px);
     line-height: 1.55;
-    margin-top: 16px;
+    margin-top: 14px;
   }
   .hero-stage :global(.hero-ctas) {
-    margin-top: 24px;
+    margin-top: 22px;
     gap: 10px;
   }
   .hero-stage :global(.hero-ctas .btn) {
-    min-height: 42px;
+    min-height: 44px;
     padding: 9px 20px;
     font-size: 13.5px;
+    border-radius: 10px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hero-slide,
+    .hero-slide.is-active {
+      animation: none !important;
+      transition: none !important;
+      transform: none !important;
+    }
   }
   @media (max-width: 900px) {
     /* Mobile-first split Hero: crisp HD photo slider on top, clean copy below */
@@ -611,8 +696,8 @@ const faqSchema = {
     .hero-slide {
       object-position: center center !important;
     }
-    .hero-dots {
-      top: 214px !important;
+    .hero-controls {
+      top: 206px !important;
       bottom: auto !important;
       right: auto !important;
       left: 50% !important;
@@ -772,28 +857,67 @@ const faqSchema = {
       padding: 4px 0 !important;
     }
   }
-  .hero-dots {
+  .hero-controls {
     position: absolute;
-    right: max(28px, calc((100% - 1220px) / 2));
-    bottom: 130px;
+    right: max(24px, calc((100% - 1220px) / 2));
+    bottom: 22px;
     z-index: 6;
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    padding: 6px 10px;
-    border-radius: 999px;
-    background: rgba(24, 58, 46, 0.34);
-    backdrop-filter: blur(6px);
+    padding: 5px 10px 5px 6px;
+    border-radius: 8px;
+    background: rgba(16, 40, 30, 0.56);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+  }
+  .hero-pause {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: none;
+    border-radius: 5px;
+    background: rgba(255, 255, 255, 0.14);
+    color: #ffffff;
+    cursor: pointer;
+    transition: background 0.18s ease;
+  }
+  .hero-pause:hover,
+  .hero-pause:focus-visible {
+    background: rgba(255, 255, 255, 0.28);
+    outline: 2px solid #ffffff;
+    outline-offset: 1px;
+  }
+  .hero-pause .ico-play {
+    display: none;
+  }
+  .hero-pause[aria-pressed="true"] .ico-pause {
+    display: none;
+  }
+  .hero-pause[aria-pressed="true"] .ico-play {
+    display: block;
+  }
+  .hero-dots {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
   }
   .hero-dot {
     width: 8px;
     height: 8px;
-    border-radius: 999px;
+    border-radius: 3px;
     border: none;
     padding: 0;
-    background: rgba(255, 255, 255, 0.55);
+    background: rgba(255, 255, 255, 0.5);
     cursor: pointer;
-    transition: width 0.25s ease, background 0.25s ease;
+    transition: width 0.22s ease, background 0.22s ease;
+  }
+  .hero-dot:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 2px;
   }
   .hero-dot.is-active {
     width: 22px;
