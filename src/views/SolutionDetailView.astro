@@ -9,7 +9,6 @@ export interface Props { lang: LangCode; solution: SolutionItem; }
 const { lang, solution } = Astro.props;
 const t = LOCALES[lang];
 
-// Prefer explicit Sanity equipmentStages (editable titles & custom stages); fallback to grouping recommendedProducts by stage
 const stageGroups: { stage: string; desc?: string; items: RecommendedProductCard[] }[] = [];
 if (solution.equipmentStages && solution.equipmentStages.length > 0) {
   for (const st of solution.equipmentStages) {
@@ -42,56 +41,105 @@ if (solution.equipmentStages && solution.equipmentStages.length > 0) {
     { name: solution.name, path: `/solutions/${solution.slug}/` },
   ]}
 >
-  <section class="page-hero">
-    <div class="wrap">
-      <nav class="crumbs" aria-label="Breadcrumb">
-        <a href={localePath(lang, "/")}>{t.nav.home}</a><span class="sep">/</span>
-        <a href={localePath(lang, "/solutions/")}>{t.nav.solutions}</a><span class="sep">/</span>
+  <!-- Compact Industrial Breadcrumb Strip -->
+  <div class="ind-crumb-bar">
+    <div class="wrap ind-crumb-in">
+      <nav class="ind-crumbs" aria-label="Breadcrumb">
+        <a href={localePath(lang, "/")}>{t.nav.home}</a>
+        <span class="sep" aria-hidden="true">/</span>
+        <a href={localePath(lang, "/solutions/")}>{t.nav.solutions}</a>
+        <span class="sep" aria-hidden="true">/</span>
         <span class="cur" aria-current="page">{solution.name}</span>
       </nav>
-      <span class="sec-tag">{solution.latin}</span>
-      <h1>{solution.name}</h1>
-      <p class="ph-desc">{solution.summary}</p>
+      <a class="ind-back" href={localePath(lang, "/solutions/")}>← {t.solutionsUi.backToSolutions}</a>
     </div>
-  </section>
+  </div>
 
-  <section>
+  <!-- Above-the-Fold Industrial Solution Overview -->
+  <section class="ind-hero">
     <div class="wrap">
-      <a class="back-link" href={localePath(lang, "/solutions/")}>← {t.solutionsUi.backToSolutions}</a>
-      <div class="sys-panel" style="margin-top:16px">
-        <div style="display:flex;align-items:center;gap:16px;margin-bottom:18px">
-          {solution.imageUrl ? (
-            <div class="v-ico" style="padding:0;overflow:hidden;border-radius:16px;width:60px;height:60px;flex-shrink:0;">
-              <img
-                src={`${solution.imageUrl}?auto=format&w=240&h=240&fit=crop&q=85`}
-                alt={solution.imageAlt || solution.name}
-                loading="lazy"
-                style="width:100%;height:100%;object-fit:cover;display:block;"
-              />
+      <div class="ind-hero-grid">
+        <!-- Left: Engineering Process Flow Blueprint Panel -->
+        <div class="sol-flow-card">
+          <div class="sol-flow-head">
+            {solution.imageUrl ? (
+              <div class="sol-thumb">
+                <img
+                  src={`${solution.imageUrl}?auto=format&w=200&h=200&fit=crop&q=85`}
+                  alt={solution.imageAlt || solution.name}
+                  loading="eager"
+                />
+              </div>
+            ) : (
+              <div class="sol-thumb sol-thumb-svg">
+                <ProductSvg kind={solution.svgKey} />
+              </div>
+            )}
+            <div>
+              <span class="sol-flow-kicker">{t.solutionsUi.flowHeading}</span>
+              <strong class="sol-flow-method">{solution.method}</strong>
             </div>
-          ) : (
-            <ProductSvg kind={solution.svgKey} />
-          )}
-          <div>
-            <span class="sec-tag" style="margin-bottom:4px">{t.solutionsUi.methodLabel}</span>
-            <h3>{solution.method}</h3>
           </div>
+
+          <ol class="sol-step-grid">
+            {solution.steps.map((st, idx) => (
+              <li>
+                <span class="sol-step-num">{String(idx + 1).padStart(2, "0")}</span>
+                <span class="sol-step-name">{st}</span>
+              </li>
+            ))}
+          </ol>
         </div>
-        <h4 style="margin-top:24px;font-size:15px;color:var(--green-800)">{t.solutionsUi.flowHeading}</h4>
-        <div class="flow">
-          {solution.steps.map((st, idx) => (
-            <>
-              <span class="step">{st}</span>
-              {idx < solution.steps.length - 1 && <span class="f-arr" aria-hidden="true">→</span>}
-            </>
-          ))}
+
+        <!-- Right: Variety Identification, Key Engineering Specs & Immediate Quote CTA -->
+        <div class="ind-info">
+          {solution.latin && <span class="ind-eyebrow">{solution.latin}</span>}
+          <h1>{solution.name}</h1>
+          <p class="ind-summary">{solution.summary}</p>
+
+          <dl class="ind-key-specs">
+            <div>
+              <dt>{t.solutionsUi.methodLabel}</dt>
+              <dd>{solution.method}</dd>
+            </div>
+            <div>
+              <dt>{t.solutionsUi.flowHeading}</dt>
+              <dd>{solution.steps.length}</dd>
+            </div>
+          </dl>
+
+          <div class="ind-ctas">
+            <a class="btn btn-amber ind-cta-primary" href={`${localePath(lang, "/contact/")}?variety=${encodeURIComponent(solution.name)}&type=Turnkey`}>
+              {t.finalCta.btn} <span class="arr" aria-hidden="true">→</span>
+            </a>
+            {stageGroups.length > 0 && (
+              <a class="btn btn-outline" href="#line-equipment">
+                {t.nav.products}
+              </a>
+            )}
+          </div>
         </div>
       </div>
 
       {stageGroups.length > 0 && (
+        <nav class="ind-tabs-bar" aria-label="Production stages">
+          {stageGroups.map((grp, gIdx) => (
+            <a href={`#stage-${gIdx + 1}`}>
+              <span class="tab-idx">{String(gIdx + 1).padStart(2, "0")}</span> {grp.stage}
+            </a>
+          ))}
+        </nav>
+      )}
+    </div>
+  </section>
+
+  <!-- Process Stages & Matched Equipment -->
+  <section class="alt sol-stages-sec" id="line-equipment">
+    <div class="wrap">
+      {stageGroups.length > 0 && (
         <div class="line-stages">
           {stageGroups.map((grp, gIdx) => (
-            <article class="line-stage-block">
+            <article class="line-stage-block" id={`stage-${gIdx + 1}`}>
               <div class="ls-head">
                 <span class="ls-num">{String(gIdx + 1).padStart(2, "0")}</span>
                 <h2>{grp.stage}</h2>
@@ -127,7 +175,7 @@ if (solution.equipmentStages && solution.equipmentStages.length > 0) {
         </div>
       )}
 
-      <div class="cta-band" style="margin-top:52px">
+      <div class="cta-band" style="margin-top:44px">
         <div>
           <h2>{t.solutionsUi.discussVariety}</h2>
           <p>{t.finalCta.p}</p>
@@ -143,10 +191,238 @@ if (solution.equipmentStages && solution.equipmentStages.length > 0) {
 </BaseLayout>
 
 <style>
-  .line-stages {
-    margin-top: 48px;
+  .ind-crumb-bar {
+    padding: 18px 0 10px;
+    border-bottom: 1px solid rgba(49, 104, 89, 0.1);
+    background: #ffffff;
+  }
+  .ind-crumb-in {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .ind-crumbs {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .ind-crumbs a {
+    color: var(--green-800);
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .ind-crumbs a:hover {
+    text-decoration: underline;
+  }
+  .ind-crumbs .cur {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .ind-back {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--green-800);
+    text-decoration: none;
+  }
+  .ind-back:hover {
+    text-decoration: underline;
+  }
+
+  .ind-hero {
+    padding: 28px 0 22px !important;
+    background: #ffffff;
+  }
+  .ind-hero-grid {
     display: grid;
-    gap: 44px;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+    gap: 38px;
+    align-items: start;
+  }
+
+  .sol-flow-card {
+    background: linear-gradient(155deg, #1b4336 0%, #2b5d4e 100%);
+    color: #eef7f1;
+    border-radius: 14px;
+    padding: 24px;
+    border: 1px solid rgba(49, 104, 89, 0.25);
+  }
+  .sol-flow-head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+  }
+  .sol-thumb {
+    width: 54px;
+    height: 54px;
+    border-radius: 10px;
+    overflow: hidden;
+    flex: none;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+  }
+  .sol-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .sol-thumb-svg {
+    display: grid;
+    place-items: center;
+    padding: 6px;
+  }
+  .sol-flow-kicker {
+    display: block;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #9be5ba;
+  }
+  .sol-flow-method {
+    display: block;
+    margin-top: 3px;
+    font-size: 16px;
+    font-weight: 700;
+    color: #ffffff;
+    line-height: 1.3;
+  }
+  .sol-step-grid {
+    list-style: none;
+    margin: 18px 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .sol-step-grid li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 11px 12px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+  }
+  .sol-step-num {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 11px;
+    font-weight: 700;
+    color: #9be5ba;
+    padding-top: 2px;
+    flex: none;
+  }
+  .sol-step-name {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #f3fbf6;
+    line-height: 1.35;
+  }
+
+  .ind-eyebrow {
+    display: inline-block;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 12px;
+    font-weight: 700;
+    font-style: italic;
+    letter-spacing: 0.05em;
+    color: var(--green-700);
+  }
+  .ind-info h1 {
+    margin-top: 6px;
+    font-size: clamp(26px, 2.8vw, 36px);
+    line-height: 1.15;
+    font-weight: 800;
+    color: var(--green-950);
+  }
+  .ind-summary {
+    margin-top: 12px;
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.65;
+  }
+  .ind-key-specs {
+    display: grid;
+    grid-template-columns: 1.6fr 0.7fr;
+    gap: 10px;
+    margin: 20px 0 0;
+  }
+  .ind-key-specs > div {
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: #f6faf7;
+    border: 1px solid rgba(49, 104, 89, 0.12);
+  }
+  .ind-key-specs dt {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--green-700);
+  }
+  .ind-key-specs dd {
+    margin: 4px 0 0;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--green-950);
+    line-height: 1.35;
+  }
+  .ind-ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 22px;
+  }
+  .ind-ctas .btn {
+    border-radius: 10px;
+    min-height: 46px;
+    padding: 10px 22px;
+    font-size: 14px;
+  }
+  .ind-cta-primary {
+    flex: 1 1 210px;
+  }
+
+  .ind-tabs-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 22px;
+    margin-top: 28px;
+    padding-top: 14px;
+    border-top: 1px solid rgba(49, 104, 89, 0.14);
+  }
+  .ind-tabs-bar a {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--green-800);
+    text-decoration: none;
+    padding: 4px 0;
+    border-bottom: 2px solid transparent;
+  }
+  .ind-tabs-bar a:hover {
+    border-bottom-color: #316859;
+  }
+  .tab-idx {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 11.5px;
+    color: #45a472;
+    margin-right: 3px;
+  }
+
+  .sol-stages-sec {
+    padding: 44px 0 64px !important;
+  }
+  .line-stages {
+    display: grid;
+    gap: 40px;
   }
   .line-stage-block {
     display: block;
@@ -156,7 +432,7 @@ if (solution.equipmentStages && solution.equipmentStages.length > 0) {
     align-items: baseline;
     gap: 12px;
     padding-bottom: 12px;
-    margin-bottom: 24px;
+    margin-bottom: 22px;
     border-bottom: 2px solid #316859;
   }
   .ls-num {
@@ -174,7 +450,7 @@ if (solution.equipmentStages && solution.equipmentStages.length > 0) {
     letter-spacing: -0.01em;
   }
   .ls-desc {
-    margin: -12px 0 22px;
+    margin: -10px 0 20px;
     color: #4c645a;
     font-size: 15px;
     line-height: 1.65;
@@ -182,7 +458,7 @@ if (solution.equipmentStages && solution.equipmentStages.length > 0) {
   .ls-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 24px;
+    gap: 22px;
   }
   .ls-card {
     display: flex;
@@ -191,7 +467,7 @@ if (solution.equipmentStages && solution.equipmentStages.length > 0) {
     color: #1c3a30;
     background: #ffffff;
     border: 1px solid rgba(49, 104, 89, 0.12);
-    border-radius: 16px;
+    border-radius: 14px;
     overflow: hidden;
     transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
   }
@@ -202,7 +478,7 @@ if (solution.equipmentStages && solution.equipmentStages.length > 0) {
   }
   .ls-thumb {
     width: 100%;
-    height: 220px;
+    height: 210px;
     background: #f8fbf9;
     display: flex;
     align-items: center;
@@ -229,7 +505,7 @@ if (solution.equipmentStages && solution.equipmentStages.length > 0) {
     align-items: center;
     justify-content: center;
     gap: 8px;
-    padding: 15px 16px;
+    padding: 14px 16px;
     border-top: 1px solid rgba(49, 104, 89, 0.08);
     font-size: 15px;
     font-weight: 600;
@@ -242,12 +518,35 @@ if (solution.equipmentStages && solution.equipmentStages.length > 0) {
   .ls-card:hover .ls-arrow {
     transform: translateX(4px);
   }
-  @media (max-width: 960px) {
-    .ls-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+
+  @media (max-width: 900px) {
+    .ind-crumb-bar {
+      padding: 12px 0 8px;
     }
-  }
-  @media (max-width: 600px) {
+    .ind-back {
+      display: none;
+    }
+    .ind-hero {
+      padding: 16px 0 20px !important;
+    }
+    .ind-hero-grid {
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+    .sol-flow-card {
+      padding: 18px 16px;
+    }
+    .sol-step-grid {
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+    .ind-key-specs {
+      grid-template-columns: 1fr;
+    }
+    .ind-ctas {
+      display: grid;
+      grid-template-columns: 1fr;
+    }
     .ls-grid {
       grid-template-columns: 1fr;
     }
