@@ -46,9 +46,48 @@ export interface TechnicalSpecItem {
   highlight?: boolean;
 }
 
+export interface ProductFeatureItem {
+  category?: string;
+  title: string;
+  description?: string;
+  imageUrl?: string;
+  imageAlt?: string;
+}
+
+export interface ProductConfigurationItem {
+  name: string;
+  description?: string;
+  highlights?: string[];
+}
+
+export interface ProductVideoItem {
+  title: string;
+  videoUrl: string;
+  duration?: string;
+  thumbnailUrl?: string;
+  thumbnailAlt?: string;
+}
+
+export interface ProductMachineInAction {
+  workingPrinciple?: string;
+  videos?: ProductVideoItem[];
+  processDiagramUrl?: string;
+  processDiagramAlt?: string;
+  applicationPhotos?: { url: string; alt: string }[];
+}
+
+export interface ProductLineIntegration {
+  upstreamProcess?: string;
+  currentProcess?: string;
+  downstreamProcess?: string;
+  integrationSummary?: string;
+  relatedProducts?: { slug: string; code: string; name: string; stage: string; imageUrl?: string; imageAlt?: string }[];
+}
+
 export interface ProductItem {
   slug: string;
   code: string;
+  categoryName?: string;
   svgKey: "bagging" | "ringcap" | "packaging";
   stage: string;
   modelLabel: string;
@@ -58,10 +97,15 @@ export interface ProductItem {
   input: string;
   output: string;
   keyFunctions: string[];
+  detailedFeatures?: ProductFeatureItem[];
   capacity: string;
   power: string;
   dimensions: string;
   specs?: TechnicalSpecItem[];
+  configurations?: ProductConfigurationItem[];
+  machineInAction?: ProductMachineInAction;
+  lineIntegration?: ProductLineIntegration;
+  supportHighlights?: string[];
   imageUrl?: string;
   imageAlt?: string;
   gallery?: { url: string; alt: string }[];

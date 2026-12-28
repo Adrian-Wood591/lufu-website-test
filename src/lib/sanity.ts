@@ -126,10 +126,40 @@ export async function getProducts(lang: LangCode): Promise<ProductItem[]> {
     "products",
     `*[_type == "product" && !(_id in path("drafts.**"))] | order(order asc) {
       ...,
+      "categoryName": category->name,
       "imageUrl": mainImage.asset->url,
       "imageAlt": mainImage.alt,
       "ogImageUrl": seo.ogImage.asset->url,
       "galleryUrls": gallery[]{ "url": asset->url, "alt": alt },
+      "detailedFeaturesRef": detailedFeatures[]{
+        category, title, description,
+        "imageUrl": image.asset->url,
+        "imageAlt": image.alt
+      },
+      "machineInActionRef": machineInAction{
+        workingPrinciple,
+        "processDiagramUrl": processDiagram.asset->url,
+        "processDiagramAlt": processDiagram.alt,
+        "applicationPhotos": applicationPhotos[]{ "url": asset->url, "alt": alt },
+        "videos": videos[]{
+          title, videoUrl, duration,
+          "thumbnailUrl": thumbnail.asset->url,
+          "thumbnailAlt": thumbnail.alt
+        },
+        "demoRefs": demoRefs[]->{
+          title, videoUrl, duration,
+          "thumbnailUrl": thumbnail.asset->url,
+          "thumbnailAlt": thumbnail.alt
+        }
+      },
+      "lineIntegrationRef": lineIntegration{
+        upstreamProcess, currentProcess, downstreamProcess, integrationSummary,
+        "relatedProducts": relatedProducts[]->{
+          "slug": slug.current, code, name, stage,
+          "imageUrl": mainImage.asset->url,
+          "imageAlt": mainImage.alt
+        }
+      },
       "relatedSolutionsRef": relatedSolutions[]->{ "slug": slug.current, name },
       "resourcesRef": resources[]->{
         slug, resourceType, title, summary, videoUrl,
@@ -173,9 +203,98 @@ export async function getProducts(lang: LangCode): Promise<ProductItem[]> {
       ? d.resourcesRef.filter(Boolean).map((r: any) => mapResourceDoc(r, lang))
       : undefined;
 
+    const detailedFeatures = Array.isArray(d.detailedFeaturesRef)
+      ? d.detailedFeaturesRef
+          .filter((f: any) => f && f.title)
+          .map((f: any) => ({
+            category: f.category ? String(f.category) : undefined,
+            title: pickLocalized(f.title, lang, ""),
+            description: f.description ? pickLocalized(f.description, lang, "") : undefined,
+            imageUrl: f.imageUrl || undefined,
+            imageAlt: f.imageAlt ? pickLocalized(f.imageAlt, lang, name) : undefined,
+          }))
+          .filter((f: any) => Boolean(f.title))
+      : undefined;
+
+    const configurations = Array.isArray(d.configurations)
+      ? d.configurations
+          .filter((c: any) => c && c.name)
+          .map((c: any) => ({
+            name: pickLocalized(c.name, lang, ""),
+            description: c.description ? pickLocalized(c.description, lang, "") : undefined,
+            highlights: Array.isArray(c.highlights)
+              ? c.highlights.map((h: any) => pickLocalized(h, lang, "")).filter(Boolean)
+              : undefined,
+          }))
+          .filter((c: any) => Boolean(c.name))
+      : undefined;
+
+    const rawAction = d.machineInActionRef;
+    const rawVideos = [
+      ...(Array.isArray(rawAction?.demoRefs) ? rawAction.demoRefs : []),
+      ...(Array.isArray(rawAction?.videos) ? rawAction.videos : []),
+    ]
+      .filter((v: any) => v && v.videoUrl)
+      .map((v: any) => ({
+        title: pickLocalized(v.title, lang, name),
+        videoUrl: String(v.videoUrl),
+        duration: v.duration ? String(v.duration) : undefined,
+        thumbnailUrl: v.thumbnailUrl || undefined,
+        thumbnailAlt: v.thumbnailAlt ? pickLocalized(v.thumbnailAlt, lang, name) : name,
+      }));
+    const rawAppPhotos = Array.isArray(rawAction?.applicationPhotos)
+      ? rawAction.applicationPhotos
+          .filter((p: any) => p && p.url)
+          .map((p: any) => ({ url: String(p.url), alt: pickLocalized(p.alt, lang, name) }))
+      : [];
+    const workingPrinciple = rawAction?.workingPrinciple ? pickLocalized(rawAction.workingPrinciple, lang, "") : "";
+    const machineInAction =
+      workingPrinciple || rawVideos.length > 0 || rawAction?.processDiagramUrl || rawAppPhotos.length > 0
+        ? {
+            workingPrinciple: workingPrinciple || undefined,
+            videos: rawVideos.length > 0 ? rawVideos : undefined,
+            processDiagramUrl: rawAction?.processDiagramUrl || undefined,
+            processDiagramAlt: rawAction?.processDiagramAlt ? pickLocalized(rawAction.processDiagramAlt, lang, name) : name,
+            applicationPhotos: rawAppPhotos.length > 0 ? rawAppPhotos : undefined,
+          }
+        : undefined;
+
+    const rawLine = d.lineIntegrationRef;
+    const upstreamProcess = rawLine?.upstreamProcess ? pickLocalized(rawLine.upstreamProcess, lang, "") : "";
+    const currentProcess = rawLine?.currentProcess ? pickLocalized(rawLine.currentProcess, lang, "") : "";
+    const downstreamProcess = rawLine?.downstreamProcess ? pickLocalized(rawLine.downstreamProcess, lang, "") : "";
+    const integrationSummary = rawLine?.integrationSummary ? pickLocalized(rawLine.integrationSummary, lang, "") : "";
+    const relatedLineProducts = Array.isArray(rawLine?.relatedProducts)
+      ? rawLine.relatedProducts
+          .filter((rp: any) => rp && rp.slug)
+          .map((rp: any) => ({
+            slug: String(rp.slug),
+            code: String(rp.code || ""),
+            name: pickLocalized(rp.name, lang, rp.slug),
+            stage: pickLocalized(rp.stage, lang, ""),
+            imageUrl: rp.imageUrl || undefined,
+            imageAlt: rp.imageAlt ? pickLocalized(rp.imageAlt, lang, rp.slug) : undefined,
+          }))
+      : [];
+    const lineIntegration =
+      upstreamProcess || currentProcess || downstreamProcess || integrationSummary || relatedLineProducts.length > 0
+        ? {
+            upstreamProcess: upstreamProcess || undefined,
+            currentProcess: currentProcess || undefined,
+            downstreamProcess: downstreamProcess || undefined,
+            integrationSummary: integrationSummary || undefined,
+            relatedProducts: relatedLineProducts.length > 0 ? relatedLineProducts : undefined,
+          }
+        : undefined;
+
+    const supportHighlights = Array.isArray(d.supportHighlights)
+      ? d.supportHighlights.map((s: any) => pickLocalized(s, lang, "")).filter(Boolean)
+      : undefined;
+
     return {
       slug,
       code: d.code || fallback?.code || "EQ",
+      categoryName: d.categoryName ? pickLocalized(d.categoryName, lang, "") : undefined,
       svgKey: fallback?.svgKey || "bagging",
       stage: pickLocalized(d.stage, lang, fallback?.stage || ""),
       modelLabel: d.model || fallback?.modelLabel || "To be confirmed",
@@ -185,10 +304,15 @@ export async function getProducts(lang: LangCode): Promise<ProductItem[]> {
       input: pickLocalized(d.input, lang, fallback?.input || ""),
       output: pickLocalized(d.output, lang, fallback?.output || ""),
       keyFunctions: keyFunctions.length > 0 ? keyFunctions : fallback?.keyFunctions || [],
+      detailedFeatures: detailedFeatures && detailedFeatures.length > 0 ? detailedFeatures : undefined,
       capacity: d.capacity || fallback?.capacity || "To be confirmed",
       power: d.power || fallback?.power || "To be confirmed",
       dimensions: d.dimensions || fallback?.dimensions || "To be confirmed",
       specs: specs.length > 0 ? specs : fallback?.specs,
+      configurations: configurations && configurations.length > 0 ? configurations : undefined,
+      machineInAction,
+      lineIntegration,
+      supportHighlights: supportHighlights && supportHighlights.length > 0 ? supportHighlights : undefined,
       imageUrl: d.imageUrl || fallback?.imageUrl,
       imageAlt: d.imageAlt ? pickLocalized(d.imageAlt, lang, name) : fallback?.imageAlt,
       gallery: gallery && gallery.length > 0 ? gallery : fallback?.gallery,

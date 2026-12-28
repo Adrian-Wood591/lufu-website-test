@@ -28,10 +28,11 @@ export const product = defineType({
   title: "产品设备 (Products)",
   type: "document",
   groups: [
-    { name: "shared", title: "共享参数（五语同步）", default: true },
-    { name: "specs", title: "结构化技术参数表" },
-    { name: "content", title: "五语言内容" },
-    { name: "relations", title: "关联引用" },
+    { name: "shared", title: "1. 基础与共享参数", default: true },
+    { name: "content", title: "2. 概览与核心优势" },
+    { name: "specs", title: "3. 技术参数与配置" },
+    { name: "action", title: "4. 运行演示与原理" },
+    { name: "relations", title: "5. 整线衔接与支持" },
     { name: "media", title: "图片媒体" },
     { name: "seo", title: "SEO 设置" },
   ],
@@ -106,10 +107,37 @@ export const product = defineType({
     // === 差异化结构化技术参数表 ===
     defineField({
       name: "specs",
-      title: "详细结构化技术参数表（不同设备可自由增减差异化参数与单位）",
+      title: "详细结构化技术参数表（不同设备可自由增减差异化参数与单位，勾选重点展示将自动显示在首屏）",
       type: "array",
       group: "specs",
       of: [{ type: "technicalSpec" }],
+    }),
+    defineField({
+      name: "configurations",
+      title: "可选配置与型号对比（可选：如单膜/双膜、不同工位、选配附件）",
+      description: "留空时官网自动隐藏「可选配置」子模块，不会显示空白或占位内容。",
+      type: "array",
+      group: "specs",
+      of: [
+        {
+          type: "object",
+          name: "productConfiguration",
+          title: "配置选项",
+          fields: [
+            defineField({ name: "name", title: "配置/型号名称 (5 语种)", type: "localizedString", validation: (R) => R.required() }),
+            defineField({ name: "description", title: "配置说明 (5 语种)", type: "localizedText" }),
+            defineField({
+              name: "highlights",
+              title: "关键差异点 (5 语种)",
+              type: "array",
+              of: [{ type: "localizedString" }],
+            }),
+          ],
+          preview: {
+            select: { title: "name.en", subtitle: "description.en" },
+          },
+        },
+      ],
     }),
 
     // === 五语言独立翻译字段 ===
@@ -131,6 +159,42 @@ export const product = defineType({
       title: "一句话简介（5 语种）",
       type: "localizedText",
       group: "content",
+    }),
+    defineField({
+      name: "detailedFeatures",
+      title: "核心优势详情（建议 3–5 条，支持配图；填写后优先于下方简版要点展示）",
+      description: "请使用客观、可验证的机械与工艺优势（如效率、可靠性、易操作、易维护、自动化衔接），避免空泛夸大词。",
+      type: "array",
+      group: "content",
+      of: [
+        {
+          type: "object",
+          name: "productFeature",
+          title: "核心优势",
+          fields: [
+            defineField({
+              name: "category",
+              title: "优势维度",
+              type: "string",
+              options: {
+                list: [
+                  { title: "生产效率 (Production Efficiency)", value: "efficiency" },
+                  { title: "机械可靠性 (Mechanical Reliability)", value: "reliability" },
+                  { title: "操作简便 (Operational Simplicity)", value: "operation" },
+                  { title: "维护便捷 (Maintenance Accessibility)", value: "maintenance" },
+                  { title: "自动化衔接 (Automation Compatibility)", value: "automation" },
+                ],
+              },
+            }),
+            defineField({ name: "title", title: "优势标题 (5 语种)", type: "localizedString", validation: (R) => R.required() }),
+            defineField({ name: "description", title: "客观说明 (5 语种)", type: "localizedText" }),
+            defineField({ name: "image", title: "机械细节实拍图（可选）", type: "mediaImage" }),
+          ],
+          preview: {
+            select: { title: "title.en", subtitle: "category", media: "image" },
+          },
+        },
+      ],
     }),
     defineField({
       name: "keyFunctions",
@@ -158,7 +222,75 @@ export const product = defineType({
       group: "content",
     }),
 
-    // === 关联引用（Sanity References） ===
+    // === 4. 运行演示与工作原理（留空自动隐藏整块） ===
+    defineField({
+      name: "machineInAction",
+      title: "运行演示与工作原理 (Machine in Action — 留空时官网自动隐藏此模块)",
+      type: "object",
+      group: "action",
+      fields: [
+        defineField({ name: "workingPrinciple", title: "工作原理简述 (5 语种)", type: "localizedText" }),
+        defineField({
+          name: "demoRefs",
+          title: "关联设备演示视频（引用「设备演示视频」库）",
+          type: "array",
+          of: [{ type: "reference", to: [{ type: "equipmentDemo" }] }],
+        }),
+        defineField({
+          name: "videos",
+          title: "直接添加运行视频（可选，不自动播放）",
+          type: "array",
+          of: [
+            {
+              type: "object",
+              name: "productVideo",
+              title: "运行视频",
+              fields: [
+                defineField({ name: "title", title: "视频标题 (5 语种)", type: "localizedString", validation: (R) => R.required() }),
+                defineField({ name: "videoUrl", title: "视频链接（YouTube / Vimeo / 公开 MP4）", type: "url", validation: (R) => R.required() }),
+                defineField({ name: "duration", title: "时长（如 01:45）", type: "string" }),
+                defineField({ name: "thumbnail", title: "视频封面图", type: "mediaImage" }),
+              ],
+              preview: { select: { title: "title.en", subtitle: "duration", media: "thumbnail" } },
+            },
+          ],
+        }),
+        defineField({ name: "processDiagram", title: "工艺/结构示意图（可选）", type: "mediaImage" }),
+        defineField({
+          name: "applicationPhotos",
+          title: "现场应用实拍图（可选）",
+          type: "array",
+          of: [{ type: "mediaImage" }],
+        }),
+      ],
+    }),
+
+    // === 5. 整线衔接与关联（Sanity References） ===
+    defineField({
+      name: "lineIntegration",
+      title: "整线工艺衔接 (Production Line Integration — 留空时自动隐藏)",
+      type: "object",
+      group: "relations",
+      fields: [
+        defineField({ name: "upstreamProcess", title: "上游工序（如 原料搅拌与调湿，5 语种）", type: "localizedString" }),
+        defineField({ name: "currentProcess", title: "本机工序（如 自动装袋，5 语种）", type: "localizedString" }),
+        defineField({ name: "downstreamProcess", title: "下游工序（如 套环压盖与高压灭菌，5 语种）", type: "localizedString" }),
+        defineField({ name: "integrationSummary", title: "整线协同说明 (5 语种)", type: "localizedText" }),
+        defineField({
+          name: "relatedProducts",
+          title: "上下游配套兼容设备（仅选真实兼容设备）",
+          type: "array",
+          of: [{ type: "reference", to: [{ type: "product" }] }],
+        }),
+      ],
+    }),
+    defineField({
+      name: "supportHighlights",
+      title: "安装培训与售后支持要点（可选，如安装调试、操作培训、备件与技术支持，5 语种）",
+      type: "array",
+      group: "relations",
+      of: [{ type: "localizedString" }],
+    }),
     defineField({
       name: "cultivationSystemRefs",
       title: "关联栽培系统文档（可多选，与系统体系联动）",
