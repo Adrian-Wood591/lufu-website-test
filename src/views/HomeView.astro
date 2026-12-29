@@ -272,11 +272,14 @@ const faqSchema = {
     </div>
   </section>
 
-  <!-- Compact 3-Item Capability Strip -->
-  <div class="hero-strip" aria-label="LUFU scope of supply">
-    <div class="wrap">
+  <!-- Dark Forest Industrial Anchor Ribbon (Scheme A) -->
+  <div class="hm-ribbon" aria-label="LUFU core capabilities">
+    <div class="wrap hm-ribbon-grid">
       {t.hero.strip.map((c) => (
-        <div class="cap"><span class="cap-num">{c.num}</span><h3>{c.title}</h3><p>{c.desc}</p></div>
+        <div class="hm-rib-item">
+          <span class="hm-rib-num">{c.num}</span>
+          <span class="hm-rib-title">{c.title}</span>
+        </div>
       ))}
     </div>
   </div>
@@ -332,8 +335,8 @@ const faqSchema = {
     </div>
   </section>
 
-  <!-- Module 3: Solutions by Variety (clean grid, no decorative cartoon banner) -->
-  <section class="alt hm-sec" id="solutions">
+  <!-- Module 3: Solutions by Variety (soft sage band, fixed spacing, full-card clickable) -->
+  <section class="hm-sec hm-sage" id="solutions">
     <div class="wrap">
       <div class="hm-head">
         <div>
@@ -344,16 +347,15 @@ const faqSchema = {
           {t.nav.solutions} <span aria-hidden="true">→</span>
         </a>
       </div>
-      <div class="varieties">
+      <div class="varieties hm-varieties">
         {solutions.map((s) => (
-          <article class={s.isWide ? "variety wide" : "variety"}>
+          <a class={s.isWide ? "variety wide hm-variety-card" : "variety hm-variety-card"} href={localePath(lang, `/solutions/${s.slug}/`)}>
             {s.imageUrl ? (
-              <div class="v-ico" style="padding:0;overflow:hidden;border-radius:14px;width:60px;height:60px;">
+              <div class="v-ico hm-v-ico">
                 <img
                   src={`${s.imageUrl}?auto=format&w=240&h=240&fit=crop&q=85`}
                   alt={s.imageAlt || s.name}
                   loading="lazy"
-                  style="width:100%;height:100%;object-fit:cover;display:block;"
                 />
               </div>
             ) : (
@@ -362,28 +364,28 @@ const faqSchema = {
             <h3>{s.name}</h3>
             <span class="v-latin">{s.latin}</span>
             <p>{s.summary}</p>
-            <a class="v-link" href={localePath(lang, `/solutions/${s.slug}/`)}>{t.solutionsUi.explore} <span aria-hidden="true">→</span></a>
-          </article>
+            <span class="v-link hm-v-link">{t.solutionsUi.explore} <span class="hm-v-arr" aria-hidden="true">→</span></span>
+          </a>
         ))}
       </div>
     </div>
   </section>
 
-  <!-- Module 4: How LUFU Works (aligned 100% with About Us 4-Pillar Operating Model) -->
-  <section class="hm-sec" id="about">
+  <!-- Module 4: How LUFU Works (Dark Forest Industrial Anchor Band) -->
+  <section class="hm-sec hm-dark" id="about">
     <div class="wrap">
-      <div class="hm-head">
+      <div class="hm-head hm-head--dark">
         <div>
           <h2>{hm.title}</h2>
           <p>{hm.lead}</p>
         </div>
-        <a class="btn btn-outline hm-head-link" href={localePath(lang, "/about/")}>
+        <a class="btn btn-outline-w hm-head-link" href={localePath(lang, "/about/")}>
           {hm.aboutLink} <span aria-hidden="true">→</span>
         </a>
       </div>
       <div class="hm-pillars">
         {hm.pillars.map((pillar, idx) => (
-          <article class="hm-pillar">
+          <article class="hm-pillar hm-pillar--dark">
             <span class="hm-pillar-num">0{idx + 1}</span>
             <h3>{pillar.title}</h3>
             <p>{pillar.desc}</p>
@@ -393,8 +395,8 @@ const faqSchema = {
     </div>
   </section>
 
-  <!-- Module 5: Turnkey Delivery & Projects (compact 6-step strip + auto real cases when published) -->
-  <section class="alt hm-sec" id="turnkey">
+  <!-- Module 5: Turnkey Delivery & Projects (soft sage band + compact 6-step strip) -->
+  <section class="hm-sec hm-sage" id="turnkey">
     <div class="wrap">
       <div class="hm-head">
         <div>
@@ -1033,9 +1035,63 @@ const faqSchema = {
     background: #ffffff;
   }
 
-  /* Slimmed Industrial Homepage Sections */
+  /* Dark Forest Industrial Anchor Ribbon */
+  .hm-ribbon {
+    background: #173329;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .hm-ribbon-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .hm-rib-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 20px 18px;
+    position: relative;
+  }
+  .hm-rib-item + .hm-rib-item::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 24%;
+    bottom: 24%;
+    width: 1px;
+    background: rgba(255, 255, 255, 0.14);
+  }
+  .hm-rib-num {
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #8be0b0;
+    background: rgba(139, 224, 176, 0.12);
+    border: 1px solid rgba(139, 224, 176, 0.25);
+    border-radius: 6px;
+    padding: 3px 7px;
+    flex: none;
+  }
+  .hm-rib-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: #f4fbf7;
+    line-height: 1.3;
+  }
+
+  /* Slimmed Industrial Homepage Sections & Visual Rhythm */
   .hm-sec {
-    padding: clamp(46px, 5.5vw, 72px) 0;
+    padding: clamp(50px, 5.8vw, 76px) 0;
+    background: #ffffff;
+  }
+  .hm-sage {
+    background: #ebf2ed;
+    border-top: 1px solid rgba(49, 104, 89, 0.12);
+    border-bottom: 1px solid rgba(49, 104, 89, 0.12);
+  }
+  .hm-dark {
+    background: linear-gradient(135deg, #163329 0%, #234c3e 100%);
+    color: #ffffff;
   }
   .hm-head {
     display: flex;
@@ -1043,9 +1099,12 @@ const faqSchema = {
     justify-content: space-between;
     gap: 20px;
     flex-wrap: wrap;
-    margin-bottom: 28px;
+    margin-bottom: 30px;
     padding-bottom: 16px;
-    border-bottom: 1px solid rgba(70, 89, 71, 0.14);
+    border-bottom: 1px solid rgba(70, 89, 71, 0.16);
+  }
+  .hm-head--dark {
+    border-bottom-color: rgba(255, 255, 255, 0.16);
   }
   .hm-head h2 {
     margin: 0;
@@ -1055,12 +1114,62 @@ const faqSchema = {
     letter-spacing: -0.015em;
     line-height: 1.2;
   }
+  .hm-head--dark h2 {
+    color: #ffffff;
+  }
   .hm-head p {
     margin: 8px 0 0;
     max-width: 66ch;
     font-size: 15px;
     line-height: 1.62;
     color: #495d52;
+  }
+  .hm-head--dark p {
+    color: rgba(255, 255, 255, 0.82);
+  }
+
+  /* Fix legacy negative margin overlap & enable full-card clickable varieties */
+  .hm-varieties {
+    margin-top: 0 !important;
+    position: static !important;
+  }
+  .hm-variety-card {
+    text-decoration: none !important;
+    color: inherit;
+    cursor: pointer;
+    background: #ffffff;
+    border: 1px solid rgba(49, 104, 89, 0.14);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+  }
+  .hm-variety-card:hover,
+  .hm-variety-card:focus-visible {
+    border-color: #316859;
+    box-shadow: 0 14px 30px rgba(18, 42, 32, 0.1);
+    transform: translateY(-3px);
+  }
+  .hm-v-ico {
+    padding: 0 !important;
+    overflow: hidden;
+    border-radius: 14px;
+    width: 60px;
+    height: 60px;
+  }
+  .hm-v-ico img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.28s ease;
+  }
+  .hm-variety-card:hover .hm-v-ico img {
+    transform: scale(1.06);
+  }
+  .hm-v-arr {
+    display: inline-block;
+    transition: transform 0.18s ease;
+  }
+  .hm-variety-card:hover .hm-v-arr {
+    transform: translateX(4px);
   }
   .hm-head-link,
   .hm-head-btns {
@@ -1078,46 +1187,46 @@ const faqSchema = {
     overflow: hidden;
   }
 
-  /* Module 4: 4-Pillar Operating Model */
+  /* Module 4: 4-Pillar Operating Model (Dark Forest Anchor Cards) */
   .hm-pillars {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     gap: 18px;
   }
-  .hm-pillar {
+  .hm-pillar--dark {
     display: flex;
     flex-direction: column;
     gap: 10px;
-    padding: 22px 20px;
+    padding: 24px 20px;
     border-radius: 14px;
-    background: #ffffff;
-    border: 1px solid rgba(70, 89, 71, 0.14);
-    border-top: 3px solid #465947;
-    box-shadow: 0 3px 10px rgba(18, 42, 32, 0.03);
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-top: 3px solid #8be0b0;
+    backdrop-filter: blur(4px);
   }
-  .hm-pillar-num {
+  .hm-pillar--dark .hm-pillar-num {
     display: inline-flex;
     align-self: flex-start;
     font-size: 11.5px;
     font-weight: 700;
-    color: #245a4a;
-    background: #edf6f0;
+    color: #8be0b0;
+    background: rgba(139, 224, 176, 0.14);
     border-radius: 6px;
     padding: 3px 8px;
     letter-spacing: 0.06em;
   }
-  .hm-pillar h3 {
+  .hm-pillar--dark h3 {
     margin: 0;
-    font-size: 15.5px;
+    font-size: 16px;
     font-weight: 700;
-    color: var(--green-950);
+    color: #ffffff;
     line-height: 1.35;
   }
-  .hm-pillar p {
+  .hm-pillar--dark p {
     margin: 0;
     font-size: 13.5px;
-    line-height: 1.62;
-    color: #4d6056;
+    line-height: 1.65;
+    color: rgba(255, 255, 255, 0.8);
   }
 
   /* Module 5: Compact 6-Step Delivery + Auto Real Project Cases */
@@ -1207,6 +1316,15 @@ const faqSchema = {
   }
 
   @media (max-width: 1100px) {
+    .hm-ribbon-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .hm-rib-item:nth-child(3)::before {
+      display: none;
+    }
+    .hm-rib-item:nth-child(n + 3) {
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
     .hm-pillars {
       grid-template-columns: repeat(2, 1fr);
     }
@@ -1215,6 +1333,16 @@ const faqSchema = {
     }
   }
   @media (max-width: 720px) {
+    .hm-ribbon-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+    .hm-rib-item {
+      padding: 14px 12px;
+      gap: 8px;
+    }
+    .hm-rib-title {
+      font-size: 12.5px;
+    }
     .hm-pillars,
     .hm-cases,
     .hm-steps {
