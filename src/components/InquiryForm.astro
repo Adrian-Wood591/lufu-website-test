@@ -1,6 +1,7 @@
 ---
 import { localePath, type LangCode } from "../lib/i18n";
 import { LOCALES } from "../lib/content";
+import { getProducts } from "../lib/sanity";
 import type { SiteSettingsData } from "../lib/types";
 
 export interface Props {
@@ -12,14 +13,543 @@ const { lang, settings } = Astro.props;
 const t = LOCALES[lang];
 const c = t.contactUi;
 const f = c.fields;
+const products = await getProducts(lang);
 const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || "";
+
+interface DynamicFormCopy {
+  stepTypeTitle: string;
+  eqCardTitle: string;
+  eqCardDesc: string;
+  pjCardTitle: string;
+  pjCardDesc: string;
+  secContact: string;
+  secEquipment: string;
+  secProject: string;
+  optionalTag: string;
+  name: string;
+  company: string;
+  email: string;
+  country: string;
+  phone: string;
+  eqLabel: string;
+  eqPlaceholder: string;
+  eqOther: string;
+  speciesLabel: string;
+  speciesPlaceholder: string;
+  speciesMultiHint: string;
+  reqCapacity: string;
+  reqCapacityPh: string;
+  quantity: string;
+  quantityPh: string;
+  eqNotes: string;
+  eqNotesPh: string;
+  pjTypeLabel: string;
+  pjTypePlaceholder: string;
+  targetCapacity: string;
+  targetCapacityPh: string;
+  capacityUnit: string;
+  scopeLabel: string;
+  automationLabel: string;
+  automationPlaceholder: string;
+  timelineLabel: string;
+  timelinePlaceholder: string;
+  pjNotes: string;
+  pjNotesPh: string;
+  submitEquipment: string;
+  submitProject: string;
+  speciesOptions: { value: string; label: string }[];
+  projectTypeOptions: { value: string; label: string }[];
+  capacityUnitOptions: { value: string; label: string }[];
+  scopeOptions: { value: string; label: string }[];
+  automationOptions: { value: string; label: string }[];
+  timelineOptions: { value: string; label: string }[];
+}
+
+const UI_BY_LANG: Record<LangCode, DynamicFormCopy> = {
+  en: {
+    stepTypeTitle: "Select Inquiry Type",
+    eqCardTitle: "Equipment Inquiry",
+    eqCardDesc: "For individual machines, production equipment, and equipment replacement or upgrades.",
+    pjCardTitle: "Project Inquiry",
+    pjCardDesc: "For new mushroom production facilities, factory expansion, integrated production lines, and turnkey solutions.",
+    secContact: "1. Contact Information",
+    secEquipment: "2. Equipment Requirements",
+    secProject: "2. Project Requirements",
+    optionalTag: "Optional",
+    name: "Full Name",
+    company: "Company Name",
+    email: "Work Email",
+    country: "Country / Region",
+    phone: "WhatsApp / Phone",
+    eqLabel: "Equipment of Interest",
+    eqPlaceholder: "Select equipment...",
+    eqOther: "Other Equipment / Not Sure Yet",
+    speciesLabel: "Mushroom Species",
+    speciesPlaceholder: "Select species (optional)",
+    speciesMultiHint: "Select one or more varieties",
+    reqCapacity: "Required Capacity",
+    reqCapacityPh: "e.g. 1,200 bags/hour, 3,000 bottles/hour",
+    quantity: "Equipment Quantity",
+    quantityPh: "e.g. 1",
+    eqNotes: "Additional Requirements",
+    eqNotesPh: "Share voltage standards, bag/bottle dimensions, existing production conditions, or questions...",
+    pjTypeLabel: "Project Type",
+    pjTypePlaceholder: "Select project type...",
+    targetCapacity: "Target Production Capacity",
+    targetCapacityPh: "e.g. 10,000",
+    capacityUnit: "Capacity Unit",
+    scopeLabel: "Scope of Supply",
+    automationLabel: "Preferred Automation Level",
+    automationPlaceholder: "Select automation level (optional)",
+    timelineLabel: "Expected Project Timeline",
+    timelinePlaceholder: "Select timeline (optional)",
+    pjNotes: "Additional Project Requirements",
+    pjNotesPh: "Share project background, existing workshop conditions, technical goals, or questions...",
+    submitEquipment: "Submit Equipment Inquiry",
+    submitProject: "Submit Project Inquiry",
+    speciesOptions: [
+      { value: "Shiitake", label: "Shiitake" },
+      { value: "Oyster Mushroom", label: "Oyster Mushroom" },
+      { value: "Wood Ear", label: "Wood Ear" },
+      { value: "Enoki", label: "Enoki" },
+      { value: "King Oyster Mushroom", label: "King Oyster Mushroom" },
+      { value: "Lion's Mane", label: "Lion's Mane" },
+      { value: "Button Mushroom", label: "Button Mushroom" },
+      { value: "Tremella", label: "Tremella" },
+      { value: "Other", label: "Other" },
+      { value: "Not Sure Yet", label: "Not Sure Yet" },
+    ],
+    projectTypeOptions: [
+      { value: "New Production Facility", label: "New Production Facility" },
+      { value: "Existing Facility Expansion", label: "Existing Facility Expansion" },
+      { value: "Production Line Upgrade", label: "Production Line Upgrade" },
+      { value: "Turnkey Project", label: "Turnkey Project" },
+      { value: "Technical Consultation", label: "Technical Consultation" },
+      { value: "Other / Not Sure Yet", label: "Other / Not Sure Yet" },
+    ],
+    capacityUnitOptions: [
+      { value: "Bags/day", label: "Bags/day" },
+      { value: "Bottles/day", label: "Bottles/day" },
+      { value: "Tons/day", label: "Tons/day" },
+      { value: "Tons/year", label: "Tons/year" },
+      { value: "Not Yet Determined", label: "Not Yet Determined" },
+    ],
+    scopeOptions: [
+      { value: "Project Planning and Facility Layout", label: "Project Planning & Facility Layout" },
+      { value: "Substrate Preparation", label: "Substrate Preparation" },
+      { value: "Filling and Bagging Systems", label: "Filling & Bagging Systems" },
+      { value: "Sterilization Systems", label: "Sterilization Systems" },
+      { value: "Inoculation Systems", label: "Inoculation Systems" },
+      { value: "Cultivation Systems", label: "Cultivation Systems" },
+      { value: "Climate Control Systems", label: "Climate Control Systems" },
+      { value: "Harvesting and Packaging", label: "Harvesting & Packaging" },
+      { value: "Complete Production Line", label: "Complete Production Line" },
+      { value: "Turnkey Solution", label: "Turnkey Solution" },
+      { value: "Not Sure Yet", label: "Not Sure Yet" },
+    ],
+    automationOptions: [
+      { value: "Semi-automatic", label: "Semi-automatic" },
+      { value: "Fully Automatic", label: "Fully Automatic" },
+      { value: "Combination of Manual and Automated Processes", label: "Combination of Manual & Automated Processes" },
+      { value: "Need LUFU's Recommendation", label: "Need LUFU's Recommendation" },
+    ],
+    timelineOptions: [
+      { value: "Within 3 Months", label: "Within 3 Months" },
+      { value: "3–6 Months", label: "3–6 Months" },
+      { value: "6–12 Months", label: "6–12 Months" },
+      { value: "More Than 12 Months", label: "More Than 12 Months" },
+      { value: "Preliminary Research Stage", label: "Preliminary Research Stage" },
+    ],
+  },
+  th: {
+    stepTypeTitle: "เลือกประเภทคำขอ",
+    eqCardTitle: "สอบถามเครื่องจักร (Equipment Inquiry)",
+    eqCardDesc: "สำหรับเครื่องจักรเดี่ยว อุปกรณ์การผลิต หรือการเปลี่ยนและอัปเกรดเครื่องจักร",
+    pjCardTitle: "สอบถามโครงการฟาร์มเห็ด (Project Inquiry)",
+    pjCardDesc: "สำหรับสร้างโรงเรือนใหม่ ขยายกำลังการผลิต สายการผลิตครบชุด และโครงการแบบ Turnkey",
+    secContact: "1. ข้อมูลติดต่อ",
+    secEquipment: "2. ความต้องการด้านเครื่องจักร",
+    secProject: "2. ความต้องการด้านโครงการ",
+    optionalTag: "ไม่บังคับ",
+    name: "ชื่อ-นามสกุล",
+    company: "ชื่อบริษัท / ฟาร์ม",
+    email: "อีเมลทำงาน",
+    country: "ประเทศ / ภูมิภาค",
+    phone: "WhatsApp / โทรศัพท์",
+    eqLabel: "เครื่องจักรที่สนใจ",
+    eqPlaceholder: "เลือกเครื่องจักร...",
+    eqOther: "เครื่องจักรอื่น ๆ / ยังไม่แน่ใจ",
+    speciesLabel: "สายพันธุ์เห็ด",
+    speciesPlaceholder: "เลือกสายพันธุ์เห็ด (ไม่บังคับ)",
+    speciesMultiHint: "เลือกได้มากกว่า 1 สายพันธุ์",
+    reqCapacity: "กำลังการผลิตที่ต้องการ",
+    reqCapacityPh: "เช่น 1,200 ก้อน/ชม. หรือ 3,000 ขวด/ชม.",
+    quantity: "จำนวนเครื่อง",
+    quantityPh: "เช่น 1",
+    eqNotes: "รายละเอียดเพิ่มเติม",
+    eqNotesPh: "ระบุแรงดันไฟฟ้า ขนาดถุง/ขวด สภาพสายการผลิตเดิม หรือคำถามเพิ่มเติม...",
+    pjTypeLabel: "ประเภทโครงการ",
+    pjTypePlaceholder: "เลือกประเภทโครงการ...",
+    targetCapacity: "กำลังการผลิตเป้าหมาย",
+    targetCapacityPh: "เช่น 10,000",
+    capacityUnit: "หน่วยกำลังการผลิต",
+    scopeLabel: "ขอบเขตอุปกรณ์และระบบที่ต้องการ",
+    automationLabel: "ระดับระบบอัตโนมัติที่ต้องการ",
+    automationPlaceholder: "เลือกระดับระบบอัตโนมัติ (ไม่บังคับ)",
+    timelineLabel: "กรอบเวลาโครงการที่คาดไว้",
+    timelinePlaceholder: "เลือกกรอบเวลา (ไม่บังคับ)",
+    pjNotes: "รายละเอียดโครงการเพิ่มเติม",
+    pjNotesPh: "แจ้งข้อมูลพื้นฐานโครงการ พื้นที่โรงเรือนเดิม เป้าหมายทางเทคนิค หรือคำถาม...",
+    submitEquipment: "ส่งคำขอใบเสนอราคาเครื่องจักร",
+    submitProject: "ส่งคำขอปรึกษาโครงการ",
+    speciesOptions: [
+      { value: "Shiitake", label: "เห็ดหอม (Shiitake)" },
+      { value: "Oyster Mushroom", label: "เห็ดนางฟ้า (Oyster Mushroom)" },
+      { value: "Wood Ear", label: "เห็ดหูหนู (Wood Ear)" },
+      { value: "Enoki", label: "เห็ดเข็มทอง (Enoki)" },
+      { value: "King Oyster Mushroom", label: "เห็ดออรินจิ (King Oyster)" },
+      { value: "Lion's Mane", label: "เห็ดยามาบูชิตาเกะ (Lion's Mane)" },
+      { value: "Button Mushroom", label: "เห็ดแชมปิญอง (Button Mushroom)" },
+      { value: "Tremella", label: "เห็ดหูหนูขาว (Tremella)" },
+      { value: "Other", label: "อื่น ๆ (Other)" },
+      { value: "Not Sure Yet", label: "ยังไม่แน่ใจ (Not Sure Yet)" },
+    ],
+    projectTypeOptions: [
+      { value: "New Production Facility", label: "สร้างโรงเรือนผลิตใหม่ (New Facility)" },
+      { value: "Existing Facility Expansion", label: "ขยายฟาร์มเดิม (Facility Expansion)" },
+      { value: "Production Line Upgrade", label: "อัปเกรดสายการผลิต (Line Upgrade)" },
+      { value: "Turnkey Project", label: "โครงการแบบครบวงจร (Turnkey Project)" },
+      { value: "Technical Consultation", label: "ปรึกษาด้านเทคนิค (Technical Consultation)" },
+      { value: "Other / Not Sure Yet", label: "อื่น ๆ / ยังไม่แน่ใจ" },
+    ],
+    capacityUnitOptions: [
+      { value: "Bags/day", label: "ก้อน/วัน (Bags/day)" },
+      { value: "Bottles/day", label: "ขวด/วัน (Bottles/day)" },
+      { value: "Tons/day", label: "ตัน/วัน (Tons/day)" },
+      { value: "Tons/year", label: "ตัน/ปี (Tons/year)" },
+      { value: "Not Yet Determined", label: "ยังไม่กำหนด" },
+    ],
+    scopeOptions: [
+      { value: "Project Planning and Facility Layout", label: "วางแผนโครงการและผังโรงงาน" },
+      { value: "Substrate Preparation", label: "ระบบเตรียมวัสดุเพาะ" },
+      { value: "Filling and Bagging Systems", label: "ระบบอัดก้อน / บรรจุ" },
+      { value: "Sterilization Systems", label: "ระบบนึ่งฆ่าเชื้อ" },
+      { value: "Inoculation Systems", label: "ระบบหยอดเชื้อ" },
+      { value: "Cultivation Systems", label: "ระบบเพาะเลี้ยง / ชั้นวาง" },
+      { value: "Climate Control Systems", label: "ระบบควบคุมสภาพอากาศ" },
+      { value: "Harvesting and Packaging", label: "ระบบเก็บเกี่ยวและบรรจุภัณฑ์" },
+      { value: "Complete Production Line", label: "สายการผลิตครบชุด" },
+      { value: "Turnkey Solution", label: "โซลูชันแบบ Turnkey" },
+      { value: "Not Sure Yet", label: "ยังไม่แน่ใจ" },
+    ],
+    automationOptions: [
+      { value: "Semi-automatic", label: "กึ่งอัตโนมัติ (Semi-automatic)" },
+      { value: "Fully Automatic", label: "อัตโนมัติเต็มรูปแบบ (Fully Automatic)" },
+      { value: "Combination of Manual and Automated Processes", label: "ผสมผสานแรงงานและอัตโนมัติ" },
+      { value: "Need LUFU's Recommendation", label: "ต้องการคำแนะนำจาก LUFU" },
+    ],
+    timelineOptions: [
+      { value: "Within 3 Months", label: "ภายใน 3 เดือน" },
+      { value: "3–6 Months", label: "3–6 เดือน" },
+      { value: "6–12 Months", label: "6–12 เดือน" },
+      { value: "More Than 12 Months", label: "มากกว่า 12 เดือน" },
+      { value: "Preliminary Research Stage", label: "อยู่ระหว่างศึกษาเบื้องต้น" },
+    ],
+  },
+  hi: {
+    stepTypeTitle: "पूछताछ का प्रकार चुनें",
+    eqCardTitle: "उपकरण पूछताछ (Equipment Inquiry)",
+    eqCardDesc: "एकल मशीनों, उत्पादन उपकरण, और मशीन बदलने या अपग्रेड करने के लिए।",
+    pjCardTitle: "प्रोजेक्ट पूछताछ (Project Inquiry)",
+    pjCardDesc: "नए मशरूम फार्म, फैक्ट्री विस्तार, एकीकृत उत्पादन लाइन और टर्नकी समाधानों के लिए।",
+    secContact: "1. संपर्क जानकारी",
+    secEquipment: "2. उपकरण आवश्यकताएँ",
+    secProject: "2. प्रोजेक्ट आवश्यकताएँ",
+    optionalTag: "वैकल्पिक",
+    name: "पूरा नाम",
+    company: "कंपनी का नाम",
+    email: "कार्य ईमेल",
+    country: "देश / क्षेत्र",
+    phone: "WhatsApp / फ़ोन",
+    eqLabel: "रुचि का उपकरण",
+    eqPlaceholder: "उपकरण चुनें...",
+    eqOther: "अन्य उपकरण / अभी निश्चित नहीं",
+    speciesLabel: "मशरूम की किस्म",
+    speciesPlaceholder: "किस्म चुनें (वैकल्पिक)",
+    speciesMultiHint: "एक या अधिक किस्में चुनें",
+    reqCapacity: "आवश्यक क्षमता",
+    reqCapacityPh: "जैसे 1,200 बैग/घंटा, 3,000 बॉटल/घंटा",
+    quantity: "उपकरण की संख्या",
+    quantityPh: "जैसे 1",
+    eqNotes: "अतिरिक्त आवश्यकताएँ",
+    eqNotesPh: "वोल्टेज मानक, बैग/बॉटल आकार, या मौजूदा कार्यशाला विवरण साझा करें...",
+    pjTypeLabel: "प्रोजेक्ट का प्रकार",
+    pjTypePlaceholder: "प्रोजेक्ट प्रकार चुनें...",
+    targetCapacity: "लक्षित उत्पादन क्षमता",
+    targetCapacityPh: "जैसे 10,000",
+    capacityUnit: "क्षमता इकाई",
+    scopeLabel: "आपूर्ति का दायरा (Scope of Supply)",
+    automationLabel: "पसंदीदा ऑटोमेशन स्तर",
+    automationPlaceholder: "ऑटोमेशन स्तर चुनें (वैकल्पिक)",
+    timelineLabel: "अपेक्षित प्रोजेक्ट समय-सीमा",
+    timelinePlaceholder: "समय-सीमा चुनें (वैकल्पिक)",
+    pjNotes: "अतिरिक्त प्रोजेक्ट विवरण",
+    pjNotesPh: "प्रोजेक्ट पृष्ठभूमि, मौजूदा सुविधाएँ या तकनीकी प्रश्न साझा करें...",
+    submitEquipment: "उपकरण पूछताछ सबमिट करें",
+    submitProject: "प्रोजेक्ट पूछताछ सबमिट करें",
+    speciesOptions: [
+      { value: "Shiitake", label: "शीटाके (Shiitake)" },
+      { value: "Oyster Mushroom", label: "ऑयस्टर मशरूम (Oyster)" },
+      { value: "Wood Ear", label: "वुड ईयर (Wood Ear)" },
+      { value: "Enoki", label: "एनोकी (Enoki)" },
+      { value: "King Oyster Mushroom", label: "किंग ऑयस्टर (King Oyster)" },
+      { value: "Lion's Mane", label: "लायन्स मेन (Lion's Mane)" },
+      { value: "Button Mushroom", label: "बटन मशरूम (Button)" },
+      { value: "Tremella", label: "ट्रेमेला (Tremella)" },
+      { value: "Other", label: "अन्य (Other)" },
+      { value: "Not Sure Yet", label: "अभी निश्चित नहीं" },
+    ],
+    projectTypeOptions: [
+      { value: "New Production Facility", label: "नई उत्पादन सुविधा (New Facility)" },
+      { value: "Existing Facility Expansion", label: "मौजूदा सुविधा विस्तार (Expansion)" },
+      { value: "Production Line Upgrade", label: "प्रोडक्शन लाइन अपग्रेड" },
+      { value: "Turnkey Project", label: "टर्नकी प्रोजेक्ट (Turnkey)" },
+      { value: "Technical Consultation", label: "तकनीकी परामर्श" },
+      { value: "Other / Not Sure Yet", label: "अन्य / अभी निश्चित नहीं" },
+    ],
+    capacityUnitOptions: [
+      { value: "Bags/day", label: "बैग/दिन (Bags/day)" },
+      { value: "Bottles/day", label: "बॉटल/दिन (Bottles/day)" },
+      { value: "Tons/day", label: "टन/दिन (Tons/day)" },
+      { value: "Tons/year", label: "टन/वर्ष (Tons/year)" },
+      { value: "Not Yet Determined", label: "अभी तय नहीं" },
+    ],
+    scopeOptions: [
+      { value: "Project Planning and Facility Layout", label: "प्रोजेक्ट योजना और लेआउट" },
+      { value: "Substrate Preparation", label: "सब्सट्रेट तैयारी" },
+      { value: "Filling and Bagging Systems", label: "फिलिंग और बैगिंग सिस्टम" },
+      { value: "Sterilization Systems", label: "स्टरलाइज़ेशन सिस्टम" },
+      { value: "Inoculation Systems", label: "इनोक्यूलेशन सिस्टम" },
+      { value: "Cultivation Systems", label: "खेती प्रणाली" },
+      { value: "Climate Control Systems", label: "क्लाइमेट कंट्रोल सिस्टम" },
+      { value: "Harvesting and Packaging", label: "कटाई और पैकेजिंग" },
+      { value: "Complete Production Line", label: "संपूर्ण उत्पादन लाइन" },
+      { value: "Turnkey Solution", label: "टर्नकी समाधान" },
+      { value: "Not Sure Yet", label: "अभी निश्चित नहीं" },
+    ],
+    automationOptions: [
+      { value: "Semi-automatic", label: "सेमी-ऑटोमैटिक" },
+      { value: "Fully Automatic", label: "फुली ऑटोमैटिक" },
+      { value: "Combination of Manual and Automated Processes", label: "मैनुअल और ऑटोमेटेड का संयोजन" },
+      { value: "Need LUFU's Recommendation", label: "LUFU की अनुशंसा चाहिए" },
+    ],
+    timelineOptions: [
+      { value: "Within 3 Months", label: "3 महीने के भीतर" },
+      { value: "3–6 Months", label: "3–6 महीने" },
+      { value: "6–12 Months", label: "6–12 महीने" },
+      { value: "More Than 12 Months", label: "12 महीने से अधिक" },
+      { value: "Preliminary Research Stage", label: "प्रारंभिक शोध चरण" },
+    ],
+  },
+  vi: {
+    stepTypeTitle: "Chọn loại yêu cầu",
+    eqCardTitle: "Hỏi mua thiết bị (Equipment Inquiry)",
+    eqCardDesc: "Dành cho máy đơn lẻ, thiết bị sản xuất và nhu cầu thay thế hoặc nâng cấp máy.",
+    pjCardTitle: "Tư vấn dự án (Project Inquiry)",
+    pjCardDesc: "Dành cho nhà máy trồng nấm mới, mở rộng quy mô, dây chuyền đồng bộ và dự án Turnkey.",
+    secContact: "1. Thông tin liên hệ",
+    secEquipment: "2. Yêu cầu về thiết bị",
+    secProject: "2. Yêu cầu về dự án",
+    optionalTag: "Tùy chọn",
+    name: "Họ và tên",
+    company: "Tên công ty / Trang trại",
+    email: "Email công việc",
+    country: "Quốc gia / Khu vực",
+    phone: "WhatsApp / Điện thoại",
+    eqLabel: "Thiết bị quan tâm",
+    eqPlaceholder: "Chọn thiết bị...",
+    eqOther: "Thiết bị khác / Chưa xác định",
+    speciesLabel: "Giống nấm canh tác",
+    speciesPlaceholder: "Chọn giống nấm (tùy chọn)",
+    speciesMultiHint: "Chọn một hoặc nhiều giống nấm",
+    reqCapacity: "Công suất yêu cầu",
+    reqCapacityPh: "VD: 1.200 bịch/giờ, 3.000 chai/giờ",
+    quantity: "Số lượng máy",
+    quantityPh: "VD: 1",
+    eqNotes: "Yêu cầu bổ sung",
+    eqNotesPh: "Chia sẻ điện áp, kích thước bịch/chai, điều kiện xưởng hiện tại hoặc câu hỏi...",
+    pjTypeLabel: "Loại hình dự án",
+    pjTypePlaceholder: "Chọn loại hình dự án...",
+    targetCapacity: "Công suất mục tiêu",
+    targetCapacityPh: "VD: 10.000",
+    capacityUnit: "Đơn vị tính",
+    scopeLabel: "Phạm vi cung cấp",
+    automationLabel: "Mức độ tự động hóa mong muốn",
+    automationPlaceholder: "Chọn mức tự động hóa (tùy chọn)",
+    timelineLabel: "Thời gian dự kiến triển khai",
+    timelinePlaceholder: "Chọn thời gian (tùy chọn)",
+    pjNotes: "Yêu cầu dự án bổ sung",
+    pjNotesPh: "Chia sẻ bối cảnh dự án, mặt bằng hiện có, yêu cầu kỹ thuật hoặc câu hỏi...",
+    submitEquipment: "Gửi yêu cầu báo giá thiết bị",
+    submitProject: "Gửi yêu cầu tư vấn dự án",
+    speciesOptions: [
+      { value: "Shiitake", label: "Nấm hương (Shiitake)" },
+      { value: "Oyster Mushroom", label: "Nấm bào ngư (Oyster)" },
+      { value: "Wood Ear", label: "Mộc nhĩ (Wood Ear)" },
+      { value: "Enoki", label: "Nấm kim châm (Enoki)" },
+      { value: "King Oyster Mushroom", label: "Nấm đùi gà (King Oyster)" },
+      { value: "Lion's Mane", label: "Nấm hầu thủ (Lion's Mane)" },
+      { value: "Button Mushroom", label: "Nấm mỡ (Button)" },
+      { value: "Tremella", label: "Ngân nhĩ (Tremella)" },
+      { value: "Other", label: "Khác (Other)" },
+      { value: "Not Sure Yet", label: "Chưa xác định" },
+    ],
+    projectTypeOptions: [
+      { value: "New Production Facility", label: "Xây dựng cơ sở sản xuất mới" },
+      { value: "Existing Facility Expansion", label: "Mở rộng trang trại hiện có" },
+      { value: "Production Line Upgrade", label: "Nâng cấp dây chuyền sản xuất" },
+      { value: "Turnkey Project", label: "Dự án chìa khóa trao tay (Turnkey)" },
+      { value: "Technical Consultation", label: "Tư vấn kỹ thuật" },
+      { value: "Other / Not Sure Yet", label: "Khác / Chưa xác định" },
+    ],
+    capacityUnitOptions: [
+      { value: "Bags/day", label: "Bịch/ngày (Bags/day)" },
+      { value: "Bottles/day", label: "Chai/ngày (Bottles/day)" },
+      { value: "Tons/day", label: "Tấn/ngày (Tons/day)" },
+      { value: "Tons/year", label: "Tấn/năm (Tons/year)" },
+      { value: "Not Yet Determined", label: "Chưa xác định" },
+    ],
+    scopeOptions: [
+      { value: "Project Planning and Facility Layout", label: "Quy hoạch & bố trí nhà xưởng" },
+      { value: "Substrate Preparation", label: "Xử lý & phối trộn giá thể" },
+      { value: "Filling and Bagging Systems", label: "Hệ thống đóng bịch / chiết rót" },
+      { value: "Sterilization Systems", label: "Hệ thống thanh trùng" },
+      { value: "Inoculation Systems", label: "Hệ thống cấy giống" },
+      { value: "Cultivation Systems", label: "Hệ thống nuôi trồng" },
+      { value: "Climate Control Systems", label: "Hệ thống kiểm soát khí hậu" },
+      { value: "Harvesting and Packaging", label: "Thu hoạch & đóng gói" },
+      { value: "Complete Production Line", label: "Dây chuyền sản xuất hoàn chỉnh" },
+      { value: "Turnkey Solution", label: "Giải pháp Turnkey" },
+      { value: "Not Sure Yet", label: "Chưa xác định" },
+    ],
+    automationOptions: [
+      { value: "Semi-automatic", label: "Bán tự động" },
+      { value: "Fully Automatic", label: "Tự động hoàn toàn" },
+      { value: "Combination of Manual and Automated Processes", label: "Kết hợp thủ công & tự động" },
+      { value: "Need LUFU's Recommendation", label: "Cần LUFU tư vấn" },
+    ],
+    timelineOptions: [
+      { value: "Within 3 Months", label: "Trong vòng 3 tháng" },
+      { value: "3–6 Months", label: "3–6 tháng" },
+      { value: "6–12 Months", label: "6–12 tháng" },
+      { value: "More Than 12 Months", label: "Trên 12 tháng" },
+      { value: "Preliminary Research Stage", label: "Đang nghiên cứu sơ bộ" },
+    ],
+  },
+  es: {
+    stepTypeTitle: "Seleccione el tipo de consulta",
+    eqCardTitle: "Consulta de Equipos (Equipment Inquiry)",
+    eqCardDesc: "Para máquinas individuales, equipos de producción y reemplazo o actualización.",
+    pjCardTitle: "Consulta de Proyectos (Project Inquiry)",
+    pjCardDesc: "Para nuevas plantas de producción, ampliación, líneas integradas y proyectos llave en mano.",
+    secContact: "1. Datos de Contacto",
+    secEquipment: "2. Requisitos de Maquinaria",
+    secProject: "2. Requisitos del Proyecto",
+    optionalTag: "Opcional",
+    name: "Nombre Completo",
+    company: "Empresa",
+    email: "Correo Corporativo",
+    country: "País / Región",
+    phone: "WhatsApp / Teléfono",
+    eqLabel: "Equipo de Interés",
+    eqPlaceholder: "Seleccione un equipo...",
+    eqOther: "Otro Equipo / Aún no estoy seguro",
+    speciesLabel: "Variedad de Hongo",
+    speciesPlaceholder: "Seleccione variedad (opcional)",
+    speciesMultiHint: "Seleccione una o más variedades",
+    reqCapacity: "Capacidad Requerida",
+    reqCapacityPh: "Ej. 1.200 bolsas/hora, 3.000 botellas/hora",
+    quantity: "Cantidad de Equipos",
+    quantityPh: "Ej. 1",
+    eqNotes: "Requisitos Adicionales",
+    eqNotesPh: "Indique voltaje, dimensiones de bolsa/botella, condiciones actuales o consultas...",
+    pjTypeLabel: "Tipo de Proyecto",
+    pjTypePlaceholder: "Seleccione tipo de proyecto...",
+    targetCapacity: "Capacidad de Producción Objetivo",
+    targetCapacityPh: "Ej. 10.000",
+    capacityUnit: "Unidad de Capacidad",
+    scopeLabel: "Alcance del Suministro",
+    automationLabel: "Nivel de Automatización Preferido",
+    automationPlaceholder: "Seleccione nivel (opcional)",
+    timelineLabel: "Plazo Estimado del Proyecto",
+    timelinePlaceholder: "Seleccione plazo (opcional)",
+    pjNotes: "Requisitos Adicionales del Proyecto",
+    pjNotesPh: "Comparta contexto del proyecto, instalaciones existentes o consultas técnicas...",
+    submitEquipment: "Enviar Consulta de Equipos",
+    submitProject: "Enviar Consulta de Proyecto",
+    speciesOptions: [
+      { value: "Shiitake", label: "Shiitake" },
+      { value: "Oyster Mushroom", label: "Hongo Ostra (Oyster)" },
+      { value: "Wood Ear", label: "Oreja de Madera (Wood Ear)" },
+      { value: "Enoki", label: "Enoki" },
+      { value: "King Oyster Mushroom", label: "Seta de Cardo (King Oyster)" },
+      { value: "Lion's Mane", label: "Melena de León (Lion's Mane)" },
+      { value: "Button Mushroom", label: "Champiñón (Button)" },
+      { value: "Tremella", label: "Tremella" },
+      { value: "Other", label: "Otro (Other)" },
+      { value: "Not Sure Yet", label: "Aún no estoy seguro" },
+    ],
+    projectTypeOptions: [
+      { value: "New Production Facility", label: "Nueva Planta de Producción" },
+      { value: "Existing Facility Expansion", label: "Ampliación de Planta Existente" },
+      { value: "Production Line Upgrade", label: "Actualización de Línea" },
+      { value: "Turnkey Project", label: "Proyecto Llave en Mano (Turnkey)" },
+      { value: "Technical Consultation", label: "Consulta Técnica" },
+      { value: "Other / Not Sure Yet", label: "Otro / Aún no estoy seguro" },
+    ],
+    capacityUnitOptions: [
+      { value: "Bags/day", label: "Bolsas/día (Bags/day)" },
+      { value: "Bottles/day", label: "Botellas/día (Bottles/day)" },
+      { value: "Tons/day", label: "Toneladas/día (Tons/day)" },
+      { value: "Tons/year", label: "Toneladas/año (Tons/year)" },
+      { value: "Not Yet Determined", label: "Aún sin definir" },
+    ],
+    scopeOptions: [
+      { value: "Project Planning and Facility Layout", label: "Planificación y Diseño de Planta" },
+      { value: "Substrate Preparation", label: "Preparación de Sustrato" },
+      { value: "Filling and Bagging Systems", label: "Sistemas de Llenado y Embolsado" },
+      { value: "Sterilization Systems", label: "Sistemas de Esterilización" },
+      { value: "Inoculation Systems", label: "Sistemas de Inoculación" },
+      { value: "Cultivation Systems", label: "Sistemas de Cultivo" },
+      { value: "Climate Control Systems", label: "Control Climático" },
+      { value: "Harvesting and Packaging", label: "Cosecha y Empaque" },
+      { value: "Complete Production Line", label: "Línea de Producción Completa" },
+      { value: "Turnkey Solution", label: "Solución Llave en Mano" },
+      { value: "Not Sure Yet", label: "Aún no estoy seguro" },
+    ],
+    automationOptions: [
+      { value: "Semi-automatic", label: "Semiautomático" },
+      { value: "Fully Automatic", label: "Totalmente Automático" },
+      { value: "Combination of Manual and Automated Processes", label: "Combinación Manual y Automática" },
+      { value: "Need LUFU's Recommendation", label: "Necesito recomendación de LUFU" },
+    ],
+    timelineOptions: [
+      { value: "Within 3 Months", label: "Dentro de 3 meses" },
+      { value: "3–6 Months", label: "3–6 meses" },
+      { value: "6–12 Months", label: "6–12 meses" },
+      { value: "More Than 12 Months", label: "Más de 12 meses" },
+      { value: "Preliminary Research Stage", label: "Etapa de investigación preliminar" },
+    ],
+  },
+};
 
 const FEEDBACK_BY_LANG = {
   en: {
     submitting: "Sending your inquiry...",
-    success: "Thank you! Your inquiry has been received by LUFU. Our team will respond shortly.",
-    validationRequired: "Please fill in all required fields (*) and accept the Privacy Policy.",
-    validationEmail: "Please enter a valid business email address.",
+    success: "Thank you! Your inquiry has been received by LUFU. Our technical team will respond shortly.",
+    validationRequired: "Please complete all required fields (*) and accept the Privacy Policy.",
+    validationEmail: "Please enter a valid work email address.",
+    validationQuantity: "Equipment quantity must be a whole number (1–9,999).",
     payloadTooLarge: "Your message is too long. Please keep it under 10,000 characters.",
     turnstileRequired: "Please complete the security verification before submitting.",
     turnstileFailed: "Security verification failed or expired. Please try again.",
@@ -29,78 +559,68 @@ const FEEDBACK_BY_LANG = {
     copied: "Copied!",
   },
   th: {
-    submitting: "กำลังส่งคำขอใบเสนอราคา...",
-    success: "ขอบคุณ! LUFU ได้รับข้อมูลสอบถามของท่านเรียบร้อยแล้ว ทีมงานจะติดต่อกลับโดยเร็ว",
+    submitting: "กำลังส่งคำขอของคุณ...",
+    success: "ขอบคุณ! LUFU ได้รับข้อมูลสอบถามของท่านเรียบร้อยแล้ว ทีมเทคนิคจะติดต่อกลับโดยเร็ว",
     validationRequired: "กรุณากรอกข้อมูลในช่องที่จำเป็น (*) ให้ครบถ้วนและยอมรับนโยบายความเป็นส่วนตัว",
-    validationEmail: "กรุณากรอกอีเมลธุรกิจให้ถูกต้อง",
+    validationEmail: "กรุณากรอกอีเมลทำงานให้ถูกต้อง",
+    validationQuantity: "จำนวนเครื่องต้องเป็นตัวเลขจำนวนเต็ม (1–9,999)",
     payloadTooLarge: "ข้อความยาวเกินกำหนด กรุณาจำกัดไม่เกิน 10,000 ตัวอักษร",
     turnstileRequired: "กรุณายืนยันความปลอดภัยก่อนส่งแบบฟอร์ม",
     turnstileFailed: "การยืนยันความปลอดภัยไม่สำเร็จหรือหมดอายุ กรุณาลองใหม่อีกครั้ง",
-    providerUnavailable: "ระบบรับข้อมูลสอบถามไม่พร้อมใช้งานชั่วคราว ข้อมูลที่ท่านกรอกยังคงอยู่ — กรุณาลองใหม่ภายหลังหรือคัดลอก/ดาวน์โหลดสรุปด้านล่าง",
-    deliveryFailed: "ไม่สามารถส่งคำขอได้ในขณะนี้ ข้อมูลที่ท่านกรอกยังคงอยู่ — กรุณาลองใหม่อีกครั้งหรือคัดลอก/ดาวน์โหลดสรุปด้านล่าง",
-    networkError: "เกิดข้อผิดพลาดของเครือข่าย ข้อมูลที่ท่านกรอกยังคงอยู่ — กรุณาตรวจสอบการเชื่อมต่อแล้วลองใหม่ หรือคัดลอก/ดาวน์โหลดสรุปด้านล่าง",
+    providerUnavailable: "ระบบรับข้อมูลสอบถามไม่พร้อมใช้งานชั่วคราว ข้อมูลที่ท่านกรอกยังคงอยู่ — กรุณาลองใหม่หรือคัดลอก/ดาวน์โหลดสรุปด้านล่าง",
+    deliveryFailed: "ไม่สามารถส่งคำขอได้ในขณะนี้ ข้อมูลที่ท่านกรอกยังคงอยู่ — กรุณาลองใหม่หรือคัดลอก/ดาวน์โหลดสรุปด้านล่าง",
+    networkError: "เกิดข้อผิดพลาดของเครือข่าย ข้อมูลที่ท่านกรอกยังคงอยู่ — กรุณาตรวจสอบการเชื่อมต่อแล้วลองใหม่",
     copied: "คัดลอกแล้ว!",
   },
   hi: {
     submitting: "आपकी पूछताछ भेजी जा रही है...",
-    success: "धन्यवाद! LUFU को आपकी पूछताछ प्राप्त हो गई है। हमारी टीम शीघ्र ही उत्तर देगी।",
+    success: "धन्यवाद! LUFU को आपकी पूछताछ प्राप्त हो गई है। हमारी तकनीकी टीम शीघ्र ही उत्तर देगी।",
     validationRequired: "कृपया सभी आवश्यक फ़ील्ड (*) भरें और गोपनीयता नीति स्वीकार करें।",
-    validationEmail: "कृपया एक मान्य बिज़नेस ईमेल पता दर्ज करें।",
+    validationEmail: "कृपया एक मान्य कार्य ईमेल पता दर्ज करें।",
+    validationQuantity: "उपकरण की संख्या 1 से 9,999 के बीच पूर्ण संख्या होनी चाहिए।",
     payloadTooLarge: "आपका संदेश बहुत लंबा है। कृपया इसे 10,000 अक्षरों से कम रखें।",
     turnstileRequired: "कृपया सबमिट करने से पहले सुरक्षा सत्यापन पूरा करें।",
     turnstileFailed: "सुरक्षा सत्यापन विफल रहा या समाप्त हो गया। कृपया पुनः प्रयास करें।",
-    providerUnavailable: "पूछताछ सेवा अस्थायी रूप से अनुपलब्ध है। आपका भरा हुआ विवरण सुरक्षित है — कृपया बाद में पुनः प्रयास करें या नीचे सारांश कॉपी/डाउनलोड करें।",
-    deliveryFailed: "अभी आपकी पूछताछ सबमिट नहीं हो सकी। आपका विवरण सुरक्षित है — कृपया पुनः प्रयास करें या नीचे सारांश कॉपी/डाउनलोड करें।",
-    networkError: "भेजते समय नेटवर्क त्रुटि हुई। आपका विवरण सुरक्षित है — कृपया कनेक्शन जांचें और पुनः प्रयास करें, या नीचे सारांश कॉपी/डाउनलोड करें।",
+    providerUnavailable: "पूछताछ सेवा अस्थायी रूप से अनुपलब्ध है। आपका विवरण सुरक्षित है — कृपया बाद में पुनः प्रयास करें या नीचे सारांश कॉपी करें।",
+    deliveryFailed: "अभी आपकी पूछताछ सबमिट नहीं हो सकी। आपका विवरण सुरक्षित है — कृपया पुनः प्रयास करें।",
+    networkError: "नेटवर्क त्रुटि हुई। आपका विवरण सुरक्षित है — कृपया कनेक्शन जांचें और पुनः प्रयास करें।",
     copied: "कॉपी हो गया!",
   },
   vi: {
-    submitting: "Đang gửi yêu cầu báo giá...",
-    success: "Cảm ơn bạn! LUFU đã nhận được yêu cầu của bạn và sẽ phản hồi trong thời gian sớm nhất.",
+    submitting: "Đang gửi yêu cầu của bạn...",
+    success: "Cảm ơn bạn! LUFU đã nhận được yêu cầu và đội ngũ kỹ thuật sẽ phản hồi sớm nhất.",
     validationRequired: "Vui lòng điền đầy đủ các trường bắt buộc (*) và đồng ý với Chính sách bảo mật.",
-    validationEmail: "Vui lòng nhập địa chỉ email doanh nghiệp hợp lệ.",
-    payloadTooLarge: "Nội dung tin nhắn quá dài. Vui lòng giữ dưới 10.000 ký tự.",
+    validationEmail: "Vui lòng nhập địa chỉ email công việc hợp lệ.",
+    validationQuantity: "Số lượng thiết bị phải là số nguyên dương (1–9.999).",
+    payloadTooLarge: "Nội dung quá dài. Vui lòng giữ dưới 10.000 ký tự.",
     turnstileRequired: "Vui lòng hoàn tất xác minh bảo mật trước khi gửi.",
-    turnstileFailed: "Xác minh bảo mật không thành công hoặc đã hết hạn. Vui lòng thử lại.",
-    providerUnavailable: "Hệ thống tiếp nhận yêu cầu tạm thời không khả dụng. Thông tin bạn đã nhập vẫn được giữ nguyên — vui lòng thử lại sau hoặc sao chép/tải xuống bản tóm tắt bên dưới.",
-    deliveryFailed: "Chưa thể gửi yêu cầu lúc này. Thông tin bạn đã nhập vẫn được giữ nguyên — vui lòng thử lại hoặc sao chép/tải xuống bản tóm tắt bên dưới.",
-    networkError: "Lỗi mạng khi gửi yêu cầu. Thông tin bạn đã nhập vẫn được giữ nguyên — vui lòng kiểm tra kết nối và thử lại, hoặc sao chép/tải xuống bên dưới.",
+    turnstileFailed: "Xác minh bảo mật thất bại hoặc đã hết hạn. Vui lòng thử lại.",
+    providerUnavailable: "Hệ thống tạm thời không khả dụng. Thông tin đã nhập vẫn được giữ nguyên — vui lòng thử lại hoặc sao chép tóm tắt bên dưới.",
+    deliveryFailed: "Chưa thể gửi yêu cầu lúc này. Thông tin đã nhập vẫn được giữ nguyên — vui lòng thử lại.",
+    networkError: "Lỗi mạng khi gửi yêu cầu. Thông tin đã nhập vẫn được giữ nguyên — vui lòng thử lại.",
     copied: "Đã sao chép!",
   },
   es: {
     submitting: "Enviando su consulta...",
-    success: "¡Gracias! LUFU ha recibido su consulta y nuestro equipo le responderá a la brevedad.",
+    success: "¡Gracias! LUFU ha recibido su consulta y nuestro equipo técnico le responderá pronto.",
     validationRequired: "Por favor, complete todos los campos obligatorios (*) y acepte la Política de Privacidad.",
-    validationEmail: "Por favor, introduzca una dirección de correo electrónico empresarial válida.",
-    payloadTooLarge: "Su mensaje es demasiado largo. Por favor, manténgalo por debajo de 10.000 caracteres.",
+    validationEmail: "Por favor, introduzca un correo electrónico corporativo válido.",
+    validationQuantity: "La cantidad de equipos debe ser un número entero (1–9.999).",
+    payloadTooLarge: "Su mensaje es demasiado largo (máximo 10.000 caracteres).",
     turnstileRequired: "Por favor, complete la verificación de seguridad antes de enviar.",
-    turnstileFailed: "La verificación de seguridad falló o expiró. Por favor, inténtelo de nuevo.",
-    providerUnavailable: "El servicio de consultas no está disponible temporalmente. Sus datos se conservan — inténtelo más tarde o copie/descargue el resumen abajo.",
-    deliveryFailed: "No pudimos enviar su consulta en este momento. Sus datos se conservan — inténtelo de nuevo o copie/descargue el resumen abajo.",
-    networkError: "Error de red al enviar. Sus datos se conservan — revise su conexión e inténtelo de nuevo, o copie/descargue el resumen abajo.",
+    turnstileFailed: "La verificación de seguridad falló o expiró. Inténtelo de nuevo.",
+    providerUnavailable: "El servicio no está disponible temporalmente. Sus datos se conservan — inténtelo más tarde o copie el resumen abajo.",
+    deliveryFailed: "No pudimos enviar su consulta ahora. Sus datos se conservan — inténtelo de nuevo.",
+    networkError: "Error de red al enviar. Sus datos se conservan — revise su conexión e inténtelo de nuevo.",
     copied: "¡Copiado!",
   },
 };
 
+const ui = UI_BY_LANG[lang] || UI_BY_LANG.en;
 const feedback = FEEDBACK_BY_LANG[lang] || FEEDBACK_BY_LANG.en;
 ---
-<div class="inquiry-paths">
-  <button class="inquiry-path" type="button" data-inquiry-path="equipment">
-    <span class="ip-tag">{c.pathATag}</span>
-    <h3>{c.pathATitle}</h3>
-    <p>{c.pathADesc}</p>
-    <span class="ip-go">{c.pathAGo}</span>
-  </button>
-  <button class="inquiry-path project" type="button" data-inquiry-path="project">
-    <span class="ip-tag">{c.pathBTag}</span>
-    <h3>{c.pathBTitle}</h3>
-    <p>{c.pathBDesc}</p>
-    <span class="ip-go">{c.pathBGo}</span>
-  </button>
-</div>
-
-<div class="inquiry-grid">
-  <div>
+<div class="iq-grid">
+  <aside class="iq-sidebar">
     <div class="contact-card">
       <h3>{c.cardTitle}</h3>
       <dl class="contact-rows">
@@ -110,74 +630,208 @@ const feedback = FEEDBACK_BY_LANG[lang] || FEEDBACK_BY_LANG.en;
         <div class="row"><dt>{t.nav.hoursLabel}</dt><dd>{settings.workingHours}</dd></div>
       </dl>
       <div class="proto-note">
-        <svg width="19" height="19" viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="8" stroke="#45a472" stroke-width="1.6" /><path d="M9 8v4.5M9 5.2v.3" stroke="#45a472" stroke-width="1.9" stroke-linecap="round" /></svg>
+        <svg width="19" height="19" viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="8" stroke="#465947" stroke-width="1.6" /><path d="M9 8v4.5M9 5.2v.3" stroke="#465947" stroke-width="1.9" stroke-linecap="round" /></svg>
         <span><strong>{c.protoNoteStrong}</strong> {c.protoNoteText}</span>
       </div>
     </div>
-    <p class="note-line" style="margin-top:22px">
-      <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="8" stroke="#45a472" stroke-width="1.6" /><path d="M5.5 9.5 8 12l4.5-6" stroke="#45a472" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
+    <p class="note-line" style="margin-top:20px">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="8" stroke="#465947" stroke-width="1.6" /><path d="M5.5 9.5 8 12l4.5-6" stroke="#465947" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
       <span>{c.helpfulNote}</span>
     </p>
-  </div>
+  </aside>
 
-  <form class="inquiry" id="inquiryForm" novalidate data-lang={lang}>
-    <div class="form-grid">
-      <div class="field">
-        <label for="f-name">{f.name} <span class="req">*</span></label>
-        <input id="f-name" name="name" type="text" autocomplete="name" required />
+  <form class="inquiry iq-form" id="inquiryForm" novalidate data-lang={lang}>
+    <!-- Inquiry Type Selector -->
+    <div class="iq-type-block" role="radiogroup" aria-label={ui.stepTypeTitle}>
+      <span class="iq-sec-lbl">{ui.stepTypeTitle} <span class="req">*</span></span>
+      <div class="iq-type-cards">
+        <button
+          type="button"
+          class="iq-type-card is-active"
+          id="btnTypeEquipment"
+          data-inquiry-type="equipment"
+          role="radio"
+          aria-checked="true"
+        >
+          <div class="iq-tc-head">
+            <strong>{ui.eqCardTitle}</strong>
+            <span class="iq-tc-dot" aria-hidden="true"></span>
+          </div>
+          <p>{ui.eqCardDesc}</p>
+        </button>
+
+        <button
+          type="button"
+          class="iq-type-card"
+          id="btnTypeProject"
+          data-inquiry-type="project"
+          role="radio"
+          aria-checked="false"
+        >
+          <div class="iq-tc-head">
+            <strong>{ui.pjCardTitle}</strong>
+            <span class="iq-tc-dot" aria-hidden="true"></span>
+          </div>
+          <p>{ui.pjCardDesc}</p>
+        </button>
       </div>
-      <div class="field">
-        <label for="f-company">{f.company}</label>
-        <input id="f-company" name="company" type="text" autocomplete="organization" />
-      </div>
-      <div class="field">
-        <label for="f-country">{f.country} <span class="req">*</span></label>
-        <input id="f-country" name="country" type="text" autocomplete="country-name" required />
-      </div>
-      <div class="field">
-        <label for="f-email">{f.email} <span class="req">*</span></label>
-        <input id="f-email" name="email" type="email" autocomplete="email" required />
-      </div>
-      <div class="field">
-        <label for="f-phone">{f.phone}</label>
-        <input id="f-phone" name="phone" type="tel" autocomplete="tel" />
-      </div>
-      <div class="field">
-        <label for="f-variety">{f.variety}</label>
-        <input id="f-variety" name="variety" type="text" />
-      </div>
-      <div class="field">
-        <label for="f-type">{f.type} <span class="req">*</span></label>
-        <select id="f-type" name="type" required>
-          <option value="">{f.typeOpt0}</option>
-          <option value="Individual Equipment Inquiry">{f.typeOpt1}</option>
-          <option value="Complete Mushroom Farm / Turnkey Project Inquiry">{f.typeOpt2}</option>
-        </select>
-      </div>
-      <div class="field">
-        <label for="f-stage">{f.stage}</label>
-        <select id="f-stage" name="stage">
-          {f.stageOpts.map((opt, idx) => (
-            <option value={idx === 0 ? "" : opt}>{opt}</option>
-          ))}
-        </select>
-      </div>
-      <div class="field">
-        <label for="f-capacity">{f.capacity}</label>
-        <input id="f-capacity" name="capacity" type="text" />
-        <span class="hint">{f.capacityHint}</span>
-      </div>
-      <div class="field full">
-        <label for="f-equipment">{f.equipment}</label>
-        <input id="f-equipment" name="equipment" type="text" />
-        <span class="hint">{f.equipmentHint}</span>
-      </div>
-      <div class="field full">
-        <label for="f-message">{f.message} <span class="req">*</span></label>
-        <textarea id="f-message" name="message" required></textarea>
-      </div>
+      <input type="hidden" id="f-inquiryType" name="inquiryType" value="equipment" />
     </div>
 
+    <!-- Section 1: Common Contact Fields (preserved when switching) -->
+    <fieldset class="iq-fieldset">
+      <legend class="iq-sec-lbl">{ui.secContact}</legend>
+      <div class="form-grid">
+        <div class="field">
+          <label for="f-name">{ui.name} <span class="req">*</span></label>
+          <input id="f-name" name="name" type="text" autocomplete="name" required />
+        </div>
+        <div class="field">
+          <label for="f-company">{ui.company} <span class="iq-opt">({ui.optionalTag})</span></label>
+          <input id="f-company" name="company" type="text" autocomplete="organization" />
+        </div>
+        <div class="field">
+          <label for="f-email">{ui.email} <span class="req">*</span></label>
+          <input id="f-email" name="email" type="email" autocomplete="email" required />
+        </div>
+        <div class="field">
+          <label for="f-country">{ui.country} <span class="req">*</span></label>
+          <input id="f-country" name="country" type="text" autocomplete="country-name" required />
+        </div>
+        <div class="field full">
+          <label for="f-phone">{ui.phone} <span class="iq-opt">({ui.optionalTag})</span></label>
+          <input id="f-phone" name="phone" type="tel" autocomplete="tel" />
+        </div>
+      </div>
+    </fieldset>
+
+    <!-- Section 2A: Equipment Inquiry Fields -->
+    <fieldset class="iq-fieldset" id="equipmentFields">
+      <legend class="iq-sec-lbl">{ui.secEquipment}</legend>
+      <div class="form-grid">
+        <div class="field full">
+          <label for="f-equipment">{ui.eqLabel} <span class="req">*</span></label>
+          <select id="f-equipment" name="equipment" required>
+            <option value="">{ui.eqPlaceholder}</option>
+            {products.map((p) => (
+              <option value={p.name} data-slug={p.slug}>
+                {p.code ? `${p.code} — ` : ""}{p.name}
+              </option>
+            ))}
+            <option value="Other Equipment / Not Sure Yet">{ui.eqOther}</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="f-eq-species">{ui.speciesLabel} <span class="iq-opt">({ui.optionalTag})</span></label>
+          <select id="f-eq-species" name="eqSpecies">
+            <option value="">{ui.speciesPlaceholder}</option>
+            {ui.speciesOptions.map((opt) => (
+              <option value={opt.value}>{opt.label}</option>
+            ))}
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="f-quantity">{ui.quantity} <span class="iq-opt">({ui.optionalTag})</span></label>
+          <input id="f-quantity" name="quantity" type="number" min="1" max="9999" step="1" placeholder={ui.quantityPh} />
+        </div>
+
+        <div class="field full">
+          <label for="f-req-capacity">{ui.reqCapacity} <span class="iq-opt">({ui.optionalTag})</span></label>
+          <input id="f-req-capacity" name="requiredCapacity" type="text" placeholder={ui.reqCapacityPh} />
+        </div>
+
+        <div class="field full">
+          <label for="f-eq-message">{ui.eqNotes} <span class="iq-opt">({ui.optionalTag})</span></label>
+          <textarea id="f-eq-message" name="eqMessage" rows="4" placeholder={ui.eqNotesPh}></textarea>
+        </div>
+      </div>
+    </fieldset>
+
+    <!-- Section 2B: Project Inquiry Fields -->
+    <fieldset class="iq-fieldset" id="projectFields" hidden>
+      <legend class="iq-sec-lbl">{ui.secProject}</legend>
+      <div class="form-grid">
+        <div class="field full">
+          <label for="f-projectType">{ui.pjTypeLabel} <span class="req">*</span></label>
+          <select id="f-projectType" name="projectType">
+            <option value="">{ui.pjTypePlaceholder}</option>
+            {ui.projectTypeOptions.map((opt) => (
+              <option value={opt.value}>{opt.label}</option>
+            ))}
+          </select>
+        </div>
+
+        <div class="field full">
+          <span class="iq-field-label">
+            {ui.speciesLabel} <span class="req">*</span>
+            <span class="iq-opt">({ui.speciesMultiHint})</span>
+          </span>
+          <div class="iq-chips" id="pjSpeciesGroup" role="group" aria-label={ui.speciesLabel}>
+            {ui.speciesOptions.map((opt) => (
+              <label class="iq-chip">
+                <input type="checkbox" name="pjSpecies" value={opt.value} />
+                <span>{opt.label}</span>
+              </label>
+            ))}
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="f-targetCapacity">{ui.targetCapacity} <span class="iq-opt">({ui.optionalTag})</span></label>
+          <input id="f-targetCapacity" name="targetCapacity" type="text" placeholder={ui.targetCapacityPh} />
+        </div>
+
+        <div class="field">
+          <label for="f-capacityUnit">{ui.capacityUnit} <span class="iq-opt">({ui.optionalTag})</span></label>
+          <select id="f-capacityUnit" name="capacityUnit">
+            {ui.capacityUnitOptions.map((opt) => (
+              <option value={opt.value}>{opt.label}</option>
+            ))}
+          </select>
+        </div>
+
+        <div class="field full">
+          <span class="iq-field-label">{ui.scopeLabel} <span class="iq-opt">({ui.optionalTag})</span></span>
+          <div class="iq-chips" role="group" aria-label={ui.scopeLabel}>
+            {ui.scopeOptions.map((opt) => (
+              <label class="iq-chip">
+                <input type="checkbox" name="scopeOfSupply" value={opt.value} />
+                <span>{opt.label}</span>
+              </label>
+            ))}
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="f-automation">{ui.automationLabel} <span class="iq-opt">({ui.optionalTag})</span></label>
+          <select id="f-automation" name="automationLevel">
+            <option value="">{ui.automationPlaceholder}</option>
+            {ui.automationOptions.map((opt) => (
+              <option value={opt.value}>{opt.label}</option>
+            ))}
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="f-timeline">{ui.timelineLabel} <span class="iq-opt">({ui.optionalTag})</span></label>
+          <select id="f-timeline" name="timeline">
+            <option value="">{ui.timelinePlaceholder}</option>
+            {ui.timelineOptions.map((opt) => (
+              <option value={opt.value}>{opt.label}</option>
+            ))}
+          </select>
+        </div>
+
+        <div class="field full">
+          <label for="f-pj-message">{ui.pjNotes} <span class="iq-opt">({ui.optionalTag})</span></label>
+          <textarea id="f-pj-message" name="pjMessage" rows="4" placeholder={ui.pjNotesPh}></textarea>
+        </div>
+      </div>
+    </fieldset>
+
+    <!-- Honeypot anti-spam -->
     <div class="hp-field" aria-hidden="true">
       <label for="f-website">Website</label>
       <input id="f-website" name="website" type="text" tabindex="-1" autocomplete="off" />
@@ -200,8 +854,9 @@ const feedback = FEEDBACK_BY_LANG[lang] || FEEDBACK_BY_LANG.en;
     <div class="form-status" id="formStatus" role="status" aria-live="polite"></div>
 
     <div class="form-submit">
-      <button class="btn btn-amber" type="submit" id="submitBtn">
-        {f.submit} <span class="arr" aria-hidden="true">→</span>
+      <button class="btn btn-amber iq-submit-btn" type="submit" id="submitBtn">
+        <span id="submitBtnText">{ui.submitEquipment}</span>
+        <span class="arr" aria-hidden="true">→</span>
       </button>
       <span class="fs-note">{f.submitNote}</span>
     </div>
@@ -216,41 +871,287 @@ const feedback = FEEDBACK_BY_LANG[lang] || FEEDBACK_BY_LANG.en;
   </form>
 </div>
 
-<script is:inline define:vars={{ feedback, hasTurnstile: Boolean(turnstileSiteKey), copyLabel: f.copyBtn }}>
+<style>
+  .iq-grid {
+    display: grid;
+    grid-template-columns: 0.82fr 1.35fr;
+    gap: 32px;
+    align-items: start;
+  }
+  .iq-type-block {
+    margin-bottom: 26px;
+    padding-bottom: 22px;
+    border-bottom: 1px solid rgba(70, 89, 71, 0.14);
+  }
+  .iq-sec-lbl {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #465947;
+    margin-bottom: 14px;
+    padding: 0;
+  }
+  .iq-type-cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  .iq-type-card {
+    text-align: left;
+    padding: 18px 20px;
+    border-radius: 10px;
+    border: 1.5px solid rgba(70, 89, 71, 0.22);
+    background: #ffffff;
+    cursor: pointer;
+    font-family: inherit;
+    transition: border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+  }
+  .iq-type-card:hover {
+    border-color: #465947;
+    background: #f7faf7;
+  }
+  .iq-type-card.is-active {
+    border-color: #465947;
+    background: #f2f7f2;
+    box-shadow: 0 0 0 1px #465947;
+  }
+  .iq-tc-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 6px;
+  }
+  .iq-tc-head strong {
+    font-size: 15.5px;
+    color: #1c241d;
+  }
+  .iq-tc-dot {
+    width: 18px;
+    height: 18px;
+    border-radius: 999px;
+    border: 2px solid rgba(70, 89, 71, 0.35);
+    flex: none;
+    position: relative;
+  }
+  .iq-type-card.is-active .iq-tc-dot {
+    border-color: #465947;
+    background: #465947;
+    box-shadow: inset 0 0 0 3px #ffffff;
+  }
+  .iq-type-card p {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.5;
+    color: #4a594c;
+  }
+
+  .iq-fieldset {
+    border: none;
+    margin: 0 0 24px;
+    padding: 0 0 22px;
+    border-bottom: 1px solid rgba(70, 89, 71, 0.12);
+  }
+  .iq-fieldset[hidden] {
+    display: none !important;
+  }
+  .iq-opt {
+    font-size: 11.5px;
+    font-weight: 500;
+    color: #6b7b6e;
+    margin-left: 4px;
+  }
+  .iq-field-label {
+    display: block;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--green-950);
+    margin-bottom: 10px;
+  }
+  .iq-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .iq-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 12px;
+    border-radius: 8px;
+    border: 1px solid rgba(70, 89, 71, 0.22);
+    background: #ffffff;
+    font-size: 13px;
+    font-weight: 500;
+    color: #243326;
+    cursor: pointer;
+    user-select: none;
+    transition: border-color 0.14s ease, background 0.14s ease;
+  }
+  .iq-chip:hover {
+    border-color: #465947;
+    background: #f5f9f5;
+  }
+  .iq-chip input {
+    accent-color: #465947;
+    width: 15px;
+    height: 15px;
+    margin: 0;
+  }
+  .iq-chip:has(input:checked) {
+    border-color: #465947;
+    background: #edf4ed;
+    color: #1c241d;
+    font-weight: 600;
+  }
+  .iq-submit-btn {
+    min-width: 240px;
+    justify-content: center;
+  }
+
+  @media (max-width: 960px) {
+    .iq-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 640px) {
+    .iq-type-cards {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script
+  is:inline
+  define:vars={{
+    feedback,
+    hasTurnstile: Boolean(turnstileSiteKey),
+    copyLabel: f.copyBtn,
+    submitEquipmentLabel: ui.submitEquipment,
+    submitProjectLabel: ui.submitProject,
+  }}
+>
   (function () {
     var form = document.getElementById("inquiryForm");
     if (!form) return;
+
+    var typeInput = document.getElementById("f-inquiryType");
+    var btnEquipment = document.getElementById("btnTypeEquipment");
+    var btnProject = document.getElementById("btnTypeProject");
+    var equipmentFields = document.getElementById("equipmentFields");
+    var projectFields = document.getElementById("projectFields");
+    var submitBtn = document.getElementById("submitBtn");
+    var submitBtnText = document.getElementById("submitBtnText");
     var statusEl = document.getElementById("formStatus");
     var resultEl = document.getElementById("formResult");
     var resultText = document.getElementById("resultText");
-    var submitBtn = document.getElementById("submitBtn");
     var copyBtn = document.getElementById("copyBtn");
-    var defaultBtnHtml = submitBtn.innerHTML;
     var isSubmitting = false;
 
-    /* Prefill from query string */
-    var sp = new URLSearchParams(window.location.search);
-    if (sp.get("product")) document.getElementById("f-equipment").value = sp.get("product");
-    if (sp.get("variety")) document.getElementById("f-variety").value = sp.get("variety");
-    if (sp.get("type")) {
-      var typeSel = document.getElementById("f-type");
-      var val = sp.get("type");
-      if (val.toLowerCase().indexOf("turnkey") >= 0 || val.toLowerCase().indexOf("project") >= 0) {
-        typeSel.value = "Complete Mushroom Farm / Turnkey Project Inquiry";
-      } else {
-        typeSel.value = "Individual Equipment Inquiry";
-      }
+    function setInquiryType(type) {
+      var isProject = type === "project";
+      typeInput.value = isProject ? "project" : "equipment";
+
+      btnEquipment.classList.toggle("is-active", !isProject);
+      btnEquipment.setAttribute("aria-checked", !isProject ? "true" : "false");
+      btnProject.classList.toggle("is-active", isProject);
+      btnProject.setAttribute("aria-checked", isProject ? "true" : "false");
+
+      equipmentFields.hidden = isProject;
+      projectFields.hidden = !isProject;
+
+      document.getElementById("f-equipment").required = !isProject;
+      document.getElementById("f-projectType").required = isProject;
+      submitBtnText.textContent = isProject ? submitProjectLabel : submitEquipmentLabel;
+      statusEl.className = "form-status";
+      statusEl.textContent = "";
     }
 
-    document.querySelectorAll("[data-inquiry-path]").forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        var path = btn.getAttribute("data-inquiry-path");
-        var typeSel = document.getElementById("f-type");
-        typeSel.value = path === "equipment" ? "Individual Equipment Inquiry" : "Complete Mushroom Farm / Turnkey Project Inquiry";
-        form.scrollIntoView({ behavior: "smooth", block: "start" });
-        document.getElementById("f-name").focus({ preventScroll: true });
-      });
-    });
+    btnEquipment.addEventListener("click", function () { setInquiryType("equipment"); });
+    btnProject.addEventListener("click", function () { setInquiryType("project"); });
+
+    /* Helper: match species by English or localized substring */
+    function matchSpeciesValue(raw) {
+      if (!raw) return "";
+      var low = raw.toLowerCase();
+      var map = [
+        ["shiitake", "Shiitake"],
+        ["เห็ดหอม", "Shiitake"],
+        ["king oyster", "King Oyster Mushroom"],
+        ["ออรินจิ", "King Oyster Mushroom"],
+        ["đùi gà", "King Oyster Mushroom"],
+        ["oyster", "Oyster Mushroom"],
+        ["นางฟ้า", "Oyster Mushroom"],
+        ["bào ngư", "Oyster Mushroom"],
+        ["wood ear", "Wood Ear"],
+        ["หูหนู", "Wood Ear"],
+        ["mộc nhĩ", "Wood Ear"],
+        ["enoki", "Enoki"],
+        ["เข็มทอง", "Enoki"],
+        ["kim châm", "Enoki"],
+        ["lion", "Lion's Mane"],
+        ["ยามาบูชิ", "Lion's Mane"],
+        ["hầu thủ", "Lion's Mane"],
+        ["button", "Button Mushroom"],
+        ["tremella", "Tremella"],
+      ];
+      for (var i = 0; i < map.length; i++) {
+        if (low.indexOf(map[i][0]) >= 0) return map[i][1];
+      }
+      return "Other";
+    }
+
+    /* Prefill from URL parameters (preserves all existing Product / Solution / Turnkey CTAs) */
+    var sp = new URLSearchParams(window.location.search);
+    var qType = (sp.get("type") || "").toLowerCase();
+    var qProduct = (sp.get("product") || "").trim();
+    var qVariety = (sp.get("variety") || sp.get("solution") || "").trim();
+
+    if (qType.indexOf("turnkey") >= 0 || qType.indexOf("project") >= 0 || (qVariety && !qProduct)) {
+      setInquiryType("project");
+      if (qType.indexOf("turnkey") >= 0) {
+        document.getElementById("f-projectType").value = "Turnkey Project";
+      }
+      if (qVariety) {
+        var matched = matchSpeciesValue(qVariety);
+        var boxes = document.querySelectorAll('input[name="pjSpecies"]');
+        boxes.forEach(function (cb) {
+          if (cb.value === matched) cb.checked = true;
+        });
+      }
+    } else {
+      setInquiryType("equipment");
+      if (qProduct) {
+        var eqSel = document.getElementById("f-equipment");
+        var found = false;
+        for (var i = 0; i < eqSel.options.length; i++) {
+          var opt = eqSel.options[i];
+          if (
+            opt.value.toLowerCase() === qProduct.toLowerCase() ||
+            (opt.dataset && opt.dataset.slug && opt.dataset.slug.toLowerCase() === qProduct.toLowerCase()) ||
+            opt.text.toLowerCase().indexOf(qProduct.toLowerCase()) >= 0
+          ) {
+            eqSel.value = opt.value;
+            found = true;
+            break;
+          }
+        }
+        if (!found) {
+          var customOpt = document.createElement("option");
+          customOpt.value = qProduct;
+          customOpt.textContent = qProduct;
+          eqSel.insertBefore(customOpt, eqSel.options[eqSel.options.length - 1]);
+          eqSel.value = qProduct;
+        }
+      }
+      if (qVariety) {
+        var eqSp = document.getElementById("f-eq-species");
+        var m = matchSpeciesValue(qVariety);
+        if (m) eqSp.value = m;
+      }
+    }
 
     function showStatus(cls, msg) {
       statusEl.className = "form-status show " + cls;
@@ -263,28 +1164,40 @@ const feedback = FEEDBACK_BY_LANG[lang] || FEEDBACK_BY_LANG.en;
       }
     }
 
-    function buildSummary(d) {
-      return [
-        "LUFU Inquiry Summary",
-        "--------------------",
-        "Name: " + d.name,
-        "Company: " + (d.company || "-"),
-        "Country: " + d.country,
-        "Email: " + d.email,
-        "Phone/WhatsApp: " + (d.phone || "-"),
-        "Variety: " + (d.variety || "-"),
-        "Type: " + d.type,
-        "Stage: " + (d.stage || "-"),
-        "Capacity: " + (d.capacity || "-"),
-        "Equipment: " + (d.equipment || "-"),
-        "Message:\n" + d.message,
-      ].join("\n");
+    function buildSummary(p) {
+      var lines = [
+        "LUFU " + (p.inquiryType === "project" ? "Project Inquiry" : "Equipment Inquiry") + " Summary",
+        "----------------------------------------",
+        "Full Name: " + p.name,
+        "Company: " + (p.company || "-"),
+        "Work Email: " + p.email,
+        "Country / Region: " + p.country,
+        "WhatsApp / Phone: " + (p.phone || "-"),
+      ];
+      if (p.inquiryType === "project") {
+        lines.push("Project Type: " + p.projectType);
+        lines.push("Mushroom Species: " + p.species.join(", "));
+        if (p.targetCapacity || p.capacityUnit) {
+          lines.push("Target Capacity: " + [p.targetCapacity, p.capacityUnit].filter(Boolean).join(" "));
+        }
+        if (p.scopeOfSupply.length > 0) lines.push("Scope of Supply: " + p.scopeOfSupply.join(", "));
+        if (p.automationLevel) lines.push("Automation Level: " + p.automationLevel);
+        if (p.timeline) lines.push("Expected Timeline: " + p.timeline);
+      } else {
+        lines.push("Equipment of Interest: " + p.equipment);
+        if (p.species) lines.push("Mushroom Species: " + p.species);
+        if (p.requiredCapacity) lines.push("Required Capacity: " + p.requiredCapacity);
+        if (p.quantity) lines.push("Quantity: " + p.quantity);
+      }
+      if (p.message) lines.push("Additional Requirements:\n" + p.message);
+      return lines.join("\n");
     }
 
     function mapServerError(status, body) {
       var code = body && body.code ? String(body.code) : "";
       if (code === "MISSING_FIELDS") return { cls: "error", msg: feedback.validationRequired, showFallback: false };
       if (code === "INVALID_EMAIL") return { cls: "error", msg: feedback.validationEmail, showFallback: false };
+      if (code === "INVALID_QUANTITY") return { cls: "error", msg: feedback.validationQuantity, showFallback: false };
       if (code === "PAYLOAD_TOO_LARGE") return { cls: "error", msg: feedback.payloadTooLarge, showFallback: false };
       if (code === "TURNSTILE_REQUIRED") return { cls: "error", msg: feedback.turnstileRequired, showFallback: false };
       if (code === "TURNSTILE_FAILED" || code === "TURNSTILE_ERROR") return { cls: "error", msg: feedback.turnstileFailed, showFallback: false };
@@ -298,52 +1211,95 @@ const feedback = FEEDBACK_BY_LANG[lang] || FEEDBACK_BY_LANG.en;
       e.preventDefault();
       if (isSubmitting) return;
 
+      var mode = typeInput.value === "project" ? "project" : "equipment";
+      var name = String(document.getElementById("f-name").value || "").trim();
+      var company = String(document.getElementById("f-company").value || "").trim();
+      var email = String(document.getElementById("f-email").value || "").trim();
+      var country = String(document.getElementById("f-country").value || "").trim();
+      var phone = String(document.getElementById("f-phone").value || "").trim();
+      var privacyConsent = document.getElementById("f-consent").checked;
+      var website = String(document.getElementById("f-website").value || "").trim();
       var fd = new FormData(form);
+      var turnstileToken = String(fd.get("cf-turnstile-response") || "").trim();
+
       var payload = {
-        name: String(fd.get("name") || "").trim(),
-        company: String(fd.get("company") || "").trim(),
-        country: String(fd.get("country") || "").trim(),
-        email: String(fd.get("email") || "").trim(),
-        phone: String(fd.get("phone") || "").trim(),
-        variety: String(fd.get("variety") || "").trim(),
-        type: String(fd.get("type") || "").trim(),
-        stage: String(fd.get("stage") || "").trim(),
-        capacity: String(fd.get("capacity") || "").trim(),
-        equipment: String(fd.get("equipment") || "").trim(),
-        message: String(fd.get("message") || "").trim(),
-        website: String(fd.get("website") || "").trim(),
-        privacyConsent: document.getElementById("f-consent").checked,
-        turnstileToken: String(fd.get("cf-turnstile-response") || "").trim(),
+        inquiryType: mode,
+        name: name,
+        company: company,
+        email: email,
+        country: country,
+        phone: phone,
+        website: website,
+        privacyConsent: privacyConsent,
+        turnstileToken: turnstileToken,
         lang: form.getAttribute("data-lang") || "en",
-        sourcePage: window.location.pathname,
+        sourcePage: window.location.pathname + window.location.search,
+        referringPage: document.referrer || "",
       };
 
-      if (!payload.name || !payload.country || !payload.email || !payload.type || !payload.message || !payload.privacyConsent) {
-        showStatus("error", feedback.validationRequired);
-        return;
+      if (mode === "equipment") {
+        payload.equipment = String(document.getElementById("f-equipment").value || "").trim();
+        payload.species = String(document.getElementById("f-eq-species").value || "").trim();
+        payload.requiredCapacity = String(document.getElementById("f-req-capacity").value || "").trim();
+        var rawQty = String(document.getElementById("f-quantity").value || "").trim();
+        if (rawQty !== "") {
+          var qNum = Number(rawQty);
+          if (!Number.isInteger(qNum) || qNum < 1 || qNum > 9999) {
+            showStatus("error", feedback.validationQuantity);
+            return;
+          }
+          payload.quantity = qNum;
+        }
+        payload.message = String(document.getElementById("f-eq-message").value || "").trim();
+
+        if (!payload.name || !payload.email || !payload.country || !payload.equipment || !payload.privacyConsent) {
+          showStatus("error", feedback.validationRequired);
+          return;
+        }
+      } else {
+        payload.projectType = String(document.getElementById("f-projectType").value || "").trim();
+        payload.species = Array.from(document.querySelectorAll('input[name="pjSpecies"]:checked')).map(function (el) {
+          return el.value;
+        });
+        payload.targetCapacity = String(document.getElementById("f-targetCapacity").value || "").trim();
+        payload.capacityUnit = String(document.getElementById("f-capacityUnit").value || "").trim();
+        payload.scopeOfSupply = Array.from(document.querySelectorAll('input[name="scopeOfSupply"]:checked')).map(function (el) {
+          return el.value;
+        });
+        payload.automationLevel = String(document.getElementById("f-automation").value || "").trim();
+        payload.timeline = String(document.getElementById("f-timeline").value || "").trim();
+        payload.message = String(document.getElementById("f-pj-message").value || "").trim();
+
+        if (
+          !payload.name ||
+          !payload.email ||
+          !payload.country ||
+          !payload.projectType ||
+          payload.species.length === 0 ||
+          !payload.privacyConsent
+        ) {
+          showStatus("error", feedback.validationRequired);
+          return;
+        }
       }
 
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.email)) {
         showStatus("error", feedback.validationEmail);
         return;
       }
-
       if (payload.message.length > 10000) {
         showStatus("error", feedback.payloadTooLarge);
         return;
       }
-
       if (hasTurnstile && !payload.turnstileToken) {
         showStatus("error", feedback.turnstileRequired);
         return;
       }
 
-      var summary = buildSummary(payload);
-      resultText.textContent = summary;
-
+      resultText.textContent = buildSummary(payload);
       isSubmitting = true;
       submitBtn.disabled = true;
-      submitBtn.textContent = feedback.submitting;
+      submitBtnText.textContent = feedback.submitting;
       showStatus("notice", feedback.submitting);
 
       fetch("/api/inquiry", {
@@ -362,9 +1318,10 @@ const feedback = FEEDBACK_BY_LANG[lang] || FEEDBACK_BY_LANG.en;
             showStatus("success", feedback.success);
             resultEl.classList.add("show");
             if (typeof window.gtag === "function") {
-              window.gtag("event", "inquiry_submit", { inquiry_type: payload.type, lang: payload.lang });
+              window.gtag("event", "inquiry_submit", { inquiry_type: payload.inquiryType, lang: payload.lang });
             }
             form.reset();
+            setInquiryType(mode);
             resetTurnstile();
           } else {
             var mapped = mapServerError(res.status, res.body);
@@ -381,7 +1338,7 @@ const feedback = FEEDBACK_BY_LANG[lang] || FEEDBACK_BY_LANG.en;
         .finally(function () {
           isSubmitting = false;
           submitBtn.disabled = false;
-          submitBtn.innerHTML = defaultBtnHtml;
+          submitBtnText.textContent = typeInput.value === "project" ? submitProjectLabel : submitEquipmentLabel;
         });
     });
 
