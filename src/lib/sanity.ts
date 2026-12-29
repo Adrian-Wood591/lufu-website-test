@@ -625,30 +625,121 @@ export async function getResources(lang: LangCode): Promise<ResourceFileItem[]> 
   return docs.map((r: any) => mapResourceDoc(r, lang));
 }
 
+function estimateReadingTime(body: any[], extraTexts: string[]): number {
+  let words = 0;
+  let cjkOrIndicChars = 0;
+  const countText = (text: string) => {
+    const clean = (text || "").trim();
+    if (!clean) return;
+    const nonLatin = clean.match(/[\u0E00-\u0E7F\u0900-\u097F\u4E00-\u9FFF]/g);
+    if (nonLatin && nonLatin.length > clean.length * 0.3) {
+      cjkOrIndicChars += clean.replace(/\s+/g, "").length;
+    } else {
+      words += clean.split(/\s+/).filter(Boolean).length;
+    }
+  };
+  for (const t of extraTexts) countText(t);
+  if (Array.isArray(body)) {
+    for (const b of body) {
+      if (b?._type === "block" && Array.isArray(b.children)) {
+        countText(b.children.map((c: any) => c?.text || "").join(" "));
+      } else if (b?._type === "articleCallout") {
+        countText(`${b.title || ""} ${b.text || ""}`);
+      } else if (b?._type === "articleTable" && Array.isArray(b.rows)) {
+        for (const r of b.rows) {
+          if (Array.isArray(r?.cells)) countText(r.cells.join(" "));
+        }
+      }
+    }
+  }
+  const mins = Math.ceil(words / 200 + cjkOrIndicChars / 420);
+  return Math.max(1, mins);
+}
+
 export async function getArticles(lang: LangCode): Promise<ArticleItem[]> {
   const local = LOCAL_ARTICLES[lang];
   const docs = await fetchCached<any[]>(
     "articles",
-    `*[_type == "article" && !(_id in path("drafts.**"))] | order(publishedAt desc) {
+    `*[_type == "article" && !(_id in path("drafts.**"))] | order(featured desc, publishedAt desc) {
       ...,
       "categoryName": category->name,
+      "categorySlug": category->slug.current,
+      "categoryOrder": category->order,
       "imageUrl": coverImage.asset->url,
-      "imageAlt": coverImage.alt
+      "imageAlt": coverImage.alt,
+      "ogImageUrl": coalesce(ogImage.asset->url, seo.ogImage.asset->url),
+      "authorRef": author->{
+        fullName,
+        role,
+        bio,
+        expertise,
+        "avatarUrl": avatar.asset->url,
+        "avatarAlt": avatar.alt
+      },
+      "reviewerRef": technicalReviewer->{
+        fullName,
+        role,
+        bio,
+        expertise,
+        "avatarUrl": avatar.asset->url,
+        "avatarAlt": avatar.alt
+      },
+      "bodyResolved": body[]{
+        ...,
+        _type == "articleImage" => {
+          ...,
+          "url": image.asset->url
+        },
+        _type == "mediaImage" => {
+          ...,
+          "url": asset->url
+        },
+        _type == "articleDiagram" => {
+          ...,
+          "imageUrl": image.asset->url
+        },
+        _type == "articleDownload" => {
+          ...,
+          "fileUrl": file.asset->url,
+          "fileName": file.asset->originalFilename
+        },
+        markDefs[]{
+          ...,
+          _type == "internalLink" => {
+            ...,
+            "refType": reference->_type,
+            "refSlug": reference->slug.current,
+            "refLang": reference->language
+          }
+        }
+      },
+      "relatedArticlesRef": relatedArticles[]->{
+        "slug": slug.current,
+        title,
+        language,
+        readingTimeMinutes,
+        "categoryName": category->name,
+        "imageUrl": coverImage.asset->url
+      },
+      "relatedProductsRef": relatedProducts[]->{
+        "slug": slug.current,
+        code,
+        name,
+        stage,
+        "imageUrl": mainImage.asset->url
+      },
+      "relatedSolutionsRef": relatedSolutions[]->{
+        "slug": slug.current,
+        name,
+        "latin": coalesce(variety->latinName, latinName),
+        "imageUrl": coalesce(coverImage.asset->url, variety->coverImage.asset->url)
+      }
     }`
   );
-  if (!Array.isArray(docs) || docs.length === 0) {
-    return local.map((item) => ({
-      ...item,
-      translationGroupId: item.translationGroupId || item.slug,
-      alternates: {
-        en: `/resources/${item.slug}/`,
-        th: `/th/resources/${item.slug}/`,
-        hi: `/hi/resources/${item.slug}/`,
-        vi: `/vi/resources/${item.slug}/`,
-        es: `/es/resources/${item.slug}/`,
-      },
-    }));
-  }
+
+  // Published Sanity articles are the Single Source of Truth:
+  // when 0 articles are published (unfinished outlines kept as drafts), return [] so drafts NEVER leak publicly.
+  if (!Array.isArray(docs) || docs.length === 0) return [];
 
   // Build true bidirectional hreflang alternates map keyed by translationGroupId (from Sanity published docs only)
   const groupAlternates = new Map<string, Partial<Record<LangCode, string>>>();
@@ -665,11 +756,17 @@ export async function getArticles(lang: LangCode): Promise<ArticleItem[]> {
   const langDocs = docs.filter((d: any) => !d.language || d.language === lang);
   if (langDocs.length === 0) return [];
 
-  const bySlug = new Map<string, any>();
-  for (const d of langDocs) {
-    const slug = d?.slug?.current;
-    if (slug) bySlug.set(slug, d);
-  }
+  const mapAuthor = (a: any) => {
+    if (!a || !a.fullName) return undefined;
+    return {
+      fullName: String(a.fullName),
+      role: a.role ? pickLocalized(a.role, lang, "") : undefined,
+      bio: a.bio ? pickLocalized(a.bio, lang, "") : undefined,
+      avatarUrl: a.avatarUrl || undefined,
+      avatarAlt: a.avatarAlt ? pickLocalized(a.avatarAlt, lang, a.fullName) : a.fullName,
+      expertise: Array.isArray(a.expertise) ? a.expertise.filter(Boolean) : undefined,
+    };
+  };
 
   const mapDoc = (d: any, fallback?: ArticleItem): ArticleItem => {
     const slug = d?.slug?.current || fallback?.slug || "article";
@@ -686,26 +783,109 @@ export async function getArticles(lang: LangCode): Promise<ArticleItem[]> {
       : pickLocalized(d.statusBadge, lang, fallback?.badge || "");
     const outline = Array.isArray(d.outline) && d.outline.length > 0
       ? d.outline.map((o: any) => (typeof o === "string" ? o : pickLocalized(o, lang, ""))).filter(Boolean)
-      : fallback?.outline || [];
+      : [];
+    const bodyBlocks = Array.isArray(d.bodyResolved) && d.bodyResolved.length > 0 ? d.bodyResolved : undefined;
     const bodyParagraphs = portableTextToParagraphs(d.body);
+    const faqs = Array.isArray(d.faqs)
+      ? d.faqs
+          .filter((f: any) => f && f.question && f.answer)
+          .map((f: any) => ({ question: String(f.question), answer: String(f.answer) }))
+      : undefined;
+    const references = Array.isArray(d.references)
+      ? d.references
+          .filter((r: any) => r && r.title)
+          .map((r: any) => ({
+            title: String(r.title),
+            publisher: r.publisher ? String(r.publisher) : undefined,
+            url: r.url ? String(r.url) : undefined,
+          }))
+      : undefined;
+    const readingTimeMinutes =
+      typeof d.readingTimeMinutes === "number" && d.readingTimeMinutes > 0
+        ? Math.round(d.readingTimeMinutes)
+        : estimateReadingTime(bodyBlocks || [], [
+            summary,
+            d.executiveSummary || "",
+            ...(Array.isArray(d.keyTakeaways) ? d.keyTakeaways : []),
+            ...(faqs ? faqs.map((f: any) => `${f.question} ${f.answer}`) : []),
+          ]);
     const gid = d.translationGroupId || fallback?.translationGroupId || slug;
 
     return {
       slug,
       category,
+      categorySlug: d.categorySlug || undefined,
+      categoryOrder: typeof d.categoryOrder === "number" ? d.categoryOrder : 999,
       title,
       summary,
       badge,
+      featured: Boolean(d.featured),
+      readingTimeMinutes,
+      executiveSummary: d.executiveSummary ? String(d.executiveSummary) : undefined,
+      keyTakeaways: Array.isArray(d.keyTakeaways) && d.keyTakeaways.length > 0 ? d.keyTakeaways.filter(Boolean) : undefined,
       outline,
+      bodyBlocks,
       bodyParagraphs: bodyParagraphs.length > 0 ? bodyParagraphs : undefined,
+      faqs: faqs && faqs.length > 0 ? faqs : undefined,
+      references: references && references.length > 0 ? references : undefined,
+      author: mapAuthor(d.authorRef),
+      technicalReviewer: mapAuthor(d.reviewerRef),
+      relatedArticles: Array.isArray(d.relatedArticlesRef)
+        ? d.relatedArticlesRef
+            .filter((r: any) => r && r.slug && (!r.language || r.language === lang))
+            .map((r: any) => ({
+              slug: r.slug,
+              title: String(r.title || r.slug),
+              category: r.categoryName ? pickLocalized(r.categoryName, lang, "") : undefined,
+              imageUrl: r.imageUrl || undefined,
+              readingTimeMinutes: typeof r.readingTimeMinutes === "number" ? r.readingTimeMinutes : undefined,
+            }))
+        : undefined,
+      relatedProducts: Array.isArray(d.relatedProductsRef)
+        ? d.relatedProductsRef
+            .filter((r: any) => r && r.slug)
+            .map((r: any) => ({
+              slug: r.slug,
+              code: r.code || "",
+              name: pickLocalized(r.name, lang, r.slug),
+              stage: pickLocalized(r.stage, lang, ""),
+              imageUrl: r.imageUrl || undefined,
+            }))
+        : undefined,
+      relatedSolutions: Array.isArray(d.relatedSolutionsRef)
+        ? d.relatedSolutionsRef
+            .filter((r: any) => r && r.slug)
+            .map((r: any) => ({
+              slug: r.slug,
+              name: pickLocalized(r.name, lang, r.slug),
+              latin: r.latin || "",
+              imageUrl: r.imageUrl || undefined,
+            }))
+        : undefined,
+      cta: d.cta
+        ? {
+            enabled: d.cta.enabled !== false,
+            heading: d.cta.heading || undefined,
+            description: d.cta.description || undefined,
+            buttonText: d.cta.buttonText || undefined,
+            destination: d.cta.destination || undefined,
+            prefillProduct: d.cta.prefillProduct || undefined,
+            prefillType: d.cta.prefillType || undefined,
+          }
+        : { enabled: true },
       imageUrl: d.imageUrl || undefined,
-      imageAlt: d.imageAlt ? pickLocalized(d.imageAlt, lang, title) : title,
+      imageAlt: d.featuredImageAlt
+        ? String(d.featuredImageAlt)
+        : d.imageAlt
+          ? pickLocalized(d.imageAlt, lang, title)
+          : title,
       translationGroupId: gid,
       publishedAt: d.publishedAt || undefined,
-      updatedAt: d._updatedAt || d.publishedAt || undefined,
+      updatedAt: d.updatedAt || d._updatedAt || d.publishedAt || undefined,
       alternates: groupAlternates.get(gid),
-      ogImageUrl: d.imageUrl || undefined,
-      noindex: Boolean(d.seo?.noindex),
+      ogImageUrl: d.ogImageUrl || d.imageUrl || undefined,
+      canonicalUrl: d.canonicalUrl ? String(d.canonicalUrl) : undefined,
+      noindex: Boolean(d.noindex || d.seo?.noindex),
       seoTitle: isDocLevel
         ? String(d.seoTitle || fallback?.seoTitle || `${title} | LUFU`)
         : pickLocalized(d.seoTitle, lang, fallback?.seoTitle || `${title} | LUFU`),
@@ -715,7 +895,6 @@ export async function getArticles(lang: LangCode): Promise<ArticleItem[]> {
     };
   };
 
-  // Sanity is the Single Source of Truth when published documents exist
   const localBySlug = new Map(local.map((i) => [i.slug, i]));
   return langDocs
     .filter((d: any) => Boolean(d?.slug?.current))

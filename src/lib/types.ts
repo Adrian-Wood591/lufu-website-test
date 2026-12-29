@@ -188,14 +188,48 @@ export interface SystemItem {
   note: string;
 }
 
+export interface AuthorProfileItem {
+  fullName: string;
+  role?: string;
+  bio?: string;
+  avatarUrl?: string;
+  avatarAlt?: string;
+  expertise?: string[];
+}
+
+export interface ArticleCtaConfig {
+  enabled: boolean;
+  heading?: string;
+  description?: string;
+  buttonText?: string;
+  destination?: string;
+  prefillProduct?: string;
+  prefillType?: string;
+}
+
 export interface ArticleItem {
   slug: string;
   category: string;
+  categorySlug?: string;
+  categoryOrder?: number;
   title: string;
   summary: string;
   badge: string;
+  featured?: boolean;
+  readingTimeMinutes?: number;
+  executiveSummary?: string;
+  keyTakeaways?: string[];
   outline: string[];
+  bodyBlocks?: any[];
   bodyParagraphs?: string[];
+  faqs?: { question: string; answer: string }[];
+  references?: { title: string; publisher?: string; url?: string }[];
+  author?: AuthorProfileItem;
+  technicalReviewer?: AuthorProfileItem;
+  relatedArticles?: { slug: string; title: string; category?: string; imageUrl?: string; readingTimeMinutes?: number }[];
+  relatedProducts?: { slug: string; name: string; code?: string; stage?: string; imageUrl?: string }[];
+  relatedSolutions?: { slug: string; name: string; latin?: string; imageUrl?: string }[];
+  cta?: ArticleCtaConfig;
   imageUrl?: string;
   imageAlt?: string;
   translationGroupId?: string;
@@ -203,6 +237,7 @@ export interface ArticleItem {
   updatedAt?: string;
   alternates?: Partial<Record<string, string>>;
   ogImageUrl?: string;
+  canonicalUrl?: string;
   noindex?: boolean;
   seoTitle: string;
   seoDesc: string;

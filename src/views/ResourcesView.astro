@@ -12,6 +12,121 @@ const [articles, resources, cms] = await Promise.all([
   getResources(lang),
   getListingPage(lang, "resourcesPage"),
 ]);
+
+interface ResourcesUiCopy {
+  heading: string;
+  lead: string;
+  allLabel: string;
+  readArticle: string;
+  minRead: string;
+  loadMore: string;
+  downloadsHeading: string;
+  curatingTitle: string;
+  curatingDesc: string;
+  browseFaqs: string;
+  browseProducts: string;
+  browseSolutions: string;
+}
+
+const RES_COPY: Record<LangCode, ResourcesUiCopy> = {
+  en: {
+    heading: "Resources",
+    lead: "Practical insights into mushroom cultivation, equipment selection, factory planning, and commercial production.",
+    allLabel: "All Articles",
+    readArticle: "Read Article",
+    minRead: "min read",
+    loadMore: "Load More Articles",
+    downloadsHeading: "Technical Brochures & Videos",
+    curatingTitle: "Technical Knowledge Center",
+    curatingDesc:
+      "We publish verified technical articles on factory planning, equipment selection, and cultivation technology progressively. In the meantime, explore our FAQs, equipment catalog, and variety solutions.",
+    browseFaqs: "Explore FAQs",
+    browseProducts: "Browse Equipment",
+    browseSolutions: "Solutions by Variety",
+  },
+  th: {
+    heading: "Resources",
+    lead: "ข้อมูลเชิงลึกที่ใช้งานได้จริงด้านการเพาะเห็ด การเลือกเครื่องจักร การวางแผนโรงงาน และการผลิตเชิงพาณิชย์",
+    allLabel: "บทความทั้งหมด",
+    readArticle: "อ่านบทความ",
+    minRead: "นาที",
+    loadMore: "โหลดบทความเพิ่มเติม",
+    downloadsHeading: "เอกสารเทคนิคและวิดีโอ",
+    curatingTitle: "ศูนย์ความรู้ทางเทคนิค (Knowledge Center)",
+    curatingDesc:
+      "เรากำลังทยอยเผยแพร่บทความทางเทคนิคด้านการวางแผนโรงงาน การเลือกเครื่องจักร และเทคโนโลยีการเพาะปลูก ในระหว่างนี้คุณสามารถดูคำถามที่พบบ่อย แคตตาล็อกเครื่องจักร และโซลูชันตามสายพันธุ์เห็ดได้",
+    browseFaqs: "ดูคำถามที่พบบ่อย (FAQs)",
+    browseProducts: "ดูเครื่องจักรทั้งหมด",
+    browseSolutions: "โซลูชันตามสายพันธุ์เห็ด",
+  },
+  hi: {
+    heading: "Resources",
+    lead: "मशरूम की खेती, उपकरण चयन, फैक्ट्री प्लानिंग और व्यावसायिक उत्पादन पर व्यावहारिक जानकारी।",
+    allLabel: "सभी लेख",
+    readArticle: "लेख पढ़ें",
+    minRead: "मिनट",
+    loadMore: "और लेख लोड करें",
+    downloadsHeading: "तकनीकी ब्रोशर और वीडियो",
+    curatingTitle: "तकनीकी ज्ञान केंद्र (Knowledge Center)",
+    curatingDesc:
+      "हम फैक्ट्री प्लानिंग, उपकरण चयन और खेती तकनीक पर सत्यापित तकनीकी लेख क्रमशः प्रकाशित कर रहे हैं। इस बीच आप हमारे सामान्य प्रश्न (FAQs), उपकरण कैटलॉग और किस्म-आधारित समाधान देख सकते हैं।",
+    browseFaqs: "सामान्य प्रश्न (FAQs)",
+    browseProducts: "उपकरण देखें",
+    browseSolutions: "किस्म के अनुसार समाधान",
+  },
+  vi: {
+    heading: "Resources",
+    lead: "Kiến thức thực tiễn về canh tác nấm, chọn thiết bị, quy hoạch nhà máy và sản xuất thương mại.",
+    allLabel: "Tất cả bài viết",
+    readArticle: "Đọc bài viết",
+    minRead: "phút đọc",
+    loadMore: "Xem thêm bài viết",
+    downloadsHeading: "Tài liệu kỹ thuật & Video",
+    curatingTitle: "Trung tâm kiến thức kỹ thuật",
+    curatingDesc:
+      "Chúng tôi đang lần lượt xuất bản các bài viết chuyên sâu về quy hoạch nhà máy, chọn thiết bị và công nghệ canh tác. Trong thời gian này, bạn có thể tham khảo mục Câu hỏi thường gặp (FAQs), danh mục thiết bị và giải pháp theo giống nấm.",
+    browseFaqs: "Xem Câu hỏi thường gặp",
+    browseProducts: "Xem danh mục thiết bị",
+    browseSolutions: "Giải pháp theo giống nấm",
+  },
+  es: {
+    heading: "Resources",
+    lead: "Información práctica sobre cultivo de hongos, selección de equipos, planificación de plantas y producción comercial.",
+    allLabel: "Todos los artículos",
+    readArticle: "Leer artículo",
+    minRead: "min de lectura",
+    loadMore: "Cargar más artículos",
+    downloadsHeading: "Folletos Técnicos y Videos",
+    curatingTitle: "Centro de Conocimiento Técnico",
+    curatingDesc:
+      "Publicamos progresivamente artículos técnicos verificados sobre planificación de plantas, selección de equipos y tecnología de cultivo. Mientras tanto, explore nuestras preguntas frecuentes, catálogo de maquinaria y soluciones por variedad.",
+    browseFaqs: "Explorar FAQs",
+    browseProducts: "Ver Equipos",
+    browseSolutions: "Soluciones por Variedad",
+  },
+};
+
+const copy = RES_COPY[lang];
+const PAGE_SIZE = 9;
+
+// Dynamic category tabs populated strictly from published articles (never show empty categories)
+type CatTab = { slug: string; name: string; order: number; count: number };
+const catMap = new Map<string, CatTab>();
+for (const art of articles) {
+  if (!art.categorySlug || !art.category) continue;
+  const ex = catMap.get(art.categorySlug);
+  if (ex) ex.count += 1;
+  else catMap.set(art.categorySlug, { slug: art.categorySlug, name: art.category, order: art.categoryOrder ?? 999, count: 1 });
+}
+const activeCategories = Array.from(catMap.values()).sort((a, b) => a.order - b.order);
+const showCategoryFilter = articles.length >= 2 && activeCategories.length >= 2;
+
+const formatDate = (iso?: string) => {
+  if (!iso) return "";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  return d.toLocaleDateString(lang === "en" ? "en-US" : lang, { year: "numeric", month: "short", day: "numeric" });
+};
 ---
 <BaseLayout
   lang={lang}
@@ -23,44 +138,111 @@ const [articles, resources, cms] = await Promise.all([
   activeNav="resources"
   breadcrumbs={[{ name: t.nav.home, path: "/" }, { name: t.nav.resources, path: "/resources/" }]}
 >
-  <section class="page-hero">
+  <section class="page-hero rs-hero">
     <div class="wrap">
       <nav class="crumbs" aria-label="Breadcrumb">
-        <a href={localePath(lang, "/")}>{t.nav.home}</a><span class="sep">/</span><span class="cur" aria-current="page">{t.nav.resources}</span>
+        <a href={localePath(lang, "/")}>{t.nav.home}</a>
+        <span class="sep">/</span>
+        <span class="cur" aria-current="page">{t.nav.resources}</span>
       </nav>
-      <span class="sec-tag">{cms?.tag || t.resourcesUi.tag}</span>
-      <h1>{cms?.heading || t.resourcesUi.h2}</h1>
-      <p class="ph-desc">{cms?.lead || t.resourcesUi.lead}</p>
+      <h1>{cms?.heading || copy.heading}</h1>
+      <p class="ph-desc">{cms?.lead || copy.lead}</p>
     </div>
   </section>
 
-  <section>
+  <section class="rs-sec">
     <div class="wrap">
-      <div class="resources">
-        {articles.map((art) => (
-          <article class="resource">
-            <span class="r-cat">{art.category}</span>
-            <h3>{art.title}</h3>
-            <p>{art.summary}</p>
-            <a class="r-link" href={localePath(lang, `/resources/${art.slug}/`)}>{t.resourcesUi.viewOutline} <span aria-hidden="true">→</span></a>
-            <span class="r-badge">{art.badge}</span>
-          </article>
-        ))}
-      </div>
+      {articles.length > 0 ? (
+        <>
+          {showCategoryFilter && (
+            <div class="rs-filter" role="group" aria-label={copy.heading}>
+              <button type="button" class="rs-filter-btn is-active" data-rs-filter="all" aria-pressed="true">
+                <span>{copy.allLabel}</span>
+                <span class="rs-filter-cnt">{articles.length}</span>
+              </button>
+              {activeCategories.map((cat) => (
+                <button type="button" class="rs-filter-btn" data-rs-filter={cat.slug} aria-pressed="false">
+                  <span>{cat.name}</span>
+                  <span class="rs-filter-cnt">{cat.count}</span>
+                </button>
+              ))}
+            </div>
+          )}
+
+          <div class="rs-grid" id="resourcesGrid">
+            {articles.map((art, idx) => (
+              <article
+                class="rs-card"
+                data-rs-cat={art.categorySlug || "general"}
+                hidden={idx >= PAGE_SIZE}
+              >
+                {art.imageUrl && (
+                  <a class="rs-img" href={localePath(lang, `/resources/${art.slug}/`)} aria-label={art.title}>
+                    <img
+                      src={`${art.imageUrl}?auto=format&w=800&q=82`}
+                      alt={art.imageAlt || art.title}
+                      loading="lazy"
+                    />
+                  </a>
+                )}
+                <div class="rs-body">
+                  {art.category && <span class="rs-cat">{art.category}</span>}
+                  <h2>
+                    <a href={localePath(lang, `/resources/${art.slug}/`)}>{art.title}</a>
+                  </h2>
+                  {art.summary && <p class="rs-excerpt">{art.summary}</p>}
+                  <div class="rs-meta">
+                    {art.publishedAt && <time datetime={art.publishedAt}>{formatDate(art.publishedAt)}</time>}
+                    {art.publishedAt && art.readingTimeMinutes && <span aria-hidden="true">·</span>}
+                    {art.readingTimeMinutes && <span>{art.readingTimeMinutes} {copy.minRead}</span>}
+                  </div>
+                  <a class="rs-read" href={localePath(lang, `/resources/${art.slug}/`)}>
+                    <span>{copy.readArticle}</span>
+                    <span aria-hidden="true">→</span>
+                  </a>
+                </div>
+              </article>
+            ))}
+          </div>
+
+          {articles.length > PAGE_SIZE && (
+            <div class="rs-more-wrap">
+              <button type="button" class="btn btn-outline rs-more-btn" id="rsLoadMore" data-page-size={PAGE_SIZE}>
+                {copy.loadMore}
+              </button>
+            </div>
+          )}
+        </>
+      ) : (
+        <div class="rs-hub">
+          <h2>{copy.curatingTitle}</h2>
+          <p>{copy.curatingDesc}</p>
+          <div class="rs-hub-actions">
+            <a class="btn btn-green" href={localePath(lang, "/faqs/")}>{copy.browseFaqs} →</a>
+            <a class="btn btn-outline" href={localePath(lang, "/products/")}>{copy.browseProducts}</a>
+            <a class="btn btn-outline" href={localePath(lang, "/solutions/")}>{copy.browseSolutions}</a>
+          </div>
+        </div>
+      )}
 
       {resources.length > 0 && (
-        <div style="margin-top:48px">
-          <div class="resources">
+        <div class="rs-downloads">
+          <h2 class="rs-sub-h2">{copy.downloadsHeading}</h2>
+          <div class="rs-dl-grid">
             {resources.map((res) => (
-              <article class="resource">
-                <span class="r-cat">{res.resourceType === "video" ? "Video" : "PDF / Brochure"}</span>
+              <article class="rs-dl-card">
+                <span class="rs-cat">{res.resourceType === "video" ? "Video" : "PDF / Technical Sheet"}</span>
                 <h3>{res.title}</h3>
                 {res.summary && <p>{res.summary}</p>}
                 {res.fileUrl && (
-                  <a class="r-link" href={res.fileUrl} target="_blank" rel="noopener noreferrer">Download PDF <span aria-hidden="true">↓</span></a>
+                  <a class="rs-read" href={res.fileUrl} target="_blank" rel="noopener noreferrer">
+                    Download PDF <span aria-hidden="true">↓</span>
+                  </a>
                 )}
                 {res.videoUrl && (
-                  <a class="r-link" href={res.videoUrl} target="_blank" rel="noopener noreferrer">Watch Video <span aria-hidden="true">→</span></a>
+                  <a class="rs-read" href={res.videoUrl} target="_blank" rel="noopener noreferrer">
+                    Watch Video <span aria-hidden="true">→</span>
+                  </a>
                 )}
               </article>
             ))}
@@ -70,3 +252,296 @@ const [articles, resources, cms] = await Promise.all([
     </div>
   </section>
 </BaseLayout>
+
+<style>
+  .rs-hero {
+    padding-top: clamp(32px, 4vw, 52px);
+    padding-bottom: clamp(36px, 4.5vw, 56px);
+  }
+  .rs-sec {
+    padding: clamp(40px, 5vw, 64px) 0 clamp(56px, 6vw, 84px);
+  }
+  .rs-filter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 28px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid rgba(70, 89, 71, 0.14);
+  }
+  .rs-filter-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border-radius: 6px;
+    border: 1px solid rgba(70, 89, 71, 0.2);
+    background: #ffffff;
+    color: #2f3d30;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+  }
+  .rs-filter-btn:hover {
+    border-color: #465947;
+    background: #f4f7f4;
+  }
+  .rs-filter-btn.is-active {
+    background: #465947;
+    border-color: #465947;
+    color: #ffffff;
+  }
+  .rs-filter-cnt {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 700;
+    background: rgba(70, 89, 71, 0.1);
+    color: #465947;
+  }
+  .rs-filter-btn.is-active .rs-filter-cnt {
+    background: rgba(255, 255, 255, 0.22);
+    color: #ffffff;
+  }
+
+  .rs-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+  .rs-card {
+    display: flex;
+    flex-direction: column;
+    background: #ffffff;
+    border: 1px solid rgba(70, 89, 71, 0.15);
+    border-radius: 12px;
+    overflow: hidden;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease;
+  }
+  .rs-card:hover {
+    border-color: #465947;
+    box-shadow: 0 10px 26px rgba(24, 38, 26, 0.08);
+  }
+  .rs-card[hidden] {
+    display: none !important;
+  }
+  .rs-img {
+    display: block;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    background: #edf2ed;
+  }
+  .rs-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.3s ease;
+  }
+  .rs-card:hover .rs-img img {
+    transform: scale(1.03);
+  }
+  .rs-body {
+    padding: 20px 22px 22px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: 10px;
+  }
+  .rs-cat {
+    align-self: flex-start;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #465947;
+    background: #eef4ee;
+    padding: 3px 9px;
+    border-radius: 4px;
+  }
+  .rs-body h2 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.35;
+    color: var(--green-950);
+  }
+  .rs-body h2 a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .rs-body h2 a:hover {
+    color: #465947;
+  }
+  .rs-excerpt {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.65;
+    color: #495d52;
+    flex: 1;
+  }
+  .rs-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12.5px;
+    color: #5f7166;
+    padding-top: 8px;
+    border-top: 1px solid rgba(70, 89, 71, 0.1);
+  }
+  .rs-read {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #465947;
+    text-decoration: none;
+  }
+  .rs-read:hover {
+    text-decoration: underline;
+  }
+
+  .rs-more-wrap {
+    margin-top: 32px;
+    text-align: center;
+  }
+  .rs-more-btn[hidden] {
+    display: none !important;
+  }
+
+  .rs-hub {
+    padding: clamp(28px, 4vw, 44px);
+    border-radius: 14px;
+    background: #f6faf6;
+    border: 1px solid rgba(70, 89, 71, 0.16);
+  }
+  .rs-hub h2 {
+    margin: 0 0 10px;
+    font-size: clamp(20px, 2.2vw, 26px);
+    color: var(--green-950);
+  }
+  .rs-hub p {
+    margin: 0 0 22px;
+    max-width: 68ch;
+    font-size: 15px;
+    line-height: 1.7;
+    color: #495d52;
+  }
+  .rs-hub-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .rs-downloads {
+    margin-top: 48px;
+    padding-top: 36px;
+    border-top: 1px solid rgba(70, 89, 71, 0.14);
+  }
+  .rs-sub-h2 {
+    margin: 0 0 20px;
+    font-size: 22px;
+    color: var(--green-950);
+  }
+  .rs-dl-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+  .rs-dl-card {
+    padding: 20px 22px;
+    border-radius: 12px;
+    background: #ffffff;
+    border: 1px solid rgba(70, 89, 71, 0.14);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .rs-dl-card h3 {
+    margin: 0;
+    font-size: 16.5px;
+    color: var(--green-950);
+  }
+  .rs-dl-card p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.6;
+    color: #495d52;
+    flex: 1;
+  }
+
+  @media (max-width: 960px) {
+    .rs-grid,
+    .rs-dl-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (max-width: 640px) {
+    .rs-grid,
+    .rs-dl-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script>
+  const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-rs-filter]"));
+  const cards = Array.from(document.querySelectorAll<HTMLElement>("#resourcesGrid .rs-card"));
+  const loadMoreBtn = document.getElementById("rsLoadMore") as HTMLButtonElement | null;
+  const pageSize = Number(loadMoreBtn?.dataset.pageSize || 9);
+
+  if (cards.length > 0) {
+    let currentCat = "all";
+    let visibleLimit = pageSize;
+
+    const render = () => {
+      let shown = 0;
+      let matchedTotal = 0;
+      for (const card of cards) {
+        const match = currentCat === "all" || card.dataset.rsCat === currentCat;
+        if (!match) {
+          card.hidden = true;
+          continue;
+        }
+        matchedTotal += 1;
+        if (shown < visibleLimit) {
+          card.hidden = false;
+          shown += 1;
+        } else {
+          card.hidden = true;
+        }
+      }
+      if (loadMoreBtn) {
+        loadMoreBtn.hidden = shown >= matchedTotal;
+      }
+    };
+
+    buttons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        currentCat = btn.dataset.rsFilter || "all";
+        visibleLimit = pageSize;
+        buttons.forEach((b) => {
+          const active = (b.dataset.rsFilter || "all") === currentCat;
+          b.classList.toggle("is-active", active);
+          b.setAttribute("aria-pressed", active ? "true" : "false");
+        });
+        render();
+      });
+    });
+
+    loadMoreBtn?.addEventListener("click", () => {
+      visibleLimit += pageSize;
+      render();
+    });
+
+    render();
+  }
+</script>

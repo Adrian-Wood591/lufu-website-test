@@ -17,6 +17,7 @@ export interface Props {
   ogImage?: string;
   alternates?: Partial<Record<string, string>>;
   langSwitchFallback?: string;
+  canonicalUrlOverride?: string;
 }
 
 const {
@@ -31,6 +32,7 @@ const {
   ogImage,
   alternates,
   langSwitchFallback,
+  canonicalUrlOverride,
 } = Astro.props;
 
 const langMeta = getLangMeta(lang);
@@ -42,7 +44,7 @@ const siteUrl = hasValidSiteUrl ? rawSiteUrl : "";
 const isTestEnv = !hasValidSiteUrl || /\.workers\.dev$/i.test(new URL(siteUrl).hostname) || import.meta.env.PUBLIC_NOINDEX === "true";
 const effectiveNoindex = Boolean(noindex || isTestEnv);
 const localizedUrl = (l: LangCode, p: string) => (siteUrl ? `${siteUrl}${localePath(l, p)}` : localePath(l, p));
-const canonicalUrl = localizedUrl(lang, routePath);
+const canonicalUrl = canonicalUrlOverride || localizedUrl(lang, routePath);
 const gscVerification = import.meta.env.PUBLIC_GSC_VERIFICATION || "";
 const ga4Id = settings.ga4MeasurementId || import.meta.env.PUBLIC_GA4_ID || "";
 

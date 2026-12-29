@@ -47,7 +47,7 @@ export const structure: StructureResolver = (S) =>
         .id("projects-cases")
         .title("3. Projects & Cases · 客户项目与案例"),
 
-      // 4. Knowledge Center
+      // 4. Knowledge Center & Resources
       S.listItem()
         .id("knowledge-center-group")
         .title("4. Knowledge Center · 知识中心")
@@ -56,15 +56,38 @@ export const structure: StructureResolver = (S) =>
             .id("knowledge-center-list")
             .title("Knowledge Center · 知识中心")
             .items([
+              S.documentTypeListItem("article")
+                .id("articles-all")
+                .title("All Articles · 全部文章"),
+              S.listItem()
+                .id("articles-drafts")
+                .title("Draft Articles · 草稿文章（未公开）")
+                .child(
+                  S.documentList()
+                    .id("articles-drafts-list")
+                    .title("Draft Articles · 草稿文章")
+                    .schemaType("article")
+                    .filter('_type == "article" && _id in path("drafts.**")')
+                ),
+              S.listItem()
+                .id("articles-published")
+                .title("Published Articles · 已发布文章")
+                .child(
+                  S.documentList()
+                    .id("articles-published-list")
+                    .title("Published Articles · 已发布文章")
+                    .schemaType("article")
+                    .filter('_type == "article" && !(_id in path("drafts.**"))')
+                ),
               S.listItem()
                 .id("articles-by-language-group")
-                .title("行业文章（按语种分组）")
+                .title("By Language · 按语种查看文章")
                 .child(
                   S.list()
                     .id("articles-by-language-list")
                     .title("按语种管理文章")
-                    .items([
-                      ...CORE_LANG_FIELDS.map((lang) =>
+                    .items(
+                      CORE_LANG_FIELDS.map((lang) =>
                         S.listItem()
                           .id(`articles-lang-${lang.name}`)
                           .title(`文章 · ${lang.title}`)
@@ -76,19 +99,20 @@ export const structure: StructureResolver = (S) =>
                               .filter('_type == "article" && language == $lang')
                               .params({ lang: lang.name })
                           )
-                      ),
-                      S.divider(),
-                      S.documentTypeListItem("article")
-                        .id("articles-all")
-                        .title("全部行业文章 (All Languages)"),
-                    ])
+                      )
+                    )
                 ),
+              S.divider(),
               S.documentTypeListItem("articleCategory")
                 .id("article-categories")
-                .title("文章分类 (Article Categories)"),
+                .title("Categories · 文章分类"),
+              S.documentTypeListItem("authorProfile")
+                .id("authors-reviewers")
+                .title("Authors & Reviewers · 作者与技术审核人"),
+              S.divider(),
               S.documentTypeListItem("faq")
                 .id("faqs")
-                .title("常见问题 (FAQ)"),
+                .title("FAQs · 全站常见问题"),
             ])
         ),
 

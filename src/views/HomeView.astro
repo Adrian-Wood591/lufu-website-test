@@ -411,27 +411,29 @@ const faqSchema = {
     </div>
   </section>
 
-  <!-- 08 Resources -->
-  <section class="alt" id="resources">
-    <div class="wrap">
-      <div class="sec-head">
-        <span class="sec-tag">{t.resourcesUi.tag}</span>
-        <h2>{t.resourcesUi.h2}</h2>
-        <p>{t.resourcesUi.lead}</p>
+  <!-- 08 Resources (conditionally hidden when no published articles exist) -->
+  {articles.length > 0 && (
+    <section class="alt" id="resources">
+      <div class="wrap">
+        <div class="sec-head">
+          <span class="sec-tag">{t.resourcesUi.tag}</span>
+          <h2>{t.resourcesUi.h2}</h2>
+          <p>{t.resourcesUi.lead}</p>
+        </div>
+        <div class="resources">
+          {articles.map((art) => (
+            <article class="resource">
+              <span class="r-cat">{art.category}</span>
+              <h3>{art.title}</h3>
+              <p>{art.summary}</p>
+              <a class="r-link" href={localePath(lang, `/resources/${art.slug}/`)}>{t.resourcesUi.viewOutline} <span aria-hidden="true">→</span></a>
+              {art.badge && <span class="r-badge">{art.badge}</span>}
+            </article>
+          ))}
+        </div>
       </div>
-      <div class="resources">
-        {articles.map((art) => (
-          <article class="resource">
-            <span class="r-cat">{art.category}</span>
-            <h3>{art.title}</h3>
-            <p>{art.summary}</p>
-            <a class="r-link" href={localePath(lang, `/resources/${art.slug}/`)}>{t.resourcesUi.viewOutline} <span aria-hidden="true">→</span></a>
-            <span class="r-badge">{art.badge}</span>
-          </article>
-        ))}
-      </div>
-    </div>
-  </section>
+    </section>
+  )}
 
   <!-- 09 FAQ -->
   <section id="faq">

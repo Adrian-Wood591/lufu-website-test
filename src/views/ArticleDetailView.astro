@@ -2,23 +2,180 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { localePath, type LangCode } from "../lib/i18n";
 import { LOCALES } from "../lib/content";
+import { renderPortableText } from "../lib/portableText";
 import type { ArticleItem } from "../lib/types";
 
 export interface Props { lang: LangCode; article: ArticleItem; }
 const { lang, article } = Astro.props;
 const t = LOCALES[lang];
 
+const { html: bodyHtml, toc } = renderPortableText(article.bodyBlocks, lang);
+const showToc = toc.length >= 3;
+
+interface ArtUi {
+  published: string;
+  updated: string;
+  minRead: string;
+  author: string;
+  reviewer: string;
+  summaryTitle: string;
+  tocTitle: string;
+  faqTitle: string;
+  referencesTitle: string;
+  relatedArticles: string;
+  relatedProducts: string;
+  relatedSolutions: string;
+  defaultCtaHeading: string;
+  defaultCtaDesc: string;
+  defaultCtaBtn: string;
+}
+
+const ART_UI: Record<LangCode, ArtUi> = {
+  en: {
+    published: "Published",
+    updated: "Updated",
+    minRead: "min read",
+    author: "Author",
+    reviewer: "Technical Reviewer",
+    summaryTitle: "Executive Summary & Key Takeaways",
+    tocTitle: "On This Page",
+    faqTitle: "Frequently Asked Questions",
+    referencesTitle: "References & Sources",
+    relatedArticles: "Related Articles",
+    relatedProducts: "Related Equipment",
+    relatedSolutions: "Related Cultivation Solutions",
+    defaultCtaHeading: "Planning a Commercial Mushroom Project?",
+    defaultCtaDesc: "Share your target mushroom variety, daily capacity, and facility conditions for practical equipment recommendations.",
+    defaultCtaBtn: "Request Technical Consultation",
+  },
+  th: {
+    published: "เผยแพร่เมื่อ",
+    updated: "อัปเดตล่าสุด",
+    minRead: "นาที",
+    author: "ผู้เขียน",
+    reviewer: "ผู้ตรวจสอบด้านเทคนิค",
+    summaryTitle: "สรุปสาระสำคัญ (Executive Summary)",
+    tocTitle: "สารบัญบทความ",
+    faqTitle: "คำถามที่พบบ่อย",
+    referencesTitle: "เอกสารอ้างอิงและแหล่งข้อมูล",
+    relatedArticles: "บทความที่เกี่ยวข้อง",
+    relatedProducts: "เครื่องจักรที่เกี่ยวข้อง",
+    relatedSolutions: "โซลูชันตามสายพันธุ์ที่เกี่ยวข้อง",
+    defaultCtaHeading: "กำลังวางแผนโครงการฟาร์มเห็ดเชิงพาณิชย์?",
+    defaultCtaDesc: "แจ้งสายพันธุ์เห็ด กำลังการผลิตต่อวัน และสภาพพื้นที่ของคุณเพื่อรับคำแนะนำเครื่องจักรที่เหมาะสม",
+    defaultCtaBtn: "ปรึกษาทีมวิศวกร",
+  },
+  hi: {
+    published: "प्रकाशित",
+    updated: "अद्यतन",
+    minRead: "मिनट",
+    author: "लेखक",
+    reviewer: "तकनीकी समीक्षक",
+    summaryTitle: "मुख्य सारांश (Executive Summary)",
+    tocTitle: "इस पृष्ठ पर",
+    faqTitle: "अक्सर पूछे जाने वाले प्रश्न",
+    referencesTitle: "संदर्भ और स्रोत",
+    relatedArticles: "संबंधित लेख",
+    relatedProducts: "संबंधित उपकरण",
+    relatedSolutions: "संबंधित खेती समाधान",
+    defaultCtaHeading: "क्या आप व्यावसायिक मशरूम प्रोजेक्ट की योजना बना रहे हैं?",
+    defaultCtaDesc: "व्यावहारिक उपकरण सुझावों के लिए अपनी मशरूम किस्म, दैनिक क्षमता और सुविधा विवरण साझा करें।",
+    defaultCtaBtn: "तकनीकी परामर्श लें",
+  },
+  vi: {
+    published: "Xuất bản",
+    updated: "Cập nhật",
+    minRead: "phút đọc",
+    author: "Tác giả",
+    reviewer: "Thẩm định kỹ thuật",
+    summaryTitle: "Tóm tắt nội dung chính",
+    tocTitle: "Mục lục bài viết",
+    faqTitle: "Câu hỏi thường gặp",
+    referencesTitle: "Tài liệu tham khảo & Nguồn",
+    relatedArticles: "Bài viết liên quan",
+    relatedProducts: "Thiết bị liên quan",
+    relatedSolutions: "Giải pháp canh tác liên quan",
+    defaultCtaHeading: "Bạn đang lập kế hoạch cho dự án trồng nấm?",
+    defaultCtaDesc: "Chia sẻ giống nấm, công suất mục tiêu và mặt bằng xưởng để nhận tư vấn cấu hình phù hợp.",
+    defaultCtaBtn: "Nhận tư vấn kỹ thuật",
+  },
+  es: {
+    published: "Publicado",
+    updated: "Actualizado",
+    minRead: "min de lectura",
+    author: "Autor",
+    reviewer: "Revisor Técnico",
+    summaryTitle: "Resumen Ejecutivo y Puntos Clave",
+    tocTitle: "En esta página",
+    faqTitle: "Preguntas Frecuentes",
+    referencesTitle: "Referencias y Fuentes",
+    relatedArticles: "Artículos Relacionados",
+    relatedProducts: "Equipos Relacionados",
+    relatedSolutions: "Soluciones Relacionadas",
+    defaultCtaHeading: "¿Planifica un proyecto comercial de hongos?",
+    defaultCtaDesc: "Comparta su variedad, capacidad diaria y condiciones de planta para recibir recomendaciones técnicas.",
+    defaultCtaBtn: "Solicitar Consulta Técnica",
+  },
+};
+
+const ui = ART_UI[lang];
+
+const formatDate = (iso?: string) => {
+  if (!iso) return "";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  return d.toLocaleDateString(lang === "en" ? "en-US" : lang, { year: "numeric", month: "short", day: "numeric" });
+};
+
+const pubDateStr = formatDate(article.publishedAt);
+const updDateStr = formatDate(article.updatedAt);
+const showUpdated = Boolean(updDateStr && updDateStr !== pubDateStr);
+
+// Build CTA href with optional prefill params
+const ctaCfg = article.cta;
+const showCta = ctaCfg ? ctaCfg.enabled !== false : true;
+const ctaDestBase = ctaCfg?.destination?.startsWith("http")
+  ? ctaCfg.destination
+  : localePath(lang, ctaCfg?.destination || "/contact/");
+const ctaParams = new URLSearchParams();
+if (ctaCfg?.prefillProduct) ctaParams.set("product", ctaCfg.prefillProduct);
+if (ctaCfg?.prefillType) ctaParams.set("type", ctaCfg.prefillType);
+const ctaHref = ctaParams.toString() ? `${ctaDestBase}?${ctaParams.toString()}` : ctaDestBase;
+
+// Accurate structured data reflecting ONLY real visible content
 const articleSchema: Record<string, any> = {
+  "@context": "https://schema.org",
   "@type": "Article",
   headline: article.title,
-  description: article.summary,
+  description: article.seoDesc || article.summary,
   inLanguage: lang,
-  author: { "@type": "Organization", name: "LUFU" },
+  author: article.author?.fullName
+    ? {
+        "@type": "Person",
+        name: article.author.fullName,
+        ...(article.author.role ? { jobTitle: article.author.role } : {}),
+      }
+    : { "@type": "Organization", name: "LUFU" },
   publisher: { "@type": "Organization", name: "LUFU" },
   ...(article.publishedAt ? { datePublished: article.publishedAt } : {}),
   ...(article.updatedAt ? { dateModified: article.updatedAt } : {}),
   ...(article.imageUrl ? { image: `${article.imageUrl}?auto=format&w=1200&q=82` } : {}),
 };
+
+const extraSchemas: Record<string, any>[] = [articleSchema];
+if (article.faqs && article.faqs.length > 0) {
+  extraSchemas.push({
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: article.faqs.map((f) => ({
+      "@type": "Question",
+      name: f.question,
+      acceptedAnswer: { "@type": "Answer", text: f.answer },
+    })),
+  });
+}
+
+const hasExecSummary = Boolean(article.executiveSummary || (article.keyTakeaways && article.keyTakeaways.length > 0));
 ---
 <BaseLayout
   lang={lang}
@@ -26,6 +183,7 @@ const articleSchema: Record<string, any> = {
   title={article.seoTitle}
   description={article.seoDesc}
   ogImage={article.ogImageUrl || article.imageUrl}
+  canonicalUrlOverride={article.canonicalUrl}
   noindex={article.noindex}
   alternates={article.alternates}
   langSwitchFallback="/resources/"
@@ -35,51 +193,757 @@ const articleSchema: Record<string, any> = {
     { name: t.nav.resources, path: "/resources/" },
     { name: article.title, path: `/resources/${article.slug}/` },
   ]}
-  extraSchemas={[articleSchema]}
+  extraSchemas={extraSchemas}
 >
-  <section class="page-hero">
-    <div class="wrap">
-      <nav class="crumbs" aria-label="Breadcrumb">
-        <a href={localePath(lang, "/")}>{t.nav.home}</a><span class="sep">/</span>
-        <a href={localePath(lang, "/resources/")}>{t.nav.resources}</a><span class="sep">/</span>
-        <span class="cur" aria-current="page">{article.category}</span>
-      </nav>
-      <span class="sec-tag">{article.category}</span>
-      <h1>{article.title}</h1>
-      <p class="ph-desc">{article.summary}</p>
-    </div>
-  </section>
-
-  <section>
-    <div class="wrap legal-body">
-      <a class="back-link" href={localePath(lang, "/resources/")}>← {t.resourcesUi.backToResources}</a>
-      <div class="sys-panel" style="margin-top:16px">
-        {article.badge && <span class="r-badge" style="margin-top:0;margin-bottom:16px">{article.badge}</span>}
-        {article.imageUrl && (
-          <img
-            src={`${article.imageUrl}?auto=format&w=1200&q=84`}
-            alt={article.imageAlt || article.title}
-            loading="eager"
-            style="width:100%;max-height:420px;object-fit:cover;border-radius:14px;display:block;margin-bottom:22px;"
-          />
-        )}
-        {article.outline.length > 0 && (
+  <!-- Compact Breadcrumb Bar -->
+  <div class="ad-crumb-bar">
+    <div class="wrap ad-crumb-in">
+      <nav class="ad-crumbs" aria-label="Breadcrumb">
+        <a href={localePath(lang, "/")}>{t.nav.home}</a>
+        <span aria-hidden="true">/</span>
+        <a href={localePath(lang, "/resources/")}>{t.nav.resources}</a>
+        {article.category && (
           <>
-            <h2>{t.resourcesUi.outlineHeading}</h2>
-            <ul style="margin-top:16px;padding-left:20px;display:grid;gap:12px">
-              {article.outline.map((item) => <li>{item}</li>)}
-            </ul>
+            <span aria-hidden="true">/</span>
+            <span>{article.category}</span>
           </>
         )}
-        {article.bodyParagraphs && article.bodyParagraphs.length > 0 && (
-          <div style="margin-top:26px;display:grid;gap:14px;line-height:1.85;font-size:16px">
-            {article.bodyParagraphs.map((para) => <p>{para}</p>)}
+      </nav>
+      <a class="ad-back" href={localePath(lang, "/resources/")}>← {t.resourcesUi.backToResources}</a>
+    </div>
+  </div>
+
+  <article class="ad-article">
+    <!-- Header Metadata -->
+    <header class="ad-header">
+      <div class="wrap ad-narrow">
+        {article.category && <span class="ad-cat">{article.category}</span>}
+        <h1>{article.title}</h1>
+        {article.summary && <p class="ad-lead">{article.summary}</p>}
+
+        <div class="ad-meta-row">
+          {pubDateStr && (
+            <span>
+              <strong>{ui.published}:</strong> <time datetime={article.publishedAt}>{pubDateStr}</time>
+            </span>
+          )}
+          {showUpdated && (
+            <span>
+              <strong>{ui.updated}:</strong> <time datetime={article.updatedAt}>{updDateStr}</time>
+            </span>
+          )}
+          {article.readingTimeMinutes && (
+            <span>{article.readingTimeMinutes} {ui.minRead}</span>
+          )}
+        </div>
+
+        {(article.author || article.technicalReviewer) && (
+          <div class="ad-people">
+            {article.author && (
+              <div class="ad-person">
+                {article.author.avatarUrl && (
+                  <img
+                    src={`${article.author.avatarUrl}?auto=format&w=80&h=80&fit=crop&q=80`}
+                    alt={article.author.avatarAlt || article.author.fullName}
+                    width="40"
+                    height="40"
+                  />
+                )}
+                <div>
+                  <span class="ad-person-role">{ui.author}</span>
+                  <strong>{article.author.fullName}</strong>
+                  {article.author.role && <span class="ad-person-sub">{article.author.role}</span>}
+                </div>
+              </div>
+            )}
+            {article.technicalReviewer && (
+              <div class="ad-person">
+                {article.technicalReviewer.avatarUrl && (
+                  <img
+                    src={`${article.technicalReviewer.avatarUrl}?auto=format&w=80&h=80&fit=crop&q=80`}
+                    alt={article.technicalReviewer.avatarAlt || article.technicalReviewer.fullName}
+                    width="40"
+                    height="40"
+                  />
+                )}
+                <div>
+                  <span class="ad-person-role">{ui.reviewer}</span>
+                  <strong>{article.technicalReviewer.fullName}</strong>
+                  {article.technicalReviewer.role && <span class="ad-person-sub">{article.technicalReviewer.role}</span>}
+                </div>
+              </div>
+            )}
           </div>
         )}
-        <div style="margin-top:30px">
-          <a class="btn btn-amber" href={localePath(lang, "/contact/")}>{t.finalCta.btn} <span class="arr" aria-hidden="true">→</span></a>
+
+        {article.imageUrl && (
+          <figure class="ad-featured">
+            <img
+              src={`${article.imageUrl}?auto=format&w=1280&q=84`}
+              alt={article.imageAlt || article.title}
+              loading="eager"
+            />
+          </figure>
+        )}
+      </div>
+    </header>
+
+    <!-- Main Layout: Optional Sticky TOC + Article Body -->
+    <div class="wrap">
+      <div class={`ad-layout${showToc ? " has-toc" : ""}`}>
+        {showToc && (
+          <aside class="ad-toc" aria-label={ui.tocTitle}>
+            <div class="ad-toc-box">
+              <span class="ad-toc-title">{ui.tocTitle}</span>
+              <ol>
+                {toc.map((h) => (
+                  <li class={h.level === 3 ? "is-h3" : undefined}>
+                    <a href={`#${h.id}`}>{h.text}</a>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </aside>
+        )}
+
+        <div class="ad-main">
+          {hasExecSummary && (
+            <section class="ad-summary-box" aria-label={ui.summaryTitle}>
+              <h2>{ui.summaryTitle}</h2>
+              {article.executiveSummary && <p>{article.executiveSummary}</p>}
+              {article.keyTakeaways && article.keyTakeaways.length > 0 && (
+                <ul>
+                  {article.keyTakeaways.map((k) => <li>{k}</li>)}
+                </ul>
+              )}
+            </section>
+          )}
+
+          {bodyHtml ? (
+            <div class="ad-body" set:html={bodyHtml} />
+          ) : article.bodyParagraphs && article.bodyParagraphs.length > 0 ? (
+            <div class="ad-body">
+              {article.bodyParagraphs.map((para) => <p class="pt-p">{para}</p>)}
+            </div>
+          ) : null}
+
+          {article.faqs && article.faqs.length > 0 && (
+            <section class="ad-section" id="article-faq">
+              <h2 class="ad-sec-h2">{ui.faqTitle}</h2>
+              <div class="ad-faq-list">
+                {article.faqs.map((f) => (
+                  <details class="ad-faq-item">
+                    <summary>{f.question}</summary>
+                    <p>{f.answer}</p>
+                  </details>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {article.references && article.references.length > 0 && (
+            <section class="ad-section" id="article-references">
+              <h2 class="ad-sec-h2">{ui.referencesTitle}</h2>
+              <ol class="ad-ref-list">
+                {article.references.map((r) => (
+                  <li>
+                    {r.url ? (
+                      <a href={r.url} target="_blank" rel="noopener noreferrer">{r.title}</a>
+                    ) : (
+                      <span>{r.title}</span>
+                    )}
+                    {r.publisher && <span class="ad-ref-pub"> — {r.publisher}</span>}
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )}
+
+          {showCta && (
+            <section class="ad-cta-box">
+              <h2>{ctaCfg?.heading || ui.defaultCtaHeading}</h2>
+              <p>{ctaCfg?.description || ui.defaultCtaDesc}</p>
+              <a class="btn btn-amber" href={ctaHref}>
+                <span>{ctaCfg?.buttonText || ui.defaultCtaBtn}</span>
+                <span aria-hidden="true">→</span>
+              </a>
+            </section>
+          )}
         </div>
       </div>
     </div>
-  </section>
+
+    <!-- Conditional Related Products, Solutions & Articles -->
+    {((article.relatedProducts && article.relatedProducts.length > 0) ||
+      (article.relatedSolutions && article.relatedSolutions.length > 0) ||
+      (article.relatedArticles && article.relatedArticles.length > 0)) && (
+      <section class="alt ad-related-sec">
+        <div class="wrap">
+          {article.relatedProducts && article.relatedProducts.length > 0 && (
+            <div class="ad-rel-block">
+              <h2 class="ad-sec-h2">{ui.relatedProducts}</h2>
+              <div class="ad-rel-grid">
+                {article.relatedProducts.map((p) => (
+                  <a class="ad-rel-card" href={localePath(lang, `/products/${p.slug}/`)}>
+                    {p.imageUrl && (
+                      <img src={`${p.imageUrl}?auto=format&w=500&q=80`} alt={p.name} loading="lazy" />
+                    )}
+                    <div>
+                      {p.code && <span class="ad-rel-tag">{p.code}{p.stage ? ` · ${p.stage}` : ""}</span>}
+                      <strong>{p.name}</strong>
+                    </div>
+                  </a>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {article.relatedSolutions && article.relatedSolutions.length > 0 && (
+            <div class="ad-rel-block">
+              <h2 class="ad-sec-h2">{ui.relatedSolutions}</h2>
+              <div class="ad-rel-grid">
+                {article.relatedSolutions.map((s) => (
+                  <a class="ad-rel-card" href={localePath(lang, `/solutions/${s.slug}/`)}>
+                    {s.imageUrl && (
+                      <img src={`${s.imageUrl}?auto=format&w=500&q=80`} alt={s.name} loading="lazy" />
+                    )}
+                    <div>
+                      {s.latin && <span class="ad-rel-tag"><em>{s.latin}</em></span>}
+                      <strong>{s.name}</strong>
+                    </div>
+                  </a>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {article.relatedArticles && article.relatedArticles.length > 0 && (
+            <div class="ad-rel-block">
+              <h2 class="ad-sec-h2">{ui.relatedArticles}</h2>
+              <div class="ad-rel-grid">
+                {article.relatedArticles.map((a) => (
+                  <a class="ad-rel-card" href={localePath(lang, `/resources/${a.slug}/`)}>
+                    {a.imageUrl && (
+                      <img src={`${a.imageUrl}?auto=format&w=500&q=80`} alt={a.title} loading="lazy" />
+                    )}
+                    <div>
+                      {a.category && <span class="ad-rel-tag">{a.category}</span>}
+                      <strong>{a.title}</strong>
+                    </div>
+                  </a>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      </section>
+    )}
+  </article>
 </BaseLayout>
+
+<style>
+  .ad-crumb-bar {
+    background: #f6f8f6;
+    border-bottom: 1px solid rgba(70, 89, 71, 0.12);
+    padding: 12px 0;
+  }
+  .ad-crumb-in {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    font-size: 13px;
+  }
+  .ad-crumbs {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #5b6a5e;
+  }
+  .ad-crumbs a,
+  .ad-back {
+    color: #465947;
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .ad-crumbs a:hover,
+  .ad-back:hover {
+    text-decoration: underline;
+  }
+
+  .ad-header {
+    padding: clamp(28px, 4vw, 48px) 0 24px;
+  }
+  .ad-narrow {
+    max-width: 920px;
+  }
+  .ad-cat {
+    display: inline-block;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #465947;
+    background: #eef4ee;
+    padding: 4px 10px;
+    border-radius: 4px;
+    margin-bottom: 14px;
+  }
+  .ad-header h1 {
+    margin: 0 0 14px;
+    font-size: clamp(26px, 3.3vw, 40px);
+    line-height: 1.2;
+    color: var(--green-950);
+  }
+  .ad-lead {
+    margin: 0 0 18px;
+    font-size: 16.5px;
+    line-height: 1.68;
+    color: #495d52;
+  }
+  .ad-meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 20px;
+    font-size: 13.5px;
+    color: #5b6a5e;
+    padding: 12px 0;
+    border-top: 1px solid rgba(70, 89, 71, 0.12);
+    border-bottom: 1px solid rgba(70, 89, 71, 0.12);
+  }
+  .ad-people {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-top: 16px;
+  }
+  .ad-person {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 14px;
+    border-radius: 10px;
+    background: #f6f8f6;
+    border: 1px solid rgba(70, 89, 71, 0.12);
+  }
+  .ad-person img {
+    width: 40px;
+    height: 40px;
+    border-radius: 999px;
+    object-fit: cover;
+  }
+  .ad-person-role {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #5b6a5e;
+  }
+  .ad-person strong {
+    display: block;
+    font-size: 14px;
+    color: var(--green-950);
+  }
+  .ad-person-sub {
+    display: block;
+    font-size: 12px;
+    color: #5b6a5e;
+  }
+  .ad-featured {
+    margin: 24px 0 0;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid rgba(70, 89, 71, 0.12);
+    background: #edf2ed;
+  }
+  .ad-featured img {
+    width: 100%;
+    max-height: 460px;
+    object-fit: cover;
+    display: block;
+  }
+
+  .ad-layout {
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 12px 0 clamp(48px, 6vw, 72px);
+  }
+  .ad-layout.has-toc {
+    max-width: 1140px;
+    display: grid;
+    grid-template-columns: 250px minmax(0, 1fr);
+    gap: 40px;
+    align-items: start;
+  }
+  .ad-toc-box {
+    position: sticky;
+    top: 96px;
+    padding: 18px 20px;
+    border-radius: 10px;
+    background: #f6f8f6;
+    border: 1px solid rgba(70, 89, 71, 0.14);
+  }
+  .ad-toc-title {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #465947;
+    margin-bottom: 10px;
+  }
+  .ad-toc ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 7px;
+  }
+  .ad-toc li.is-h3 {
+    padding-left: 12px;
+  }
+  .ad-toc a {
+    font-size: 13.5px;
+    line-height: 1.4;
+    color: #36473a;
+    text-decoration: none;
+  }
+  .ad-toc a:hover {
+    color: #465947;
+    text-decoration: underline;
+  }
+
+  .ad-summary-box {
+    padding: 22px 26px;
+    border-radius: 12px;
+    background: #f4f8f4;
+    border-left: 4px solid #465947;
+    margin-bottom: 28px;
+  }
+  .ad-summary-box h2 {
+    margin: 0 0 10px;
+    font-size: 17px;
+    color: var(--green-950);
+  }
+  .ad-summary-box p {
+    margin: 0 0 10px;
+    font-size: 15px;
+    line-height: 1.7;
+    color: #2f3f33;
+  }
+  .ad-summary-box ul {
+    margin: 0;
+    padding-left: 20px;
+    display: grid;
+    gap: 6px;
+    font-size: 14.5px;
+    line-height: 1.6;
+    color: #2f3f33;
+  }
+
+  /* Portable Text Typography */
+  .ad-body :global(.pt-h2) {
+    margin: 34px 0 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(70, 89, 71, 0.14);
+    font-size: 23px;
+    line-height: 1.3;
+    color: var(--green-950);
+    scroll-margin-top: 96px;
+  }
+  .ad-body :global(.pt-h3) {
+    margin: 24px 0 10px;
+    font-size: 18.5px;
+    line-height: 1.35;
+    color: var(--green-950);
+    scroll-margin-top: 96px;
+  }
+  .ad-body :global(.pt-p) {
+    margin: 0 0 16px;
+    font-size: 16px;
+    line-height: 1.8;
+    color: #2f3f33;
+  }
+  .ad-body :global(.pt-list) {
+    margin: 0 0 18px;
+    padding-left: 22px;
+    display: grid;
+    gap: 8px;
+    font-size: 15.5px;
+    line-height: 1.75;
+    color: #2f3f33;
+  }
+  .ad-body :global(.pt-quote) {
+    margin: 20px 0;
+    padding: 14px 20px;
+    border-left: 3px solid #465947;
+    background: #f6f8f6;
+    color: #36473a;
+    font-style: italic;
+  }
+  .ad-body :global(.pt-fig) {
+    margin: 24px 0;
+  }
+  .ad-body :global(.pt-fig img) {
+    width: 100%;
+    border-radius: 10px;
+    border: 1px solid rgba(70, 89, 71, 0.12);
+    display: block;
+  }
+  .ad-body :global(.pt-fig figcaption) {
+    margin-top: 8px;
+    font-size: 13px;
+    color: #5b6a5e;
+  }
+  .ad-body :global(.pt-table-wrap) {
+    margin: 24px 0;
+  }
+  .ad-body :global(.pt-table-title) {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--green-950);
+    margin-bottom: 8px;
+  }
+  .ad-body :global(.pt-table-scroll) {
+    overflow-x: auto;
+    border: 1px solid rgba(70, 89, 71, 0.16);
+    border-radius: 8px;
+  }
+  .ad-body :global(.pt-table) {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    background: #ffffff;
+  }
+  .ad-body :global(.pt-table th) {
+    background: #465947;
+    color: #ffffff;
+    text-align: left;
+    padding: 10px 14px;
+    font-weight: 600;
+  }
+  .ad-body :global(.pt-table td) {
+    padding: 10px 14px;
+    border-top: 1px solid rgba(70, 89, 71, 0.12);
+    color: #2f3f33;
+  }
+  .ad-body :global(.pt-table-note) {
+    margin: 8px 0 0;
+    font-size: 12.5px;
+    color: #5b6a5e;
+  }
+  .ad-body :global(.pt-callout) {
+    margin: 22px 0;
+    padding: 16px 20px;
+    border-radius: 10px;
+    border: 1px solid rgba(70, 89, 71, 0.18);
+    background: #f6f8f6;
+  }
+  .ad-body :global(.pt-callout--warning) {
+    border-color: rgba(196, 128, 32, 0.35);
+    background: #fdf9f2;
+  }
+  .ad-body :global(.pt-callout strong) {
+    display: block;
+    margin-bottom: 6px;
+    color: var(--green-950);
+  }
+  .ad-body :global(.pt-callout p) {
+    margin: 0;
+    font-size: 14.5px;
+    line-height: 1.65;
+    color: #36473a;
+  }
+  .ad-body :global(.pt-video) {
+    margin: 24px 0;
+  }
+  .ad-body :global(.pt-video-frame) {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #111;
+  }
+  .ad-body :global(.pt-video-frame iframe),
+  .ad-body :global(.pt-video video) {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    border-radius: 10px;
+  }
+  .ad-body :global(.pt-diag) {
+    margin: 24px 0;
+    padding: 20px;
+    border-radius: 10px;
+    background: #f6f8f6;
+    border: 1px solid rgba(70, 89, 71, 0.15);
+  }
+  .ad-body :global(.pt-diag-title) {
+    font-weight: 700;
+    color: var(--green-950);
+    margin-bottom: 14px;
+  }
+  .ad-body :global(.pt-diag-steps) {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+  }
+  .ad-body :global(.pt-diag-steps li) {
+    background: #ffffff;
+    border: 1px solid rgba(70, 89, 71, 0.14);
+    border-radius: 8px;
+    padding: 12px;
+    display: grid;
+    gap: 4px;
+  }
+  .ad-body :global(.pt-diag-num) {
+    font-size: 11px;
+    font-weight: 700;
+    color: #465947;
+  }
+  .ad-body :global(.pt-diag-img) {
+    width: 100%;
+    border-radius: 8px;
+    margin-top: 12px;
+    display: block;
+  }
+  .ad-body :global(.pt-download) {
+    margin: 22px 0;
+    padding: 16px 20px;
+    border-radius: 10px;
+    border: 1px solid rgba(70, 89, 71, 0.18);
+    background: #f6f8f6;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .ad-section {
+    margin-top: 38px;
+    padding-top: 28px;
+    border-top: 1px solid rgba(70, 89, 71, 0.14);
+  }
+  .ad-sec-h2 {
+    margin: 0 0 16px;
+    font-size: 21px;
+    color: var(--green-950);
+  }
+  .ad-faq-list {
+    display: grid;
+    gap: 10px;
+  }
+  .ad-faq-item {
+    border: 1px solid rgba(70, 89, 71, 0.16);
+    border-radius: 10px;
+    background: #ffffff;
+    padding: 14px 18px;
+  }
+  .ad-faq-item summary {
+    cursor: pointer;
+    font-weight: 700;
+    color: var(--green-950);
+  }
+  .ad-faq-item p {
+    margin: 10px 0 0;
+    font-size: 14.5px;
+    line-height: 1.68;
+    color: #3f5247;
+  }
+  .ad-ref-list {
+    margin: 0;
+    padding-left: 20px;
+    display: grid;
+    gap: 8px;
+    font-size: 14px;
+    color: #3f5247;
+  }
+  .ad-ref-list a {
+    color: #465947;
+  }
+
+  .ad-cta-box {
+    margin-top: 40px;
+    padding: 28px 30px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #173b30 0%, #265949 100%);
+    color: #ffffff;
+  }
+  .ad-cta-box h2 {
+    margin: 0 0 8px;
+    font-size: 22px;
+    color: #ffffff;
+  }
+  .ad-cta-box p {
+    margin: 0 0 20px;
+    font-size: 15px;
+    line-height: 1.65;
+    color: rgba(255, 255, 255, 0.88);
+  }
+
+  .ad-related-sec {
+    padding: clamp(40px, 5vw, 60px) 0;
+  }
+  .ad-rel-block + .ad-rel-block {
+    margin-top: 34px;
+  }
+  .ad-rel-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+  }
+  .ad-rel-card {
+    display: flex;
+    flex-direction: column;
+    background: #ffffff;
+    border: 1px solid rgba(70, 89, 71, 0.14);
+    border-radius: 10px;
+    overflow: hidden;
+    text-decoration: none;
+    transition: border-color 0.16s ease, transform 0.16s ease;
+  }
+  .ad-rel-card:hover {
+    border-color: #465947;
+    transform: translateY(-2px);
+  }
+  .ad-rel-card img {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    display: block;
+  }
+  .ad-rel-card > div {
+    padding: 14px 16px;
+    display: grid;
+    gap: 4px;
+  }
+  .ad-rel-tag {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #5b6a5e;
+  }
+  .ad-rel-card strong {
+    font-size: 15px;
+    color: var(--green-950);
+    line-height: 1.35;
+  }
+
+  @media (max-width: 960px) {
+    .ad-layout.has-toc {
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+    .ad-toc-box {
+      position: static;
+    }
+    .ad-rel-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

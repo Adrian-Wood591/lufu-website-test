@@ -6,6 +6,7 @@ import { equipmentDemo } from "./equipmentDemo";
 import { productCategory, product } from "./product";
 import { mushroomVariety, solution, turnkeySolution } from "./solution";
 import { projectCase, articleCategory, article, faq, resourceItem } from "./contentTypes";
+import { authorProfile } from "./authorProfile";
 import {
   homePage,
   productsPage,
@@ -57,8 +58,9 @@ export const schemaTypes = [
   // Projects & Cases (1)
   projectCase,
 
-  // Knowledge Center (3)
+  // Knowledge Center (4)
   articleCategory,
+  authorProfile,
   article,
   faq,
 
