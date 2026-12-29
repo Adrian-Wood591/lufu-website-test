@@ -85,7 +85,7 @@ export const aboutPage = defineType({
     }),
     defineField({
       name: "systemIntegrationImage",
-      title: "What We Do — System Integration（系统集成）配图",
+      title: "What We Do — Production Line Integration（产线集成）配图",
       type: "mediaImage",
       group: "what",
     }),

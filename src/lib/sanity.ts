@@ -813,7 +813,7 @@ export async function getAboutPage(lang: LangCode) {
     equipmentSupplyImageUrl: doc.equipmentSupplyImageUrl || undefined,
     equipmentSupplyImageAlt: doc.equipmentSupplyImageAlt ? pickLocalized(doc.equipmentSupplyImageAlt, lang, "Equipment Supply") : "Equipment Supply",
     systemIntegrationImageUrl: doc.systemIntegrationImageUrl || undefined,
-    systemIntegrationImageAlt: doc.systemIntegrationImageAlt ? pickLocalized(doc.systemIntegrationImageAlt, lang, "System Integration") : "System Integration",
+    systemIntegrationImageAlt: doc.systemIntegrationImageAlt ? pickLocalized(doc.systemIntegrationImageAlt, lang, "Production Line Integration") : "Production Line Integration",
     turnkeySolutionsImageUrl: doc.turnkeySolutionsImageUrl || undefined,
     turnkeySolutionsImageAlt: doc.turnkeySolutionsImageAlt ? pickLocalized(doc.turnkeySolutionsImageAlt, lang, "Turnkey Solutions") : "Turnkey Solutions",
     supportImageUrl: doc.supportImageUrl || undefined,

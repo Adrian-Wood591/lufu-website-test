@@ -13,18 +13,24 @@ interface AboutCopy {
   heroTag: string;
   heroHeading: string;
   heroSub: string;
+  whoTag: string;
   whoTitle: string;
   whoParagraphs: string[];
   whoFacts: { label: string; value: string }[];
+  whatTag: string;
   whatTitle: string;
   whatItems: { key: "equipment" | "integration" | "turnkey"; title: string; desc: string; href: string }[];
+  modelTag: string;
   modelTitle: string;
-  modelTop: { key: "mfg" | "tech" | "cult"; title: string; sub: string }[];
-  modelCoreSub: string;
+  modelIntro: string;
+  modelPillars: { key: "partners" | "integration" | "coordination" | "support"; title: string; desc: string }[];
+  modelHubTitle: string;
+  modelHubDesc: string;
   modelBottom: string;
+  supportTag: string;
   supportTitle: string;
   supportItems: { title: string; desc: string }[];
-  missionTitle: string;
+  missionTag: string;
   missionText: string;
   ctaLabel: string;
 }
@@ -34,6 +40,7 @@ const ABOUT_COPY: Record<LangCode, AboutCopy> = {
     heroTag: "ABOUT LUFU",
     heroHeading: "Your Partner in Modern Mushroom Production",
     heroSub: "From standalone machinery to integrated commercial mushroom production systems",
+    whoTag: "01 — WHO WE ARE",
     whoTitle: "Who We Are",
     whoParagraphs: [
       "LUFU is a China-based provider of integrated mushroom production equipment and solutions, serving commercial mushroom growers, farm operators and project developers.",
@@ -41,10 +48,11 @@ const ABOUT_COPY: Record<LangCode, AboutCopy> = {
       "Our approach is to develop practical solutions based on each customer's mushroom varieties, cultivation methods, production capacity, facility conditions and automation requirements.",
     ],
     whoFacts: [
-      { label: "Origin & Supply Base", value: "China Commercial Mushroom Industry" },
-      { label: "Core Focus", value: "Equipment Supply · Line Integration · Project Coordination" },
-      { label: "Engineering Approach", value: "Tailored to Variety, Capacity & Facility Conditions" },
+      { label: "Industry Foundation", value: "China Commercial Mushroom Industry & Equipment Ecosystem" },
+      { label: "Core Scope", value: "Equipment Supply · Production Line Integration · Project Coordination" },
+      { label: "Engineering Approach", value: "Tailored to Variety, Capacity, Facility & Automation Level" },
     ],
+    whatTag: "02 — WHAT WE DO",
     whatTitle: "What We Do",
     whatItems: [
       {
@@ -55,7 +63,7 @@ const ABOUT_COPY: Record<LangCode, AboutCopy> = {
       },
       {
         key: "integration",
-        title: "System Integration",
+        title: "Production Line Integration",
         desc: "Coordinated production lines engineered to match daily output targets, cultivation methods, and workshop layouts.",
         href: "/solutions/",
       },
@@ -66,14 +74,36 @@ const ABOUT_COPY: Record<LangCode, AboutCopy> = {
         href: "/turnkey-projects/",
       },
     ],
+    modelTag: "03 — OPERATING MODEL",
     modelTitle: "Our Operating Model",
-    modelTop: [
-      { key: "mfg", title: "Manufacturing Resources", sub: "Specialized equipment fabrication & assembly" },
-      { key: "tech", title: "Technical Expertise", sub: "Process engineering & automation matching" },
-      { key: "cult", title: "Cultivation Experience", sub: "Commercial bag, bottle & shelf practices" },
+    modelIntro:
+      "Commercial mushroom production spans multiple specialized machinery categories. Rather than relying on a single workshop, LUFU integrates vetted manufacturing partners, process engineering, and project coordination—taking single-point accountability from equipment matching to workshop commissioning.",
+    modelPillars: [
+      {
+        key: "partners",
+        title: "Specialized Manufacturing Partners",
+        desc: "Collaborating with vetted specialized Chinese machinery builders across substrate preparation, bagging, sterilization, and packaging.",
+      },
+      {
+        key: "integration",
+        title: "Equipment & Process Integration",
+        desc: "Aligning machine capacities, interfaces, and workflow stages into a coherent line tailored to your mushroom variety and cultivation method.",
+      },
+      {
+        key: "coordination",
+        title: "Engineering Coordination",
+        desc: "Managing technical specifications, local voltage standards, factory inspection, and consolidated shipment schedules under one accountable team.",
+      },
+      {
+        key: "support",
+        title: "Project-Based Technical Support",
+        desc: "Delivering workshop layout guidance, installation commissioning, operator training, and ongoing spare-parts support after delivery.",
+      },
     ],
-    modelCoreSub: "Solution Planning · Equipment Integration · Project Coordination",
+    modelHubTitle: "LUFU — Single-Point Project Accountability",
+    modelHubDesc: "Unified technical review · Integrated procurement & QC · Coordinated delivery for Global Mushroom Producers",
     modelBottom: "Global Mushroom Producers",
+    supportTag: "04 — QUALITY & SUPPORT",
     supportTitle: "Quality & Technical Support",
     supportItems: [
       {
@@ -93,7 +123,7 @@ const ABOUT_COPY: Record<LangCode, AboutCopy> = {
         desc: "Operator training, wear-part supply, and ongoing technical assistance to maintain stable daily production.",
       },
     ],
-    missionTitle: "Our Mission",
+    missionTag: "05 — OUR MISSION",
     missionText: "Advancing the practical application of proven mushroom production technologies worldwide.",
     ctaLabel: "Let's Discuss Your Mushroom Project",
   },
@@ -101,6 +131,7 @@ const ABOUT_COPY: Record<LangCode, AboutCopy> = {
     heroTag: "เกี่ยวกับ LUFU",
     heroHeading: "พันธมิตรของคุณในการผลิตเห็ดสมัยใหม่",
     heroSub: "ตั้งแต่เครื่องจักรเดี่ยวไปจนถึงระบบการผลิตเห็ดเชิงพาณิชย์แบบครบวงจร",
+    whoTag: "01 — WHO WE ARE",
     whoTitle: "เราคือใคร (Who We Are)",
     whoParagraphs: [
       "LUFU เป็นผู้ให้บริการเครื่องจักรและโซลูชันการผลิตเห็ดแบบครบวงจรจากประเทศจีน เพื่อรองรับผู้เพาะเห็ดเชิงพาณิชย์ ผู้ประกอบการฟาร์ม และผู้พัฒนาโครงการ",
@@ -108,10 +139,11 @@ const ABOUT_COPY: Record<LangCode, AboutCopy> = {
       "แนวทางของเราคือการออกแบบโซลูชันที่ใช้งานได้จริง โดยอิงจากสายพันธุ์เห็ด วิธีการเพาะปลูก กำลังการผลิต สภาพพื้นที่โรงเรือน และระดับระบบอัตโนมัติของลูกค้าแต่ละราย",
     ],
     whoFacts: [
-      { label: "ฐานอุตสาหกรรม", value: "อุตสาหกรรมเห็ดเชิงพาณิชย์และเครื่องจักรในจีน" },
-      { label: "ความเชี่ยวชาญหลัก", value: "จัดหาเครื่องจักร · เชื่อมสายการผลิต · ประสานงานโครงการ" },
+      { label: "ฐานอุตสาหกรรม", value: "อุตสาหกรรมเห็ดเชิงพาณิชย์และระบบนิเวศผู้ผลิตเครื่องจักรในจีน" },
+      { label: "ขอบเขตหลัก", value: "จัดหาเครื่องจักร · บูรณาการสายการผลิต · ประสานงานโครงการ" },
       { label: "แนวทางวิศวกรรม", value: "ปรับแต่งตามสายพันธุ์ กำลังการผลิต และหน้างานจริง" },
     ],
+    whatTag: "02 — WHAT WE DO",
     whatTitle: "สิ่งที่เราทำ (What We Do)",
     whatItems: [
       {
@@ -122,7 +154,7 @@ const ABOUT_COPY: Record<LangCode, AboutCopy> = {
       },
       {
         key: "integration",
-        title: "System Integration",
+        title: "Production Line Integration",
         desc: "บูรณาการสายการผลิตอัตโนมัติให้สอดคล้องกับกำลังการผลิต ขั้นตอนการเพาะ และผังโรงเรือน",
         href: "/solutions/",
       },
@@ -133,14 +165,36 @@ const ABOUT_COPY: Record<LangCode, AboutCopy> = {
         href: "/turnkey-projects/",
       },
     ],
+    modelTag: "03 — OPERATING MODEL",
     modelTitle: "รูปแบบการดำเนินงาน (Our Operating Model)",
-    modelTop: [
-      { key: "mfg", title: "ทรัพยากรการผลิต", sub: "ฐานการผลิตและประกอบเครื่องจักรเฉพาะทาง" },
-      { key: "tech", title: "ทรัพยากรทางเทคนิค", sub: "วิศวกรรมกระบวนการและระบบอัตโนมัติ" },
-      { key: "cult", title: "ประสบการณ์การเพาะปลูก", sub: "แนวปฏิบัติจริงทั้งแบบก้อน แบบขวด และชั้นวาง" },
+    modelIntro:
+      "การผลิตเห็ดเชิงพาณิชย์ครอบคลุมเครื่องจักรเฉพาะทางหลายประเภท LUFU จึงผสานเครือข่ายพันธมิตรผู้ผลิตเฉพาะทาง วิศวกรรมกระบวนการ และการบริหารโครงการไว้ด้วยกัน โดยรับผิดชอบดูแลแบบจุดเดียวตั้งแต่การคัดเลือกอุปกรณ์จนถึงการเดินเครื่องจริง",
+    modelPillars: [
+      {
+        key: "partners",
+        title: "พันธมิตรผู้ผลิตเฉพาะทาง (Specialized Manufacturing Partners)",
+        desc: "ร่วมมือกับผู้ผลิตเครื่องจักรเฉพาะทางที่ผ่านการคัดกรองในจีน ครอบคลุมตั้งแต่เตรียมวัสดุ อัดก้อน ฆ่าเชื้อ จนถึงบรรจุภัณฑ์",
+      },
+      {
+        key: "integration",
+        title: "การบูรณาการอุปกรณ์และกระบวนการ (Equipment & Process Integration)",
+        desc: "เชื่อมโยงกำลังการผลิตและขั้นตอนการทำงานของแต่ละเครื่องให้เข้ากันอย่างลงตัวตามสายพันธุ์และระบบเพาะปลูก",
+      },
+      {
+        key: "coordination",
+        title: "การประสานงานด้านวิศวกรรม (Engineering Coordination)",
+        desc: "ดูแลสเปกเทคนิค ระบบไฟฟ้า ตรวจสอบก่อนส่งมอบ และบริหารการจัดส่งแบบครบวงจรผ่านทีมเดียว",
+      },
+      {
+        key: "support",
+        title: "การสนับสนุนทางเทคนิคตามโครงการ (Project-Based Technical Support)",
+        desc: "ให้คำแนะนำผังโรงเรือน การติดตั้งทดสอบเดินเครื่อง การฝึกอบรม และจัดหาอะไหล่หลังการขายอย่างต่อเนื่อง",
+      },
     ],
-    modelCoreSub: "วางแผนโซลูชัน · บูรณาการเครื่องจักร · ประสานงานโครงการ",
-    modelBottom: "ผู้ผลิตเห็ดเชิงพาณิชย์ทั่วโลก (Global Mushroom Producers)",
+    modelHubTitle: "LUFU — ผู้รับผิดชอบประสานงานโครงการแบบจุดเดียว",
+    modelHubDesc: "ตรวจสอบเทคนิคแบบรวมศูนย์ · ควบคุมคุณภาพก่อนส่งมอบ · ส่งมอบอย่างเป็นระบบสู่ผู้ผลิตเห็ดทั่วโลก",
+    modelBottom: "Global Mushroom Producers",
+    supportTag: "04 — QUALITY & SUPPORT",
     supportTitle: "คุณภาพและการสนับสนุนทางเทคนิค",
     supportItems: [
       {
@@ -160,7 +214,7 @@ const ABOUT_COPY: Record<LangCode, AboutCopy> = {
         desc: "การฝึกอบรมผู้ใช้งาน การจัดหาอะไหล่ และการสนับสนุนด้านเทคนิคอย่างต่อเนื่อง",
       },
     ],
-    missionTitle: "พันธกิจของเรา (Our Mission)",
+    missionTag: "05 — OUR MISSION",
     missionText: "ผลักดันการนำเทคโนโลยีการผลิตเห็ดที่พิสูจน์แล้วไปประยุกต์ใช้จริงทั่วโลก",
     ctaLabel: "ปรึกษาโครงการฟาร์มเห็ดของคุณ",
   },
@@ -168,6 +222,7 @@ const ABOUT_COPY: Record<LangCode, AboutCopy> = {
     heroTag: "LUFU के बारे में",
     heroHeading: "आधुनिक मशरूम उत्पादन में आपका विश्वसनीय भागीदार",
     heroSub: "एकल मशीनों से लेकर एकीकृत व्यावसायिक मशरूम उत्पादन प्रणालियों तक",
+    whoTag: "01 — WHO WE ARE",
     whoTitle: "हम कौन हैं (Who We Are)",
     whoParagraphs: [
       "LUFU चीन-आधारित एकीकृत मशरूम उत्पादन उपकरण और समाधान प्रदाता है, जो व्यावसायिक मशरूम उत्पादकों, फार्म संचालकों और प्रोजेक्ट डेवलपर्स को सेवा प्रदान करता है।",
@@ -175,10 +230,11 @@ const ABOUT_COPY: Record<LangCode, AboutCopy> = {
       "हमारा दृष्टिकोण प्रत्येक ग्राहक की मशरूम किस्मों, खेती के तरीकों, उत्पादन क्षमता, सुविधा स्थितियों और ऑटोमेशन आवश्यकताओं के आधार पर व्यावहारिक समाधान विकसित करना है।",
     ],
     whoFacts: [
-      { label: "आपूर्ति आधार", value: "चीन का स्थापित मशरूम उद्योग और निर्माण नेटवर्क" },
-      { label: "मुख्य कार्यक्षेत्र", value: "उपकरण आपूर्ति · लाइन इंटीग्रेशन · प्रोजेक्ट समन्वय" },
+      { label: "उद्योग आधार", value: "चीन का स्थापित मशरूम उद्योग और निर्माण नेटवर्क" },
+      { label: "मुख्य कार्यक्षेत्र", value: "उपकरण आपूर्ति · प्रोडक्शन लाइन इंटीग्रेशन · प्रोजेक्ट समन्वय" },
       { label: "इंजीनियरिंग दृष्टिकोण", value: "किस्म, क्षमता और फार्म स्थितियों के अनुसार समाधान" },
     ],
+    whatTag: "02 — WHAT WE DO",
     whatTitle: "हम क्या करते हैं (What We Do)",
     whatItems: [
       {
@@ -189,7 +245,7 @@ const ABOUT_COPY: Record<LangCode, AboutCopy> = {
       },
       {
         key: "integration",
-        title: "System Integration",
+        title: "Production Line Integration",
         desc: "दैनिक उत्पादन लक्ष्य, खेती पद्धति और वर्कशॉप लेआउट के अनुसार समन्वित उत्पादन लाइनें।",
         href: "/solutions/",
       },
@@ -200,14 +256,36 @@ const ABOUT_COPY: Record<LangCode, AboutCopy> = {
         href: "/turnkey-projects/",
       },
     ],
+    modelTag: "03 — OPERATING MODEL",
     modelTitle: "हमारा संचालन मॉडल (Our Operating Model)",
-    modelTop: [
-      { key: "mfg", title: "निर्माण संसाधन", sub: "विशेष उपकरण निर्माण और असेंबली" },
-      { key: "tech", title: "तकनीकी विशेषज्ञता", sub: "प्रोसेस इंजीनियरिंग और ऑटोमेशन मिलान" },
-      { key: "cult", title: "खेती का अनुभव", sub: "व्यावसायिक बैग, बॉटल और शेल्फ पद्धतियाँ" },
+    modelIntro:
+      "व्यावसायिक मशरूम उत्पादन में कई विशेष मशीनरी श्रेणियाँ शामिल होती हैं। LUFU विश्वसनीय निर्माण भागीदारों, प्रोसेस इंजीनियरिंग और प्रोजेक्ट समन्वय को एक साथ जोड़ता है और उपकरण चयन से लेकर कमीशनिंग तक एकल-बिंदु जिम्मेदारी निभाता है।",
+    modelPillars: [
+      {
+        key: "partners",
+        title: "विशेष निर्माण भागीदार (Specialized Manufacturing Partners)",
+        desc: "सब्सट्रेट तैयारी, बैगिंग, स्टरलाइज़ेशन और पैकेजिंग में चीन के विशेषज्ञ मशीन निर्माताओं के साथ सहयोग।",
+      },
+      {
+        key: "integration",
+        title: "उपकरण एवं प्रक्रिया एकीकरण (Equipment & Process Integration)",
+        desc: "आपकी मशरूम किस्म और खेती पद्धति के अनुसार विभिन्न मशीनों की क्षमता और कार्यप्रवाह का समन्वय।",
+      },
+      {
+        key: "coordination",
+        title: "इंजीनियरिंग समन्वय (Engineering Coordination)",
+        desc: "एक ही जिम्मेदार टीम के माध्यम से तकनीकी विनिर्देश, वोल्टेज मानक, फैक्ट्री जांच और शिपमेंट का प्रबंधन।",
+      },
+      {
+        key: "support",
+        title: "प्रोजेक्ट-आधारित तकनीकी सहायता (Project-Based Technical Support)",
+        desc: "लेआउट मार्गदर्शन, इंस्टॉलेशन कमीशनिंग, ऑपरेटर प्रशिक्षण और स्पेयर पार्ट्स सहायता।",
+      },
     ],
-    modelCoreSub: "समाधान योजना · उपकरण एकीकरण · प्रोजेक्ट समन्वय",
-    modelBottom: "वैश्विक मशरूम उत्पादक (Global Mushroom Producers)",
+    modelHubTitle: "LUFU — एकल-बिंदु प्रोजेक्ट जिम्मेदारी",
+    modelHubDesc: "एकीकृत तकनीकी समीक्षा · गुणवत्ता जांच · वैश्विक मशरूम उत्पादकों के लिए समन्वित डिलीवरी",
+    modelBottom: "Global Mushroom Producers",
+    supportTag: "04 — QUALITY & SUPPORT",
     supportTitle: "गुणवत्ता और तकनीकी सहायता",
     supportItems: [
       {
@@ -227,7 +305,7 @@ const ABOUT_COPY: Record<LangCode, AboutCopy> = {
         desc: "ऑपरेटर प्रशिक्षण, स्पेयर पार्ट्स आपूर्ति और निरंतर तकनीकी सहायता।",
       },
     ],
-    missionTitle: "हमारा मिशन (Our Mission)",
+    missionTag: "05 — OUR MISSION",
     missionText: "दुनिया भर में प्रमाणित मशरूम उत्पादन तकनीकों के व्यावहारिक उपयोग को आगे बढ़ाना।",
     ctaLabel: "अपने मशरूम प्रोजेक्ट पर चर्चा करें",
   },
@@ -235,6 +313,7 @@ const ABOUT_COPY: Record<LangCode, AboutCopy> = {
     heroTag: "VỀ LUFU",
     heroHeading: "Đối tác của bạn trong sản xuất nấm hiện đại",
     heroSub: "Từ máy móc đơn lẻ đến hệ thống sản xuất nấm thương mại tích hợp",
+    whoTag: "01 — WHO WE ARE",
     whoTitle: "Chúng tôi là ai (Who We Are)",
     whoParagraphs: [
       "LUFU là nhà cung cấp thiết bị và giải pháp sản xuất nấm tích hợp có trụ sở tại Trung Quốc, phục vụ các trang trại trồng nấm thương mại, đơn vị vận hành và chủ đầu tư dự án.",
@@ -242,10 +321,11 @@ const ABOUT_COPY: Record<LangCode, AboutCopy> = {
       "Phương pháp của chúng tôi là xây dựng giải pháp thực tiễn dựa trên từng giống nấm, phương thức canh tác, quy mô công suất, điều kiện nhà xưởng và mức độ tự động hóa của mỗi khách hàng.",
     ],
     whoFacts: [
-      { label: "Nền tảng cung ứng", value: "Ngành công nghiệp nấm & chế tạo máy Trung Quốc" },
+      { label: "Nền tảng ngành", value: "Ngành công nghiệp nấm & hệ sinh thái chế tạo máy Trung Quốc" },
       { label: "Trọng tâm cốt lõi", value: "Cung cấp thiết bị · Tích hợp dây chuyền · Điều phối dự án" },
       { label: "Giải pháp thực tiễn", value: "Thiết kế theo giống nấm, công suất & mặt bằng xưởng" },
     ],
+    whatTag: "02 — WHAT WE DO",
     whatTitle: "Chúng tôi làm gì (What We Do)",
     whatItems: [
       {
@@ -256,7 +336,7 @@ const ABOUT_COPY: Record<LangCode, AboutCopy> = {
       },
       {
         key: "integration",
-        title: "System Integration",
+        title: "Production Line Integration",
         desc: "Tích hợp dây chuyền tự động đồng bộ theo mục tiêu sản lượng, quy trình và bố trí nhà xưởng.",
         href: "/solutions/",
       },
@@ -267,14 +347,36 @@ const ABOUT_COPY: Record<LangCode, AboutCopy> = {
         href: "/turnkey-projects/",
       },
     ],
+    modelTag: "03 — OPERATING MODEL",
     modelTitle: "Mô hình vận hành (Our Operating Model)",
-    modelTop: [
-      { key: "mfg", title: "Nguồn lực chế tạo", sub: "Sản xuất và lắp ráp thiết bị chuyên dụng" },
-      { key: "tech", title: "Năng lực kỹ thuật", sub: "Thiết kế quy trình & đồng bộ tự động hóa" },
-      { key: "cult", title: "Kinh nghiệm canh tác", sub: "Thực tiễn trồng bịch, trồng chai và giàn kệ" },
+    modelIntro:
+      "Sản xuất nấm thương mại bao gồm nhiều chủng loại thiết bị chuyên biệt. LUFU kết nối các đối tác chế tạo chuyên sâu, năng lực tích hợp quy trình và điều phối dự án—đảm nhận trách nhiệm đầu mối duy nhất từ lựa chọn thiết bị đến chạy thử tại xưởng.",
+    modelPillars: [
+      {
+        key: "partners",
+        title: "Đối tác chế tạo chuyên sâu (Specialized Manufacturing Partners)",
+        desc: "Hợp tác cùng các nhà chế tạo máy chuyên ngành được kiểm định tại Trung Quốc từ phối trộn, đóng bịch, thanh trùng đến đóng gói.",
+      },
+      {
+        key: "integration",
+        title: "Tích hợp thiết bị & quy trình (Equipment & Process Integration)",
+        desc: "Đồng bộ công suất, kết nối máy móc và công đoạn sản xuất thành dây chuyền hoàn chỉnh theo giống nấm và mô hình canh tác.",
+      },
+      {
+        key: "coordination",
+        title: "Điều phối kỹ thuật (Engineering Coordination)",
+        desc: "Quản lý thông số kỹ thuật, tiêu chuẩn điện áp, kiểm tra xuất xưởng và lịch giao hàng tập trung qua một đầu mối.",
+      },
+      {
+        key: "support",
+        title: "Hỗ trợ kỹ thuật theo dự án (Project-Based Technical Support)",
+        desc: "Tư vấn bố trí nhà xưởng, hướng dẫn lắp đặt chạy thử, đào tạo vận hành và cung cấp phụ tùng sau bàn giao.",
+      },
     ],
-    modelCoreSub: "Hoạch định giải pháp · Tích hợp thiết bị · Điều phối dự án",
-    modelBottom: "Các nhà sản xuất nấm toàn cầu (Global Mushroom Producers)",
+    modelHubTitle: "LUFU — Trách nhiệm đầu mối duy nhất cho dự án",
+    modelHubDesc: "Thẩm định kỹ thuật thống nhất · Kiểm soát chất lượng đồng bộ · Bàn giao cho các nhà sản xuất nấm toàn cầu",
+    modelBottom: "Global Mushroom Producers",
+    supportTag: "04 — QUALITY & SUPPORT",
     supportTitle: "Chất lượng & Hỗ trợ kỹ thuật",
     supportItems: [
       {
@@ -294,7 +396,7 @@ const ABOUT_COPY: Record<LangCode, AboutCopy> = {
         desc: "Đào tạo vận hành, cung cấp phụ tùng thay thế và đồng hành kỹ thuật lâu dài.",
       },
     ],
-    missionTitle: "Sứ mệnh của chúng tôi (Our Mission)",
+    missionTag: "05 — OUR MISSION",
     missionText: "Thúc đẩy ứng dụng thực tiễn các công nghệ sản xuất nấm đã được kiểm chứng trên toàn cầu.",
     ctaLabel: "Trao đổi về dự án nấm của bạn",
   },
@@ -302,6 +404,7 @@ const ABOUT_COPY: Record<LangCode, AboutCopy> = {
     heroTag: "ACERCA DE LUFU",
     heroHeading: "Su socio en la producción moderna de hongos",
     heroSub: "Desde maquinaria individual hasta sistemas integrados de producción comercial de hongos",
+    whoTag: "01 — WHO WE ARE",
     whoTitle: "Quiénes Somos (Who We Are)",
     whoParagraphs: [
       "LUFU es un proveedor con sede en China de equipos y soluciones integradas para la producción de hongos, al servicio de productores comerciales, operadores de plantas y desarrolladores de proyectos.",
@@ -309,10 +412,11 @@ const ABOUT_COPY: Record<LangCode, AboutCopy> = {
       "Nuestro enfoque consiste en desarrollar soluciones prácticas basadas en las variedades de hongos, métodos de cultivo, capacidad productiva, condiciones de planta y requisitos de automatización de cada cliente.",
     ],
     whoFacts: [
-      { label: "Base Industrial", value: "Industria comercial y fabricación de maquinaria en China" },
+      { label: "Base Industrial", value: "Industria comercial y ecosistema de fabricación en China" },
       { label: "Enfoque Principal", value: "Suministro · Integración de Líneas · Coordinación de Proyectos" },
       { label: "Metodología", value: "Soluciones prácticas adaptadas a variedad y capacidad" },
     ],
+    whatTag: "02 — WHAT WE DO",
     whatTitle: "Qué Hacemos (What We Do)",
     whatItems: [
       {
@@ -323,7 +427,7 @@ const ABOUT_COPY: Record<LangCode, AboutCopy> = {
       },
       {
         key: "integration",
-        title: "System Integration",
+        title: "Production Line Integration",
         desc: "Líneas de producción coordinadas diseñadas según capacidad diaria, método de cultivo y distribución de planta.",
         href: "/solutions/",
       },
@@ -334,14 +438,36 @@ const ABOUT_COPY: Record<LangCode, AboutCopy> = {
         href: "/turnkey-projects/",
       },
     ],
+    modelTag: "03 — OPERATING MODEL",
     modelTitle: "Nuestro Modelo Operativo (Our Operating Model)",
-    modelTop: [
-      { key: "mfg", title: "Recursos de Fabricación", sub: "Fabricación y ensamblaje especializado" },
-      { key: "tech", title: "Recursos Técnicos", sub: "Ingeniería de procesos y automatización" },
-      { key: "cult", title: "Experiencia de Cultivo", sub: "Práctica comercial en bolsa, botella y estantería" },
+    modelIntro:
+      "La producción comercial de hongos abarca múltiples categorías especializadas de maquinaria. LUFU integra socios fabricantes especializados, ingeniería de procesos y coordinación de proyectos, asumiendo la responsabilidad integral como punto único de contacto.",
+    modelPillars: [
+      {
+        key: "partners",
+        title: "Socios Fabricantes Especializados (Specialized Manufacturing Partners)",
+        desc: "Colaboración con fabricantes chinos especializados y auditados en sustrato, embolsado, esterilización y empaque.",
+      },
+      {
+        key: "integration",
+        title: "Integración de Equipos y Procesos (Equipment & Process Integration)",
+        desc: "Alineación de capacidades, interfaces y etapas productivas en una línea coherente según variedad y método de cultivo.",
+      },
+      {
+        key: "coordination",
+        title: "Coordinación de Ingeniería (Engineering Coordination)",
+        desc: "Gestión unificada de especificaciones técnicas, normas eléctricas locales, inspección en fábrica y envíos consolidados.",
+      },
+      {
+        key: "support",
+        title: "Soporte Técnico por Proyecto (Project-Based Technical Support)",
+        desc: "Orientación de distribución de planta, instalación y puesta en marcha, capacitación y suministro de repuestos.",
+      },
     ],
-    modelCoreSub: "Planificación de Soluciones · Integración de Equipos · Coordinación de Proyectos",
-    modelBottom: "Productores Globales de Hongos (Global Mushroom Producers)",
+    modelHubTitle: "LUFU — Responsabilidad Integral en un Solo Contacto",
+    modelHubDesc: "Revisión técnica unificada · Control de calidad integrado · Entrega coordinada para Productores Globales",
+    modelBottom: "Global Mushroom Producers",
+    supportTag: "04 — QUALITY & SUPPORT",
     supportTitle: "Calidad y Soporte Técnico",
     supportItems: [
       {
@@ -361,7 +487,7 @@ const ABOUT_COPY: Record<LangCode, AboutCopy> = {
         desc: "Capacitación de operadores, suministro de repuestos y asistencia técnica continua.",
       },
     ],
-    missionTitle: "Nuestra Misión (Our Mission)",
+    missionTag: "05 — OUR MISSION",
     missionText: "Impulsar la aplicación práctica de tecnologías probadas de producción de hongos en todo el mundo.",
     ctaLabel: "Hablemos de su proyecto de hongos",
   },
@@ -381,7 +507,7 @@ const missionText = cms?.missionText || c.missionText;
 
 const whatImages: Record<"equipment" | "integration" | "turnkey", { url?: string; alt: string }> = {
   equipment: { url: cms?.equipmentSupplyImageUrl, alt: cms?.equipmentSupplyImageAlt || "Equipment Supply" },
-  integration: { url: cms?.systemIntegrationImageUrl, alt: cms?.systemIntegrationImageAlt || "System Integration" },
+  integration: { url: cms?.systemIntegrationImageUrl, alt: cms?.systemIntegrationImageAlt || "Production Line Integration" },
   turnkey: { url: cms?.turnkeySolutionsImageUrl, alt: cms?.turnkeySolutionsImageAlt || "Turnkey Solutions" },
 };
 ---
@@ -395,19 +521,17 @@ const whatImages: Record<"equipment" | "integration" | "turnkey", { url?: string
   activeNav="about"
   breadcrumbs={[{ name: t.nav.home, path: "/" }, { name: t.nav.about, path: "/about/" }]}
 >
-  <!-- Module 1: Compact Industrial Hero Banner -->
-  <section class="ab-hero">
+  <!-- Module 1: Site-Consistent LUFU Page Hero -->
+  <section class="page-hero ab-page-hero">
     <div class="wrap">
-      <nav class="ab-crumbs" aria-label="Breadcrumb">
+      <nav class="crumbs" aria-label="Breadcrumb">
         <a href={localePath(lang, "/")}>{t.nav.home}</a>
-        <span aria-hidden="true">/</span>
-        <span aria-current="page">{t.nav.about}</span>
+        <span class="sep">/</span>
+        <span class="cur" aria-current="page">{t.nav.about}</span>
       </nav>
-      <div class="ab-hero-card">
-        <span class="ab-eyebrow">{heroTag}</span>
-        <h1>{heroHeading}</h1>
-        <p class="ab-hero-sub">{heroSub}</p>
-      </div>
+      <span class="sec-tag">{heroTag}</span>
+      <h1>{heroHeading}</h1>
+      <p class="ph-desc">{heroSub}</p>
     </div>
   </section>
 
@@ -425,6 +549,7 @@ const whatImages: Record<"equipment" | "integration" | "turnkey", { url?: string
           </figure>
         )}
         <div class="ab-who-body">
+          <span class="sec-tag">{c.whoTag}</span>
           <h2 class="ab-h2">{c.whoTitle}</h2>
           <div class="ab-prose">
             {whoParagraphs.map((para: string) => (
@@ -450,9 +575,12 @@ const whatImages: Record<"equipment" | "integration" | "turnkey", { url?: string
   </section>
 
   <!-- Module 3: What We Do -->
-  <section class="ab-sec ab-alt">
+  <section class="alt ab-sec">
     <div class="wrap">
-      <h2 class="ab-h2">{c.whatTitle}</h2>
+      <div class="ab-head">
+        <span class="sec-tag">{c.whatTag}</span>
+        <h2 class="ab-h2">{c.whatTitle}</h2>
+      </div>
       <div class="ab-what-grid">
         {c.whatItems.map((item, idx) => {
           const img = whatImages[item.key];
@@ -495,48 +623,59 @@ const whatImages: Record<"equipment" | "integration" | "turnkey", { url?: string
   <!-- Module 4: Our Operating Model -->
   <section class="ab-sec">
     <div class="wrap">
-      <h2 class="ab-h2">{c.modelTitle}</h2>
+      <div class="ab-head">
+        <span class="sec-tag">{c.modelTag}</span>
+        <h2 class="ab-h2">{c.modelTitle}</h2>
+        <p class="ab-lead">{c.modelIntro}</p>
+      </div>
       <div class="ab-model-box">
-        <div class="ab-model-top">
-          {c.modelTop.map((pillar) => (
+        <div class="ab-model-pillars">
+          {c.modelPillars.map((pillar, idx) => (
             <div class="ab-pillar">
-              <span class="ab-pillar-ico" aria-hidden="true">
-                {pillar.key === "mfg" && (
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 21V10l6 4V10l6 4V6l6 4v11H3z"/></svg>
-                )}
-                {pillar.key === "tech" && (
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-                )}
-                {pillar.key === "cult" && (
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22V10M12 10C12 6 8.5 3 4 3c0 4.5 3 7 8 7zM12 13c0-3.5 3-6 7-6 0 4-2.5 6-7 6z"/></svg>
-                )}
-              </span>
-              <strong>{pillar.title}</strong>
-              <span>{pillar.sub}</span>
+              <div class="ab-pillar-top">
+                <span class="ab-pillar-num">0{idx + 1}</span>
+                <span class="ab-pillar-ico" aria-hidden="true">
+                  {pillar.key === "partners" && (
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 21V10l6 4V10l6 4V6l6 4v11H3z"/></svg>
+                  )}
+                  {pillar.key === "integration" && (
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="9" width="5" height="6" rx="1"/><rect x="9.5" y="9" width="5" height="6" rx="1"/><rect x="17" y="9" width="5" height="6" rx="1"/><path d="M7 12h2.5M14.5 12H17"/></svg>
+                  )}
+                  {pillar.key === "coordination" && (
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                  )}
+                  {pillar.key === "support" && (
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+                  )}
+                </span>
+              </div>
+              <h3>{pillar.title}</h3>
+              <p>{pillar.desc}</p>
             </div>
           ))}
         </div>
 
-        <div class="ab-model-arrow" aria-hidden="true">↓</div>
-
-        <div class="ab-model-core">
-          <span class="ab-core-brand">LUFU</span>
-          <p>{c.modelCoreSub}</p>
+        <div class="ab-model-connector" aria-hidden="true">
+          <span class="ab-conn-line"></span>
+          <span class="ab-conn-arrow">↓</span>
+          <span class="ab-conn-line"></span>
         </div>
 
-        <div class="ab-model-arrow" aria-hidden="true">↓</div>
-
-        <div class="ab-model-bottom">
-          <strong>{c.modelBottom}</strong>
+        <div class="ab-model-core">
+          <span class="ab-core-title">{c.modelHubTitle}</span>
+          <p>{c.modelHubDesc}</p>
         </div>
       </div>
     </div>
   </section>
 
   <!-- Module 5: Quality & Technical Support -->
-  <section class="ab-sec ab-alt">
+  <section class="alt ab-sec">
     <div class="wrap">
-      <h2 class="ab-h2">{c.supportTitle}</h2>
+      <div class="ab-head">
+        <span class="sec-tag">{c.supportTag}</span>
+        <h2 class="ab-h2">{c.supportTitle}</h2>
+      </div>
       <div class={`ab-support-grid${cms?.supportImageUrl ? " has-photo" : ""}`}>
         {cms?.supportImageUrl && (
           <figure class="ab-support-photo">
@@ -566,9 +705,9 @@ const whatImages: Record<"equipment" | "integration" | "turnkey", { url?: string
   <section class="ab-sec ab-mission-sec">
     <div class="wrap">
       <div class="ab-mission-box">
-        <span class="ab-mission-lbl">{c.missionTitle}</span>
+        <span class="sec-tag ab-mission-tag">{c.missionTag}</span>
         <p class="ab-mission-text">{missionText}</p>
-        <a class="ab-mission-cta" href={localePath(lang, "/contact/")}>
+        <a class="btn btn-amber ab-mission-cta" href={localePath(lang, "/contact/")}>
           <span>{c.ctaLabel}</span>
           <span aria-hidden="true">→</span>
         </a>
@@ -578,72 +717,31 @@ const whatImages: Record<"equipment" | "integration" | "turnkey", { url?: string
 </BaseLayout>
 
 <style>
-  .ab-hero {
-    padding: 20px 0 12px;
-    background: #ffffff;
+  /* Compact proportion on the native LUFU page-hero */
+  .ab-page-hero {
+    padding-top: clamp(32px, 4vw, 52px);
+    padding-bottom: clamp(36px, 4.5vw, 58px);
   }
-  .ab-crumbs {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 13px;
-    color: #5b6a5e;
-    margin-bottom: 14px;
-  }
-  .ab-crumbs a {
-    color: #465947;
-    text-decoration: none;
-    font-weight: 500;
-  }
-  .ab-crumbs a:hover {
-    text-decoration: underline;
-  }
-  .ab-hero-card {
-    background: #465947;
-    color: #ffffff;
-    border-radius: 12px;
-    padding: clamp(28px, 4vw, 48px) clamp(24px, 4vw, 52px);
-  }
-  .ab-eyebrow {
-    display: inline-block;
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: rgba(255, 255, 255, 0.78);
-    margin-bottom: 10px;
-  }
-  .ab-hero-card h1 {
-    margin: 0 0 12px;
-    font-size: clamp(26px, 3.4vw, 40px);
-    line-height: 1.18;
-    font-weight: 700;
-    color: #ffffff;
-    max-width: 24ch;
-  }
-  .ab-hero-sub {
-    margin: 0;
-    font-size: clamp(15px, 1.5vw, 17px);
-    line-height: 1.55;
-    color: rgba(255, 255, 255, 0.88);
-    max-width: 62ch;
-  }
-
   .ab-sec {
-    padding: clamp(36px, 5vw, 56px) 0;
-    background: #ffffff;
+    padding: clamp(44px, 5.5vw, 68px) 0;
   }
-  .ab-alt {
-    background: #f6f8f6;
-    border-top: 1px solid rgba(70, 89, 71, 0.08);
-    border-bottom: 1px solid rgba(70, 89, 71, 0.08);
+  .ab-head {
+    margin-bottom: 26px;
   }
   .ab-h2 {
-    margin: 0 0 24px;
-    font-size: clamp(21px, 2.2vw, 27px);
+    margin: 10px 0 0;
+    font-size: clamp(23px, 2.5vw, 31px);
     font-weight: 700;
-    color: #1c241d;
-    letter-spacing: -0.01em;
+    color: var(--green-950);
+    letter-spacing: -0.015em;
+    line-height: 1.2;
+  }
+  .ab-lead {
+    margin: 12px 0 0;
+    max-width: 74ch;
+    font-size: 15.5px;
+    line-height: 1.7;
+    color: #495d52;
   }
 
   /* Module 2: Who We Are */
@@ -659,11 +757,12 @@ const whatImages: Record<"equipment" | "integration" | "turnkey", { url?: string
   }
   .ab-who-photo {
     margin: 0;
-    border-radius: 10px;
+    border-radius: 16px;
     overflow: hidden;
-    border: 1px solid rgba(70, 89, 71, 0.14);
-    background: #f2f5f2;
+    border: 1px solid rgba(49, 104, 89, 0.14);
+    background: #f2f7f4;
     aspect-ratio: 4 / 3;
+    box-shadow: 0 10px 28px rgba(18, 42, 32, 0.06);
   }
   .ab-who-photo img {
     width: 100%;
@@ -672,29 +771,30 @@ const whatImages: Record<"equipment" | "integration" | "turnkey", { url?: string
     display: block;
   }
   .ab-prose {
+    margin-top: 16px;
     display: grid;
     gap: 14px;
   }
   .ab-prose p {
     margin: 0;
     font-size: 15.5px;
-    line-height: 1.75;
-    color: #324034;
+    line-height: 1.78;
+    color: #32433a;
   }
   .ab-who-facts {
     display: grid;
-    gap: 12px;
-    padding: 22px;
-    border-radius: 10px;
-    background: #f6f8f6;
-    border: 1px solid rgba(70, 89, 71, 0.14);
+    gap: 14px;
+    padding: 24px;
+    border-radius: 16px;
+    background: #f4faf6;
+    border: 1px solid rgba(49, 104, 89, 0.14);
   }
   .ab-fact {
     display: flex;
     gap: 14px;
     align-items: flex-start;
-    padding-bottom: 12px;
-    border-bottom: 1px solid rgba(70, 89, 71, 0.1);
+    padding-bottom: 14px;
+    border-bottom: 1px solid rgba(49, 104, 89, 0.1);
   }
   .ab-fact:last-child {
     padding-bottom: 0;
@@ -703,10 +803,10 @@ const whatImages: Record<"equipment" | "integration" | "turnkey", { url?: string
   .ab-fact-num {
     font-size: 12px;
     font-weight: 700;
-    color: #465947;
-    background: rgba(70, 89, 71, 0.1);
-    border-radius: 6px;
-    padding: 3px 7px;
+    color: #245a4a;
+    background: rgba(49, 104, 89, 0.12);
+    border-radius: 8px;
+    padding: 4px 8px;
     flex: none;
     margin-top: 2px;
   }
@@ -714,41 +814,42 @@ const whatImages: Record<"equipment" | "integration" | "turnkey", { url?: string
     display: block;
     font-size: 12px;
     font-weight: 600;
-    color: #5b6a5e;
+    color: #556b5f;
     margin-bottom: 3px;
   }
   .ab-fact strong {
     display: block;
     font-size: 14.5px;
-    color: #1c241d;
-    line-height: 1.4;
+    color: var(--green-950);
+    line-height: 1.45;
   }
 
   /* Module 3: What We Do */
   .ab-what-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 20px;
+    gap: 22px;
   }
   .ab-what-card {
     display: flex;
     flex-direction: column;
     background: #ffffff;
-    border: 1px solid rgba(70, 89, 71, 0.15);
-    border-radius: 10px;
+    border: 1px solid rgba(49, 104, 89, 0.14);
+    border-radius: 16px;
     overflow: hidden;
     text-decoration: none;
+    box-shadow: 0 4px 14px rgba(18, 42, 32, 0.04);
     transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
   }
   .ab-what-card:hover {
-    border-color: #465947;
-    box-shadow: 0 10px 26px rgba(24, 38, 26, 0.08);
+    border-color: #316859;
+    box-shadow: 0 14px 30px rgba(18, 42, 32, 0.09);
     transform: translateY(-2px);
   }
   .ab-what-img {
     aspect-ratio: 16 / 10;
     overflow: hidden;
-    background: #edf2ed;
+    background: #eef6f1;
   }
   .ab-what-img img {
     width: 100%;
@@ -760,25 +861,25 @@ const whatImages: Record<"equipment" | "integration" | "turnkey", { url?: string
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 18px 20px 0;
+    padding: 20px 22px 0;
   }
   .ab-what-num {
     font-size: 12px;
     font-weight: 700;
-    color: #465947;
+    color: #316859;
     letter-spacing: 0.08em;
   }
   .ab-what-ico {
-    width: 38px;
-    height: 38px;
-    border-radius: 8px;
-    background: #f0f5f0;
-    color: #465947;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: #edf6f0;
+    color: #245a4a;
     display: grid;
     place-items: center;
   }
   .ab-what-body {
-    padding: 18px 20px 22px;
+    padding: 18px 22px 24px;
     display: grid;
     gap: 8px;
   }
@@ -787,12 +888,14 @@ const whatImages: Record<"equipment" | "integration" | "turnkey", { url?: string
     display: flex;
     align-items: center;
     justify-content: space-between;
-    font-size: 17px;
+    gap: 8px;
+    font-size: 17.5px;
     font-weight: 700;
-    color: #1c241d;
+    color: var(--green-950);
   }
   .ab-arr {
-    color: #465947;
+    color: #316859;
+    flex: none;
     transition: transform 0.18s ease;
   }
   .ab-what-card:hover .ab-arr {
@@ -802,89 +905,108 @@ const whatImages: Record<"equipment" | "integration" | "turnkey", { url?: string
     margin: 0;
     font-size: 14px;
     line-height: 1.65;
-    color: #4a594c;
+    color: #495d52;
   }
 
-  /* Module 4: Our Operating Model */
+  /* Module 4: Our Operating Model (4-Pillar Integration Architecture) */
   .ab-model-box {
-    border: 1px solid rgba(70, 89, 71, 0.16);
-    border-radius: 12px;
-    padding: clamp(20px, 3vw, 32px);
-    background: #fbfdfb;
+    border: 1px solid rgba(49, 104, 89, 0.15);
+    border-radius: 18px;
+    padding: clamp(20px, 3vw, 30px);
+    background: #f8fcf9;
   }
-  .ab-model-top {
+  .ab-model-pillars {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, 1fr);
     gap: 16px;
   }
   .ab-pillar {
     display: flex;
     flex-direction: column;
-    align-items: center;
-    text-align: center;
-    gap: 6px;
-    padding: 18px 14px;
-    border-radius: 8px;
+    gap: 10px;
+    padding: 20px 18px;
+    border-radius: 14px;
     background: #ffffff;
-    border: 1px solid rgba(70, 89, 71, 0.14);
+    border: 1px solid rgba(49, 104, 89, 0.13);
+    box-shadow: 0 3px 10px rgba(18, 42, 32, 0.03);
+  }
+  .ab-pillar-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .ab-pillar-num {
+    font-size: 12px;
+    font-weight: 700;
+    color: #316859;
+    letter-spacing: 0.06em;
   }
   .ab-pillar-ico {
-    width: 40px;
-    height: 40px;
-    border-radius: 8px;
-    background: #eef4ee;
-    color: #465947;
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
+    background: #edf6f0;
+    color: #245a4a;
     display: grid;
     place-items: center;
-    margin-bottom: 4px;
   }
-  .ab-pillar strong {
+  .ab-pillar h3 {
+    margin: 0;
     font-size: 15px;
-    color: #1c241d;
-  }
-  .ab-pillar span:last-child {
-    font-size: 13px;
-    color: #5b6a5e;
-    line-height: 1.45;
-  }
-  .ab-model-arrow {
-    text-align: center;
-    font-size: 20px;
     font-weight: 700;
-    color: #465947;
-    line-height: 1;
-    padding: 12px 0;
+    color: var(--green-950);
+    line-height: 1.35;
+  }
+  .ab-pillar p {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: #4d6056;
+  }
+  .ab-model-connector {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 14px 0;
+  }
+  .ab-conn-line {
+    height: 1px;
+    flex: 1;
+    max-width: 180px;
+    background: rgba(49, 104, 89, 0.22);
+  }
+  .ab-conn-arrow {
+    width: 28px;
+    height: 28px;
+    border-radius: 999px;
+    background: #edf6f0;
+    border: 1px solid rgba(49, 104, 89, 0.22);
+    color: #245a4a;
+    display: grid;
+    place-items: center;
+    font-size: 14px;
+    font-weight: 700;
   }
   .ab-model-core {
-    background: #465947;
+    background: linear-gradient(135deg, #1b4337 0%, #2b604f 100%);
     color: #ffffff;
-    border-radius: 10px;
-    padding: 22px 24px;
+    border-radius: 14px;
+    padding: 22px 26px;
     text-align: center;
   }
-  .ab-core-brand {
+  .ab-core-title {
     display: block;
-    font-size: 20px;
-    font-weight: 800;
-    letter-spacing: 0.12em;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
     margin-bottom: 6px;
   }
   .ab-model-core p {
     margin: 0;
-    font-size: 14.5px;
-    color: rgba(255, 255, 255, 0.9);
-  }
-  .ab-model-bottom {
-    border: 1.5px solid #465947;
-    border-radius: 10px;
-    padding: 16px 20px;
-    text-align: center;
-    background: #ffffff;
-  }
-  .ab-model-bottom strong {
-    font-size: 16px;
-    color: #1c241d;
-    letter-spacing: 0.01em;
+    font-size: 14px;
+    line-height: 1.55;
+    color: rgba(255, 255, 255, 0.88);
   }
 
   /* Module 5: Quality & Technical Support */
@@ -899,11 +1021,11 @@ const whatImages: Record<"equipment" | "integration" | "turnkey", { url?: string
   }
   .ab-support-photo {
     margin: 0;
-    border-radius: 10px;
+    border-radius: 16px;
     overflow: hidden;
-    border: 1px solid rgba(70, 89, 71, 0.14);
+    border: 1px solid rgba(49, 104, 89, 0.14);
     aspect-ratio: 4 / 3;
-    background: #e9efe9;
+    background: #eaf3ed;
   }
   .ab-support-photo img {
     width: 100%;
@@ -927,86 +1049,76 @@ const whatImages: Record<"equipment" | "integration" | "turnkey", { url?: string
     display: flex;
     align-items: flex-start;
     gap: 14px;
-    padding: 18px 20px;
-    border-radius: 10px;
+    padding: 20px 22px;
+    border-radius: 14px;
     background: #ffffff;
-    border: 1px solid rgba(70, 89, 71, 0.14);
+    border: 1px solid rgba(49, 104, 89, 0.14);
+    box-shadow: 0 3px 10px rgba(18, 42, 32, 0.03);
   }
   .ab-sup-num {
     font-size: 12px;
     font-weight: 700;
     color: #ffffff;
-    background: #465947;
-    border-radius: 6px;
-    padding: 3px 7px;
+    background: #2f6353;
+    border-radius: 8px;
+    padding: 4px 8px;
     flex: none;
     margin-top: 2px;
   }
   .ab-support-list h3 {
-    margin: 0 0 4px;
+    margin: 0 0 5px;
     font-size: 15.5px;
     font-weight: 700;
-    color: #1c241d;
+    color: var(--green-950);
   }
   .ab-support-list p {
     margin: 0;
     font-size: 14px;
-    line-height: 1.6;
-    color: #4a594c;
+    line-height: 1.62;
+    color: #495d52;
   }
 
-  /* Module 6: Mission & CTA */
+  /* Module 6: Mission & CTA (Matches LUFU Brand Band) */
   .ab-mission-sec {
-    padding-bottom: clamp(48px, 6vw, 72px);
+    padding-bottom: clamp(56px, 7vw, 84px);
   }
   .ab-mission-box {
     text-align: center;
-    padding: clamp(28px, 4vw, 44px) clamp(20px, 4vw, 40px);
-    border-radius: 12px;
-    background: #f6f8f6;
-    border: 1px solid rgba(70, 89, 71, 0.15);
+    padding: clamp(32px, 4.5vw, 52px) clamp(22px, 4vw, 44px);
+    border-radius: 20px;
+    background: linear-gradient(135deg, #173b30 0%, #265949 100%);
+    color: #ffffff;
+    box-shadow: 0 18px 40px rgba(18, 48, 38, 0.16);
   }
-  .ab-mission-lbl {
-    display: inline-block;
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: #465947;
-    margin-bottom: 10px;
+  .ab-mission-tag {
+    color: #a8e8c2 !important;
   }
   .ab-mission-text {
-    margin: 0 auto 24px;
-    font-size: clamp(18px, 2vw, 23px);
-    font-weight: 600;
-    line-height: 1.45;
-    color: #1c241d;
-    max-width: 44ch;
+    margin: 14px auto 26px;
+    font-size: clamp(20px, 2.2vw, 26px);
+    font-weight: 700;
+    line-height: 1.4;
+    color: #ffffff;
+    max-width: 42ch;
   }
   .ab-mission-cta {
     display: inline-flex;
     align-items: center;
-    justify-content: center;
     gap: 10px;
     padding: 14px 32px;
-    border-radius: 8px;
-    background: #465947;
-    color: #ffffff;
     font-size: 15.5px;
-    font-weight: 600;
-    text-decoration: none;
-    transition: background 0.18s ease, transform 0.18s ease;
-  }
-  .ab-mission-cta:hover {
-    background: #354736;
-    transform: translateY(-1px);
   }
 
-  @media (max-width: 900px) {
+  @media (max-width: 1040px) {
+    .ab-model-pillars {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (max-width: 820px) {
     .ab-who-grid,
     .ab-who-grid.has-photo,
     .ab-what-grid,
-    .ab-model-top,
+    .ab-model-pillars,
     .ab-support-grid.has-photo,
     .ab-support-list {
       grid-template-columns: 1fr;
