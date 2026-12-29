@@ -575,8 +575,13 @@ export async function getProjectCases(lang: LangCode): Promise<ProjectCaseItem[]
       const slug = d.slug.current;
       const title = pickLocalized(d.title, lang, slug);
       const summary = pickLocalized(d.summary, lang, "");
+      const projectType =
+        d.projectType === "turnkey" || d.projectType === "production-line" || d.projectType === "equipment"
+          ? d.projectType
+          : "equipment";
       return {
         slug,
+        projectType,
         title,
         country: typeof d.country === "string" ? d.country : pickLocalized(d.country, lang, ""),
         capacityScale: d.capacityScale || d.capacity || "",

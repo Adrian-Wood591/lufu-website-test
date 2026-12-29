@@ -3,11 +3,54 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import { localePath, type LangCode } from "../lib/i18n";
 import { LOCALES } from "../lib/content";
 import { getListingPage, getProjectCases } from "../lib/sanity";
+import type { ProjectCategoryKey } from "../lib/types";
 
 export interface Props { lang: LangCode; }
 const { lang } = Astro.props;
 const t = LOCALES[lang];
 const [cases, cms] = await Promise.all([getProjectCases(lang), getListingPage(lang, "projectsPage")]);
+
+const PROJECT_TYPE_LABELS: Record<LangCode, Record<"all" | ProjectCategoryKey, string>> = {
+  en: {
+    all: "All Projects",
+    turnkey: "Turnkey Projects",
+    "production-line": "Production Line Projects",
+    equipment: "Equipment Installations",
+  },
+  th: {
+    all: "โครงการทั้งหมด",
+    turnkey: "โครงการแบบครบวงจร",
+    "production-line": "โครงการสายการผลิตอัตโนมัติ",
+    equipment: "ผลงานติดตั้งเครื่องจักรเดี่ยว",
+  },
+  hi: {
+    all: "सभी प्रोजेक्ट्स",
+    turnkey: "टर्नकी प्रोजेक्ट्स",
+    "production-line": "ऑटोमेटेड प्रोडक्शन लाइन",
+    equipment: "मशीन इंस्टॉलेशन केस",
+  },
+  vi: {
+    all: "Tất cả dự án",
+    turnkey: "Dự án chìa khóa trao tay",
+    "production-line": "Dự án dây chuyền tự động",
+    equipment: "Bàn giao máy đơn lẻ",
+  },
+  es: {
+    all: "Todos los proyectos",
+    turnkey: "Proyectos Llave en Mano",
+    "production-line": "Líneas de Producción",
+    equipment: "Instalaciones de Equipos",
+  },
+};
+
+const TYPE_ORDER: ProjectCategoryKey[] = ["turnkey", "production-line", "equipment"];
+const typeCounts = new Map<ProjectCategoryKey, number>();
+for (const c of cases) {
+  const k: ProjectCategoryKey = c.projectType || "equipment";
+  typeCounts.set(k, (typeCounts.get(k) || 0) + 1);
+}
+const activeProjectTypes = TYPE_ORDER.filter((k) => (typeCounts.get(k) || 0) > 0);
+const labels = PROJECT_TYPE_LABELS[lang];
 ---
 <BaseLayout
   lang={lang}
@@ -33,34 +76,51 @@ const [cases, cms] = await Promise.all([getProjectCases(lang), getListingPage(la
   {cases.length > 0 && (
     <section>
       <div class="wrap">
-        <div class="products">
-          {cases.map((c) => (
-            <article class="product">
-              {c.imageUrl && (
-                <div class="p-img" style="padding:0;height:240px;overflow:hidden;background:#f4faf5;">
-                  {c.country && <span class="p-stage" style="z-index:2">{c.country}</span>}
-                  {c.year && <span class="p-code-chip" style="z-index:2">{c.year}</span>}
-                  <a href={localePath(lang, `/projects/${c.slug}/`)} style="display:block;width:100%;height:100%;" aria-label={c.title}>
-                    <img
-                      src={`${c.imageUrl}?auto=format&w=900&q=82`}
-                      alt={c.imageAlt || c.title}
-                      loading="lazy"
-                      style="width:100%;height:100%;object-fit:cover;display:block;"
-                    />
-                  </a>
+        {activeProjectTypes.length > 1 && (
+          <div class="pj-filter" role="group" aria-label={labels.all}>
+            <button type="button" class="pj-filter-btn is-active" data-pj-filter="all" aria-pressed="true">
+              <span>{labels.all}</span>
+              <span class="pj-filter-cnt">{cases.length}</span>
+            </button>
+            {activeProjectTypes.map((key) => (
+              <button type="button" class="pj-filter-btn" data-pj-filter={key} aria-pressed="false">
+                <span>{labels[key]}</span>
+                <span class="pj-filter-cnt">{typeCounts.get(key) || 0}</span>
+              </button>
+            ))}
+          </div>
+        )}
+        <div class="products" id="projectsGrid">
+          {cases.map((c) => {
+            const pType: ProjectCategoryKey = c.projectType || "equipment";
+            return (
+              <article class="product" data-pj-type={pType}>
+                {c.imageUrl && (
+                  <div class="p-img" style="padding:0;height:240px;overflow:hidden;background:#f4faf5;">
+                    {c.country && <span class="p-stage" style="z-index:2">{c.country}</span>}
+                    {c.year && <span class="p-code-chip" style="z-index:2">{c.year}</span>}
+                    <a href={localePath(lang, `/projects/${c.slug}/`)} style="display:block;width:100%;height:100%;" aria-label={c.title}>
+                      <img
+                        src={`${c.imageUrl}?auto=format&w=900&q=82`}
+                        alt={c.imageAlt || c.title}
+                        loading="lazy"
+                        style="width:100%;height:100%;object-fit:cover;display:block;"
+                      />
+                    </a>
+                  </div>
+                )}
+                <div class="p-body">
+                  <span class="p-code">{[labels[pType], c.capacityScale].filter(Boolean).join(" · ")}</span>
+                  <h3>{c.title}</h3>
+                  <p>{c.summary}</p>
+                  <div class="p-actions">
+                    <a class="btn btn-outline" href={localePath(lang, `/projects/${c.slug}/`)}>{t.productsUi.viewDetails}</a>
+                    <a class="btn btn-green" href={`${localePath(lang, "/contact/")}?type=Turnkey`}>{t.nav.getQuote}</a>
+                  </div>
                 </div>
-              )}
-              <div class="p-body">
-                {c.capacityScale && <span class="p-code">{c.capacityScale}</span>}
-                <h3>{c.title}</h3>
-                <p>{c.summary}</p>
-                <div class="p-actions">
-                  <a class="btn btn-outline" href={localePath(lang, `/projects/${c.slug}/`)}>{t.productsUi.viewDetails}</a>
-                  <a class="btn btn-green" href={`${localePath(lang, "/contact/")}?type=Turnkey`}>{t.nav.getQuote}</a>
-                </div>
-              </div>
-            </article>
-          ))}
+              </article>
+            );
+          })}
         </div>
       </div>
     </section>
@@ -68,6 +128,16 @@ const [cases, cms] = await Promise.all([getProjectCases(lang), getListingPage(la
 
   <section class={cases.length > 0 ? "alt" : undefined}>
     <div class="wrap">
+      <div class="pj-turnkey-banner">
+        <div>
+          <span class="sec-tag">{labels.turnkey}</span>
+          <h2>{t.paths.b.title}</h2>
+          <p>{t.processUi.lead}</p>
+        </div>
+        <a class="btn btn-green" href={localePath(lang, "/turnkey-projects/")}>
+          {labels.turnkey} <span aria-hidden="true">→</span>
+        </a>
+      </div>
       <div class="applications">
         {t.appsUi.items.map((a) => (
           <article class="application">
@@ -82,3 +152,125 @@ const [cases, cms] = await Promise.all([getProjectCases(lang), getListingPage(la
     </div>
   </section>
 </BaseLayout>
+
+<style>
+  .pj-filter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid rgba(70, 89, 71, 0.14);
+  }
+  .pj-filter-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border-radius: 6px;
+    border: 1px solid rgba(70, 89, 71, 0.2);
+    background: #ffffff;
+    color: #2f3d30;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    line-height: 1.25;
+    cursor: pointer;
+    transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+  }
+  .pj-filter-btn:hover {
+    border-color: #465947;
+    background: #f4f7f4;
+  }
+  .pj-filter-btn.is-active {
+    background: #465947;
+    border-color: #465947;
+    color: #ffffff;
+  }
+  .pj-filter-cnt {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 700;
+    background: rgba(70, 89, 71, 0.1);
+    color: #465947;
+  }
+  .pj-filter-btn.is-active .pj-filter-cnt {
+    background: rgba(255, 255, 255, 0.2);
+    color: #ffffff;
+  }
+  .product[hidden] {
+    display: none !important;
+  }
+  .pj-turnkey-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 24px 28px;
+    margin-bottom: 28px;
+    border-radius: 12px;
+    background: #f6faf6;
+    border: 1px solid rgba(70, 89, 71, 0.16);
+  }
+  .pj-turnkey-banner h2 {
+    margin: 8px 0 6px;
+    font-size: clamp(20px, 2.2vw, 26px);
+    color: #1c241d;
+  }
+  .pj-turnkey-banner p {
+    margin: 0;
+    max-width: 68ch;
+    color: #4a594c;
+    font-size: 14.5px;
+    line-height: 1.6;
+  }
+  .pj-turnkey-banner .btn {
+    flex: none;
+    white-space: nowrap;
+  }
+  @media (max-width: 760px) {
+    .pj-turnkey-banner {
+      flex-direction: column;
+      align-items: flex-start;
+      padding: 20px;
+    }
+  }
+</style>
+
+<script>
+  const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-pj-filter]"));
+  const cards = Array.from(document.querySelectorAll<HTMLElement>("#projectsGrid .product"));
+
+  if (buttons.length > 0 && cards.length > 0) {
+    const valid = new Set(buttons.map((b) => b.dataset.pjFilter || "all"));
+    const apply = (key: string, syncUrl: boolean) => {
+      const target = valid.has(key) ? key : "all";
+      buttons.forEach((btn) => {
+        const active = (btn.dataset.pjFilter || "all") === target;
+        btn.classList.toggle("is-active", active);
+        btn.setAttribute("aria-pressed", active ? "true" : "false");
+      });
+      cards.forEach((card) => {
+        card.hidden = !(target === "all" || card.dataset.pjType === target);
+      });
+      if (syncUrl) {
+        const url = new URL(window.location.href);
+        if (target === "all") url.searchParams.delete("type");
+        else url.searchParams.set("type", target);
+        window.history.replaceState({}, "", url.toString());
+      }
+    };
+    buttons.forEach((btn) => {
+      btn.addEventListener("click", () => apply(btn.dataset.pjFilter || "all", true));
+    });
+    const init = new URLSearchParams(window.location.search).get("type");
+    if (init && valid.has(init)) apply(init, false);
+  }
+</script>

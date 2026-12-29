@@ -23,6 +23,23 @@ export const projectCase = defineType({
       validation: (R) => R.required(),
     }),
     defineField({ name: "order", title: "排序权重", type: "number", group: "shared", initialValue: 10 }),
+    defineField({
+      name: "projectType",
+      title: "项目分类（决定前台 Projects 筛选与导航分组）",
+      description: "单机交付选「单机设备交付案例」，连线项目选「自动化生产线项目」，整厂项目选「工厂化交钥匙项目」。",
+      type: "string",
+      group: "shared",
+      options: {
+        list: [
+          { title: "工厂化交钥匙项目 (Turnkey Projects)", value: "turnkey" },
+          { title: "自动化生产线项目 (Production Line Projects)", value: "production-line" },
+          { title: "单机设备交付案例 (Equipment Installations)", value: "equipment" },
+        ],
+        layout: "radio",
+      },
+      initialValue: "equipment",
+      validation: (R) => R.required(),
+    }),
     defineField({ name: "country", title: "国家 / 地区 (5 语种)", type: "localizedString", group: "shared" }),
     defineField({ name: "capacityScale", title: "项目规模 / 产能（共享，如 10,000 bags/day）", type: "string", group: "shared" }),
     defineField({ name: "year", title: "投产年份（如 2025）", type: "string", group: "shared" }),
@@ -75,11 +92,23 @@ export const projectCase = defineType({
     defineField({ name: "editorial", title: "发布控制与翻译复核状态", type: "editorialControl", group: "shared" }),
   ],
   preview: {
-    select: { zh: "adminLabelZh", title: "title.en", country: "country.en", capacity: "capacityScale", media: "coverImage" },
-    prepare({ zh, title, country, capacity, media }) {
+    select: {
+      zh: "adminLabelZh",
+      title: "title.en",
+      type: "projectType",
+      country: "country.en",
+      capacity: "capacityScale",
+      media: "coverImage",
+    },
+    prepare({ zh, title, type, country, capacity, media }) {
+      const typeMap: Record<string, string> = {
+        turnkey: "工厂化交钥匙",
+        "production-line": "自动化产线",
+        equipment: "单机交付",
+      };
       return {
         title: formatAdminTitle(zh, title, "未命名案例"),
-        subtitle: [country, capacity].filter(Boolean).join(" · ") || "Project Case",
+        subtitle: [type ? typeMap[type] || type : "", country, capacity].filter(Boolean).join(" · ") || "Project Case",
         media,
       };
     },

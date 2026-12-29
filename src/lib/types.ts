@@ -120,8 +120,11 @@ export interface ProductItem {
   updatedAt?: string;
 }
 
+export type ProjectCategoryKey = "turnkey" | "production-line" | "equipment";
+
 export interface ProjectCaseItem {
   slug: string;
+  projectType?: ProjectCategoryKey;
   title: string;
   country: string;
   capacityScale: string;

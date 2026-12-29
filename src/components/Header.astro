@@ -1,7 +1,7 @@
 ---
 import { ACTIVE_LANGS, getLangMeta, localePath, type LangCode } from "../lib/i18n";
 import { LOCALES } from "../lib/content";
-import { getProducts, getSolutions } from "../lib/sanity";
+import { getProducts, getSolutions, getProjectCases } from "../lib/sanity";
 import type { SiteSettingsData } from "../lib/types";
 import ProductSvg from "./ProductSvg.astro";
 
@@ -16,8 +16,92 @@ export interface Props {
 
 const { lang, routePath, activeNav, settings, alternates, langSwitchFallback } = Astro.props;
 const t = LOCALES[lang];
-const [products, solutions] = await Promise.all([getProducts(lang), getSolutions(lang)]);
+const [products, solutions, projectCases] = await Promise.all([
+  getProducts(lang),
+  getSolutions(lang),
+  getProjectCases(lang),
+]);
 const curLangMeta = getLangMeta(lang);
+
+const PROJECTS_NAV_LABEL: Record<LangCode, string> = {
+  en: "Projects",
+  th: "โครงการ",
+  hi: "प्रोजेक्ट्स",
+  vi: "Dự án",
+  es: "Proyectos",
+};
+
+const PROJECT_DROP_COPY: Record<
+  LangCode,
+  {
+    turnkeyTitle: string;
+    turnkeySub: string;
+    lineTitle: string;
+    lineSub: string;
+    equipTitle: string;
+    equipSub: string;
+    allProjects: string;
+  }
+> = {
+  en: {
+    turnkeyTitle: "Turnkey Projects",
+    turnkeySub: "Complete mushroom farm engineering & delivery",
+    lineTitle: "Production Line Projects",
+    lineSub: "Automated bagging, sealing & processing lines",
+    equipTitle: "Equipment Installations",
+    equipSub: "Standalone machinery deliveries in operation",
+    allProjects: "View All Projects",
+  },
+  th: {
+    turnkeyTitle: "โครงการแบบครบวงจร (Turnkey)",
+    turnkeySub: "ออกแบบและส่งมอบฟาร์มเห็ดครบวงจร",
+    lineTitle: "โครงการสายการผลิตอัตโนมัติ",
+    lineSub: "ระบบอัดก้อน ปิดฝา และแปรรูปแบบต่อเนื่อง",
+    equipTitle: "ผลงานติดตั้งเครื่องจักรเดี่ยว",
+    equipSub: "กรณีศึกษาการส่งมอบและเดินเครื่องจริง",
+    allProjects: "ดูโครงการทั้งหมด",
+  },
+  hi: {
+    turnkeyTitle: "टर्नकी प्रोजेक्ट्स (Turnkey)",
+    turnkeySub: "संपूर्ण मशरूम फार्म इंजीनियरिंग और डिलीवरी",
+    lineTitle: "ऑटोमेटेड प्रोडक्शन लाइन प्रोजेक्ट्स",
+    lineSub: "बैगिंग, सीलिंग और प्रोसेसिंग लाइन समाधान",
+    equipTitle: "मशीन इंस्टॉलेशन केस",
+    equipSub: "एकल उपकरण डिलीवरी और संचालन उदाहरण",
+    allProjects: "सभी प्रोजेक्ट्स देखें",
+  },
+  vi: {
+    turnkeyTitle: "Dự án chìa khóa trao tay (Turnkey)",
+    turnkeySub: "Thiết kế và bàn giao nhà máy trồng nấm trọn gói",
+    lineTitle: "Dự án dây chuyền sản xuất tự động",
+    lineSub: "Dây chuyền đóng bịch, đóng nắp & chế biến",
+    equipTitle: "Dự án bàn giao máy đơn lẻ",
+    equipSub: "Thực tế lắp đặt và vận hành thiết bị",
+    allProjects: "Xem tất cả dự án",
+  },
+  es: {
+    turnkeyTitle: "Proyectos Llave en Mano",
+    turnkeySub: "Ingeniería y entrega integral de plantas",
+    lineTitle: "Líneas de Producción Automatizadas",
+    lineSub: "Líneas de embolsado, sellado y procesamiento",
+    equipTitle: "Instalaciones de Equipos",
+    equipSub: "Entregas y puesta en marcha de maquinaria",
+    allProjects: "Ver todos los proyectos",
+  },
+};
+
+const pDrop = PROJECT_DROP_COPY[lang];
+const hasLineCases = projectCases.some((c) => c.projectType === "production-line");
+const hasEquipCases = projectCases.some((c) => c.projectType === "equipment");
+const projectDropdownItems = [
+  { title: pDrop.turnkeyTitle, sub: pDrop.turnkeySub, href: localePath(lang, "/turnkey-projects/") },
+  ...(hasLineCases
+    ? [{ title: pDrop.lineTitle, sub: pDrop.lineSub, href: `${localePath(lang, "/projects/")}?type=production-line` }]
+    : []),
+  ...(hasEquipCases
+    ? [{ title: pDrop.equipTitle, sub: pDrop.equipSub, href: `${localePath(lang, "/projects/")}?type=equipment` }]
+    : []),
+];
 
 type ProductGroup = { slug: string; name: string; order: number; items: typeof products };
 const productGroupMap = new Map<string, ProductGroup>();
@@ -58,7 +142,7 @@ const navItems = [
   { key: "home", label: t.nav.home, path: "/" },
   { key: "products", label: t.nav.products, path: "/products/" },
   { key: "solutions", label: t.nav.solutions, path: "/solutions/" },
-  { key: "turnkey", label: t.nav.turnkey, path: "/turnkey-projects/" },
+  { key: "turnkey", label: PROJECTS_NAV_LABEL[lang], path: "/projects/" },
   { key: "about", label: t.nav.about, path: "/about/" },
   { key: "resources", label: t.nav.resources, path: "/resources/" },
   { key: "contact", label: t.nav.contact, path: "/contact/" },
@@ -130,7 +214,8 @@ const navItems = [
         {navItems.map((item) => {
           const isProducts = item.key === "products" && products.length > 0;
           const isSolutions = item.key === "solutions" && solutions.length > 0;
-          const hasDrop = isProducts || isSolutions;
+          const isProjects = item.key === "turnkey";
+          const hasDrop = isProducts || isSolutions || isProjects;
           return (
             <li class={hasDrop ? "nav-has-drop" : undefined}>
               <a
@@ -210,6 +295,26 @@ const navItems = [
                     </div>
                     <a class="nav-drop-all" href={localePath(lang, "/solutions/")}>
                       <span>{t.nav.solutions}</span>
+                      <span aria-hidden="true">→</span>
+                    </a>
+                  </div>
+                </div>
+              )}
+              {isProjects && (
+                <div class="nav-drop-wrap">
+                  <div class="nav-drop nav-drop--projects" role="region" aria-label={item.label}>
+                    <div class="nav-drop-groups">
+                      <div class="nav-drop-group">
+                        {projectDropdownItems.map((pi) => (
+                          <a class="nav-drop-item" href={pi.href}>
+                            <span class="ndi-title">{pi.title}</span>
+                            <span class="ndi-sub">{pi.sub}</span>
+                          </a>
+                        ))}
+                      </div>
+                    </div>
+                    <a class="nav-drop-all" href={localePath(lang, "/projects/")}>
+                      <span>{pDrop.allProjects}</span>
                       <span aria-hidden="true">→</span>
                     </a>
                   </div>
@@ -314,6 +419,24 @@ const navItems = [
           </details>
         );
       }
+      if (item.key === "turnkey") {
+        return (
+          <details class="m-drop">
+            <summary>
+              <span>{item.label}</span>
+              <svg class="m-chev" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                <path d="M3 4.5 6 7.5 9 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </summary>
+            <div class="m-drop-links">
+              <a class="m-sub-all" href={localePath(lang, "/projects/")}>{pDrop.allProjects} →</a>
+              {projectDropdownItems.map((pi) => (
+                <a class="m-sub-link" href={pi.href}>{pi.title}</a>
+              ))}
+            </div>
+          </details>
+        );
+      }
       return <a href={localePath(lang, item.path)}>{item.label}</a>;
     })}
     <a class="btn btn-amber" href={localePath(lang, "/contact/")}>{t.nav.getQuote}</a>
@@ -413,6 +536,9 @@ const navItems = [
   }
   .nav-drop--products {
     width: 332px;
+  }
+  .nav-drop--projects {
+    width: 320px;
   }
   .nav-drop--products-wide {
     width: 560px;
