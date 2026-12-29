@@ -1,11 +1,13 @@
 import { defineType, defineField } from "sanity";
 import { CULTIVATION_SYSTEM_OPTIONS } from "./processStage";
+import { adminLabelField, formatAdminTitle } from "./adminZh";
 
 export const productCategory = defineType({
   name: "productCategory",
   title: "产品分类 (Product Categories)",
   type: "document",
   fields: [
+    adminLabelField(),
     defineField({
       name: "slug",
       title: "URL 路径标识 (Slug)",
@@ -19,7 +21,13 @@ export const productCategory = defineType({
     defineField({ name: "seo", title: "SEO 设置", type: "seoFields" }),
   ],
   preview: {
-    select: { title: "name.en", subtitle: "slug.current" },
+    select: { zh: "adminLabelZh", en: "name.en", slug: "slug.current", order: "order" },
+    prepare({ zh, en, slug, order }) {
+      return {
+        title: formatAdminTitle(zh, en, "未命名分类"),
+        subtitle: `${typeof order === "number" ? `#${order} · ` : ""}${slug || ""}`,
+      };
+    },
   },
 });
 
@@ -37,6 +45,7 @@ export const product = defineType({
     { name: "seo", title: "SEO 设置" },
   ],
   fields: [
+    adminLabelField("shared"),
     // === 共享基础字段 ===
     defineField({
       name: "code",
@@ -370,14 +379,18 @@ export const product = defineType({
   ],
   preview: {
     select: {
-      title: "name.en",
-      subtitle: "code",
+      zh: "adminLabelZh",
+      en: "name.en",
+      code: "code",
+      catZh: "category.adminLabelZh",
+      catEn: "category.name.en",
       media: "mainImage",
     },
-    prepare({ title, subtitle, media }) {
+    prepare({ zh, en, code, catZh, catEn, media }) {
+      const cat = catZh || catEn || "";
       return {
-        title: title || "未命名设备",
-        subtitle: subtitle || "Product",
+        title: formatAdminTitle(zh, en, "未命名设备"),
+        subtitle: [code, cat].filter(Boolean).join(" · ") || "Product",
         media,
       };
     },

@@ -1,5 +1,6 @@
 import { defineType, defineField } from "sanity";
 import { CORE_LANG_FIELDS } from "./localized";
+import { adminLabelField, formatAdminTitle } from "./adminZh";
 
 export const projectCase = defineType({
   name: "projectCase",
@@ -12,6 +13,7 @@ export const projectCase = defineType({
     { name: "seo", title: "SEO 设置" },
   ],
   fields: [
+    adminLabelField("shared"),
     defineField({
       name: "slug",
       title: "固定 URL 路径标识 (Slug，用于自动生成 /projects/<slug>/)",
@@ -73,10 +75,10 @@ export const projectCase = defineType({
     defineField({ name: "editorial", title: "发布控制与翻译复核状态", type: "editorialControl", group: "shared" }),
   ],
   preview: {
-    select: { title: "title.en", country: "country.en", capacity: "capacityScale", media: "coverImage" },
-    prepare({ title, country, capacity, media }) {
+    select: { zh: "adminLabelZh", title: "title.en", country: "country.en", capacity: "capacityScale", media: "coverImage" },
+    prepare({ zh, title, country, capacity, media }) {
       return {
-        title: title || "未命名案例",
+        title: formatAdminTitle(zh, title, "未命名案例"),
         subtitle: [country, capacity].filter(Boolean).join(" · ") || "Project Case",
         media,
       };
@@ -89,6 +91,7 @@ export const articleCategory = defineType({
   title: "文章分类 (Article Categories)",
   type: "document",
   fields: [
+    adminLabelField(),
     defineField({
       name: "slug",
       title: "分类标识 (Slug)",
@@ -101,7 +104,13 @@ export const articleCategory = defineType({
     defineField({ name: "description", title: "分类说明 (5 语种)", type: "localizedText" }),
   ],
   preview: {
-    select: { title: "name.en", subtitle: "slug.current" },
+    select: { zh: "adminLabelZh", en: "name.en", slug: "slug.current" },
+    prepare({ zh, en, slug }) {
+      return {
+        title: formatAdminTitle(zh, en, "未命名分类"),
+        subtitle: slug || "",
+      };
+    },
   },
 });
 
@@ -222,6 +231,7 @@ export const faq = defineType({
   title: "常见问题 (FAQ)",
   type: "document",
   fields: [
+    adminLabelField(),
     defineField({ name: "order", title: "排序权重", type: "number", initialValue: 10 }),
     defineField({ name: "showOnHome", title: "在首页 FAQ 区展示", type: "boolean", initialValue: true }),
     defineField({ name: "question", title: "问题 (5 语种)", type: "localizedString", validation: (R) => R.required() }),
@@ -240,9 +250,9 @@ export const faq = defineType({
     }),
   ],
   preview: {
-    select: { title: "question.en", order: "order" },
-    prepare({ title, order }) {
-      return { title: title || "FAQ", subtitle: `排序 #${order ?? 10}` };
+    select: { zh: "adminLabelZh", title: "question.en", order: "order" },
+    prepare({ zh, title, order }) {
+      return { title: formatAdminTitle(zh, title, "FAQ"), subtitle: `排序 #${order ?? 10}` };
     },
   },
 });
@@ -252,6 +262,7 @@ export const resourceItem = defineType({
   title: "技术资料与视频 (Resources)",
   type: "document",
   fields: [
+    adminLabelField(),
     defineField({
       name: "slug",
       title: "资料标识 (Slug)",
@@ -292,9 +303,9 @@ export const resourceItem = defineType({
     }),
   ],
   preview: {
-    select: { title: "title.en", type: "resourceType", media: "thumbnail" },
-    prepare({ title, type, media }) {
-      return { title: title || "未命名资料", subtitle: type || "resource", media };
+    select: { zh: "adminLabelZh", title: "title.en", type: "resourceType", media: "thumbnail" },
+    prepare({ zh, title, type, media }) {
+      return { title: formatAdminTitle(zh, title, "未命名资料"), subtitle: type || "resource", media };
     },
   },
 });

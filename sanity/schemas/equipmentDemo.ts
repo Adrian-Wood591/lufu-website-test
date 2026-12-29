@@ -1,4 +1,5 @@
 import { defineType, defineField } from "sanity";
+import { adminLabelField, formatAdminTitle } from "./adminZh";
 
 export const equipmentDemo = defineType({
   name: "equipmentDemo",
@@ -9,6 +10,7 @@ export const equipmentDemo = defineType({
     { name: "content", title: "五语言说明" },
   ],
   fields: [
+    adminLabelField("media"),
     defineField({
       name: "slug",
       title: "唯一标识 (Slug)",
@@ -58,10 +60,10 @@ export const equipmentDemo = defineType({
     }),
   ],
   preview: {
-    select: { title: "title.en", duration: "duration", media: "thumbnail" },
-    prepare({ title, duration, media }) {
+    select: { zh: "adminLabelZh", title: "title.en", duration: "duration", media: "thumbnail" },
+    prepare({ zh, title, duration, media }) {
       return {
-        title: title || "未命名设备演示",
+        title: formatAdminTitle(zh, title, "未命名设备演示"),
         subtitle: duration ? `时长 ${duration}` : "Equipment Demo",
         media,
       };

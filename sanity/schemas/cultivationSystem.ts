@@ -1,10 +1,12 @@
 import { defineType, defineField } from "sanity";
+import { adminLabelField, formatAdminTitle } from "./adminZh";
 
 export const cultivationSystem = defineType({
   name: "cultivationSystem",
   title: "栽培系统体系 (Cultivation Systems)",
   type: "document",
   fields: [
+    adminLabelField(),
     defineField({
       name: "code",
       title: "系统编码 (如 SYS-BAG / SYS-BOTTLE / SYS-SHELF)",
@@ -48,11 +50,11 @@ export const cultivationSystem = defineType({
     }),
   ],
   preview: {
-    select: { code: "code", title: "name.en", key: "systemKey" },
-    prepare({ code, title, key }) {
+    select: { zh: "adminLabelZh", code: "code", en: "name.en", key: "systemKey" },
+    prepare({ zh, code, en, key }) {
       return {
-        title: `${code ? `${code} · ` : ""}${title || "未命名栽培系统"}`,
-        subtitle: key ? `systemKey: ${key}` : "Cultivation System",
+        title: `${code ? `${code} · ` : ""}${formatAdminTitle(zh, en, "未命名栽培系统")}`,
+        subtitle: key ? `系统键: ${key}` : "Cultivation System",
       };
     },
   },

@@ -1,4 +1,5 @@
 import { defineType, defineField } from "sanity";
+import { adminLabelField, formatAdminTitle } from "./adminZh";
 
 export const CULTIVATION_SYSTEM_OPTIONS = [
   { title: "袋栽系统 (Bag Cultivation)", value: "bag" },
@@ -12,6 +13,7 @@ export const processStage = defineType({
   title: "标准工艺阶段 (Process Stages)",
   type: "document",
   fields: [
+    adminLabelField(),
     defineField({
       name: "code",
       title: "阶段编码 (如 ST-01)",
@@ -69,14 +71,15 @@ export const processStage = defineType({
   ],
   preview: {
     select: {
+      zh: "adminLabelZh",
       code: "code",
-      title: "name.en",
+      en: "name.en",
       systems: "applicableSystems",
     },
-    prepare({ code, title, systems }) {
+    prepare({ zh, code, en, systems }) {
       const sys = Array.isArray(systems) ? systems.join(", ") : "";
       return {
-        title: `${code ? `${code} · ` : ""}${title || "未命名阶段"}`,
+        title: `${code ? `${code} · ` : ""}${formatAdminTitle(zh, en, "未命名阶段")}`,
         subtitle: sys ? `适用系统: ${sys}` : "Process Stage",
       };
     },

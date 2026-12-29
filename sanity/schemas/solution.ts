@@ -1,10 +1,12 @@
 import { defineType, defineField } from "sanity";
+import { adminLabelField, formatAdminTitle } from "./adminZh";
 
 export const mushroomVariety = defineType({
   name: "mushroomVariety",
   title: "食用菌品种 (Mushroom Varieties)",
   type: "document",
   fields: [
+    adminLabelField(),
     defineField({
       name: "slug",
       title: "URL 路径标识 (如 shiitake)",
@@ -19,7 +21,14 @@ export const mushroomVariety = defineType({
     defineField({ name: "coverImage", title: "品种配图", type: "mediaImage" }),
   ],
   preview: {
-    select: { title: "name.en", subtitle: "latinName", media: "coverImage" },
+    select: { zh: "adminLabelZh", en: "name.en", subtitle: "latinName", media: "coverImage" },
+    prepare({ zh, en, subtitle, media }) {
+      return {
+        title: formatAdminTitle(zh, en, "未命名品种"),
+        subtitle: subtitle || "Mushroom Variety",
+        media,
+      };
+    },
   },
 });
 
@@ -33,6 +42,7 @@ export const solution = defineType({
     { name: "seo", title: "SEO 设置" },
   ],
   fields: [
+    adminLabelField("shared"),
     defineField({
       name: "slug",
       title: "固定 URL 路径标识 (如 shiitake)",
@@ -234,7 +244,14 @@ export const solution = defineType({
     defineField({ name: "editorial", title: "发布控制与翻译复核状态", type: "editorialControl", group: "shared" }),
   ],
   preview: {
-    select: { title: "name.en", subtitle: "slug.current", media: "coverImage" },
+    select: { zh: "adminLabelZh", en: "name.en", slug: "slug.current", sys: "cultivationSystem", media: "coverImage" },
+    prepare({ zh, en, slug, sys, media }) {
+      return {
+        title: formatAdminTitle(zh, en, "未命名方案"),
+        subtitle: [sys, slug].filter(Boolean).join(" · "),
+        media,
+      };
+    },
   },
 });
 
@@ -248,6 +265,7 @@ export const turnkeySolution = defineType({
     { name: "seo", title: "SEO 设置" },
   ],
   fields: [
+    adminLabelField("shared"),
     defineField({
       name: "slug",
       title: "方案标识 (Slug)",
@@ -310,6 +328,13 @@ export const turnkeySolution = defineType({
     defineField({ name: "seo", title: "SEO 设置", type: "seoFields", group: "seo" }),
   ],
   preview: {
-    select: { title: "title.en", subtitle: "systemType", media: "coverImage" },
+    select: { zh: "adminLabelZh", en: "title.en", num: "numLabel", sys: "systemType", media: "coverImage" },
+    prepare({ zh, en, num, sys, media }) {
+      return {
+        title: `${num ? `${num} · ` : ""}${formatAdminTitle(zh, en, "未命名整厂方案")}`,
+        subtitle: sys || "Turnkey Solution",
+        media,
+      };
+    },
   },
 });
