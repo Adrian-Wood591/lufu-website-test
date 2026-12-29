@@ -326,19 +326,12 @@ export async function getProducts(lang: LangCode): Promise<ProductItem[]> {
     };
   };
 
-  const merged: ProductItem[] = local.map((item) => {
-    const d = bySlug.get(item.slug);
-    return d ? mapDocToProduct(d, item) : item;
-  });
-
-  const localSlugs = new Set(local.map((i) => i.slug));
-  for (const d of docs) {
-    const slug = d?.slug?.current;
-    if (!slug || localSlugs.has(slug)) continue;
-    merged.push(mapDocToProduct(d));
-  }
-
-  return merged;
+  // Sanity is the Single Source of Truth when published documents exist:
+  // unpublishing or deleting a product in Sanity immediately removes it from the website.
+  const localBySlug = new Map(local.map((i) => [i.slug, i]));
+  return docs
+    .filter((d: any) => Boolean(d?.slug?.current))
+    .map((d: any) => mapDocToProduct(d, localBySlug.get(d.slug.current)));
 }
 
 export async function getSolutions(lang: LangCode): Promise<SolutionItem[]> {
@@ -346,7 +339,7 @@ export async function getSolutions(lang: LangCode): Promise<SolutionItem[]> {
   const allProducts = await getProducts(lang);
   const productBySlug = new Map(allProducts.map((p) => [p.slug, p]));
   // Never blindly recommend bag-only equipment for bottle/shelf/custom solutions
-  const bagSlugs = new Set(["shiitake", "oyster-mushroom", "wood-ear", "king-oyster-mushroom", "velvet-mushroom"]);
+  const bagSlugs = new Set(["shiitake", "oyster-mushroom", "wood-ear", "king-oyster-mushroom", "lions-mane-mushroom"]);
   const getFallbackRecommended = (slug: string) =>
     allProducts
       .filter((p) => bagSlugs.has(slug) || p.slug === "fresh-mushroom-packaging-machine")
@@ -516,19 +509,12 @@ export async function getSolutions(lang: LangCode): Promise<SolutionItem[]> {
     };
   };
 
-  const merged = local.map((item) => {
-    const d = bySlug.get(item.slug);
-    return d ? mapDoc(d, item) : { ...item, recommendedProducts: getFallbackRecommended(item.slug) };
-  });
-
-  const localSlugs = new Set(local.map((i) => i.slug));
-  for (const d of docs) {
-    const slug = d?.slug?.current;
-    if (!slug || localSlugs.has(slug)) continue;
-    merged.push(mapDoc(d));
-  }
-
-  return merged;
+  // Sanity is the Single Source of Truth when published documents exist:
+  // unpublishing or deleting a solution in Sanity immediately removes it from the website.
+  const localBySlug = new Map(local.map((i) => [i.slug, i]));
+  return docs
+    .filter((d: any) => Boolean(d?.slug?.current))
+    .map((d: any) => mapDoc(d, localBySlug.get(d.slug.current)));
 }
 
 export async function getTurnkeySolutions(lang: LangCode): Promise<SystemItem[]> {
@@ -655,7 +641,7 @@ export async function getArticles(lang: LangCode): Promise<ArticleItem[]> {
     }));
   }
 
-  // Build true bidirectional hreflang alternates map keyed by translationGroupId
+  // Build true bidirectional hreflang alternates map keyed by translationGroupId (from Sanity published docs only)
   const groupAlternates = new Map<string, Partial<Record<LangCode, string>>>();
   const validLangs: LangCode[] = ["en", "th", "hi", "vi", "es"];
   for (const d of docs) {
@@ -666,17 +652,9 @@ export async function getArticles(lang: LangCode): Promise<ArticleItem[]> {
     if (!groupAlternates.has(gid)) groupAlternates.set(gid, {});
     groupAlternates.get(gid)![dLang] = dLang === "en" ? `/resources/${slug}/` : `/${dLang}/resources/${slug}/`;
   }
-  for (const item of local) {
-    const gid = item.translationGroupId || item.slug;
-    if (!groupAlternates.has(gid)) groupAlternates.set(gid, {});
-    const alts = groupAlternates.get(gid)!;
-    for (const l of validLangs) {
-      if (!alts[l]) alts[l] = l === "en" ? `/resources/${item.slug}/` : `/${l}/resources/${item.slug}/`;
-    }
-  }
 
   const langDocs = docs.filter((d: any) => !d.language || d.language === lang);
-  if (langDocs.length === 0) return local;
+  if (langDocs.length === 0) return [];
 
   const bySlug = new Map<string, any>();
   for (const d of langDocs) {
@@ -728,19 +706,11 @@ export async function getArticles(lang: LangCode): Promise<ArticleItem[]> {
     };
   };
 
-  const merged = local.map((item) => {
-    const d = bySlug.get(item.slug);
-    return d ? mapDoc(d, item) : { ...item, alternates: groupAlternates.get(item.translationGroupId || item.slug) };
-  });
-
-  const localSlugs = new Set(local.map((i) => i.slug));
-  for (const d of langDocs) {
-    const slug = d?.slug?.current;
-    if (!slug || localSlugs.has(slug)) continue;
-    merged.push(mapDoc(d));
-  }
-
-  return merged;
+  // Sanity is the Single Source of Truth when published documents exist
+  const localBySlug = new Map(local.map((i) => [i.slug, i]));
+  return langDocs
+    .filter((d: any) => Boolean(d?.slug?.current))
+    .map((d: any) => mapDoc(d, localBySlug.get(d.slug.current)));
 }
 
 export async function getFaqs(lang: LangCode): Promise<FaqItem[]> {
