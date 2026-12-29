@@ -549,7 +549,6 @@ const whatImages: Record<"equipment" | "integration" | "turnkey", { url?: string
           </figure>
         )}
         <div class="ab-who-body">
-          <span class="sec-tag">{c.whoTag}</span>
           <h2 class="ab-h2">{c.whoTitle}</h2>
           <div class="ab-prose">
             {whoParagraphs.map((para: string) => (
@@ -578,7 +577,6 @@ const whatImages: Record<"equipment" | "integration" | "turnkey", { url?: string
   <section class="alt ab-sec">
     <div class="wrap">
       <div class="ab-head">
-        <span class="sec-tag">{c.whatTag}</span>
         <h2 class="ab-h2">{c.whatTitle}</h2>
       </div>
       <div class="ab-what-grid">
@@ -624,7 +622,6 @@ const whatImages: Record<"equipment" | "integration" | "turnkey", { url?: string
   <section class="ab-sec">
     <div class="wrap">
       <div class="ab-head">
-        <span class="sec-tag">{c.modelTag}</span>
         <h2 class="ab-h2">{c.modelTitle}</h2>
         <p class="ab-lead">{c.modelIntro}</p>
       </div>
@@ -667,7 +664,6 @@ const whatImages: Record<"equipment" | "integration" | "turnkey", { url?: string
   <section class="alt ab-sec">
     <div class="wrap">
       <div class="ab-head">
-        <span class="sec-tag">{c.supportTag}</span>
         <h2 class="ab-h2">{c.supportTitle}</h2>
       </div>
       <div class={`ab-support-grid${cms?.supportImageUrl ? " has-photo" : ""}`}>
@@ -699,7 +695,7 @@ const whatImages: Record<"equipment" | "integration" | "turnkey", { url?: string
   <section class="ab-sec ab-mission-sec">
     <div class="wrap">
       <div class="ab-mission-box">
-        <span class="sec-tag ab-mission-tag">{c.missionTag}</span>
+        <span class="ab-mission-lbl">{c.missionTag.replace(/^\d+\s*—\s*/, "")}</span>
         <p class="ab-mission-text">{missionText}</p>
         <a class="btn btn-amber ab-mission-cta" href={localePath(lang, "/contact/")}>
           <span>{c.ctaLabel}</span>
@@ -716,6 +712,12 @@ const whatImages: Record<"equipment" | "integration" | "turnkey", { url?: string
     padding-top: clamp(32px, 4vw, 52px);
     padding-bottom: clamp(36px, 4.5vw, 58px);
   }
+  .ab-page-hero h1 {
+    max-width: none !important;
+    font-size: clamp(26px, 2.95vw, 40px) !important;
+    line-height: 1.2 !important;
+    text-wrap: balance;
+  }
   .ab-sec {
     padding: clamp(44px, 5.5vw, 68px) 0;
   }
@@ -723,12 +725,14 @@ const whatImages: Record<"equipment" | "integration" | "turnkey", { url?: string
     margin-bottom: 26px;
   }
   .ab-h2 {
-    margin: 10px 0 0;
-    font-size: clamp(23px, 2.5vw, 31px);
+    margin: 0;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(49, 104, 89, 0.14);
+    font-size: clamp(22px, 2.35vw, 29px);
     font-weight: 700;
     color: var(--green-950);
     letter-spacing: -0.015em;
-    line-height: 1.2;
+    line-height: 1.22;
   }
   .ab-lead {
     margin: 12px 0 0;
@@ -1089,8 +1093,13 @@ const whatImages: Record<"equipment" | "integration" | "turnkey", { url?: string
     color: #ffffff;
     box-shadow: 0 18px 40px rgba(18, 48, 38, 0.16);
   }
-  .ab-mission-tag {
-    color: #a8e8c2 !important;
+  .ab-mission-lbl {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #a8e8c2;
   }
   .ab-mission-text {
     margin: 14px auto 26px;
