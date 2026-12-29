@@ -126,6 +126,48 @@ const RESOURCE_DROP_COPY: Record<
   },
 };
 
+const MEGA_INTRO: Record<
+  LangCode,
+  {
+    productsDesc: string;
+    solutionsDesc: string;
+    projectsDesc: string;
+    resourcesDesc: string;
+  }
+> = {
+  en: {
+    productsDesc: "Commercial mushroom production machinery organized by process stage, from substrate preparation to packaging.",
+    solutionsDesc: "Tailored cultivation workflows and compatible machinery matched to each mushroom species.",
+    projectsDesc: "From standalone equipment installations to complete turnkey commercial mushroom production plants.",
+    resourcesDesc: "Practical technical guides, factory planning insights, and answers to common buyer questions.",
+  },
+  th: {
+    productsDesc: "เครื่องจักรผลิตเห็ดเชิงพาณิชย์แยกตามขั้นตอนการผลิต ตั้งแต่เตรียมวัสดุจนถึงบรรจุภัณฑ์",
+    solutionsDesc: "กระบวนการเพาะปลูกและชุดเครื่องจักรที่ออกแบบเฉพาะสำหรับเห็ดแต่ละสายพันธุ์",
+    projectsDesc: "ตั้งแต่การติดตั้งเครื่องจักรเดี่ยวไปจนถึงโครงการฟาร์มเห็ดครบวงจรแบบ Turnkey",
+    resourcesDesc: "คู่มือทางเทคนิค แนวทางการวางแผนโรงงาน และคำตอบสำหรับคำถามที่พบบ่อย",
+  },
+  hi: {
+    productsDesc: "प्रक्रिया चरण के अनुसार व्यवस्थित व्यावसायिक मशरूम उत्पादन मशीनरी।",
+    solutionsDesc: "प्रत्येक मशरूम किस्म के अनुसार तैयार खेती प्रणाली और उपयुक्त उपकरण।",
+    projectsDesc: "एकल मशीन इंस्टॉलेशन से लेकर पूर्ण टर्नकी मशरूम उत्पादन संयंत्रों तक।",
+    resourcesDesc: "व्यावहारिक तकनीकी गाइड, फैक्ट्री प्लानिंग और सामान्य प्रश्नों के उत्तर।",
+  },
+  vi: {
+    productsDesc: "Máy móc sản xuất nấm thương mại phân loại theo công đoạn từ xử lý giá thể đến đóng gói.",
+    solutionsDesc: "Quy trình canh tác và thiết bị đồng bộ thiết kế riêng cho từng giống nấm.",
+    projectsDesc: "Từ bàn giao máy đơn lẻ đến dự án nhà máy trồng nấm chìa khóa trao tay.",
+    resourcesDesc: "Cẩm nang kỹ thuật, hướng dẫn quy hoạch nhà máy và giải đáp câu hỏi thường gặp.",
+  },
+  es: {
+    productsDesc: "Maquinaria comercial para producción de hongos organizada por etapa del proceso.",
+    solutionsDesc: "Flujos de cultivo y maquinaria compatible adaptados a cada variedad de hongo.",
+    projectsDesc: "Desde instalaciones individuales hasta plantas comerciales llave en mano.",
+    resourcesDesc: "Guías técnicas prácticas, planificación de plantas y preguntas frecuentes.",
+  },
+};
+const mega = MEGA_INTRO[lang];
+
 const rDrop = RESOURCE_DROP_COPY[lang];
 const resourceDropdownItems = [
   { title: rDrop.guidesTitle, sub: rDrop.guidesSub, href: localePath(lang, "/resources/") },
@@ -276,102 +318,126 @@ const navItems = [
               </a>
 
               {isProducts && (
-                <div class="nav-drop-wrap">
-                  <div
-                    class={`nav-drop nav-drop--products${useTwoColProducts ? " nav-drop--products-wide" : ""}`}
-                    role="region"
-                    aria-label={item.label}
-                  >
-                    <div class={useTwoColProducts ? "nav-drop-groups nav-drop-groups--2col" : "nav-drop-groups"}>
-                      {productGroups.map((grp) => (
-                        <div class="nav-drop-group">
-                          {productGroups.length > 1 && (
-                            <a
-                              class="ndi-cat"
-                              href={`${localePath(lang, "/products/")}?cat=${encodeURIComponent(grp.slug)}`}
-                            >
-                              {grp.name}
-                            </a>
-                          )}
-                          {grp.items.map((p) => (
-                            <a class="nav-drop-item" href={localePath(lang, `/products/${p.slug}/`)}>
-                              <span class="ndi-title">{p.name}</span>
-                              {p.stage && <span class="ndi-sub">{p.code ? `${p.code} · ` : ""}{p.stage}</span>}
-                            </a>
-                          ))}
-                        </div>
-                      ))}
+                <div class="mega-wrap">
+                  <div class="mega-panel" role="region" aria-label={item.label}>
+                    <div class="wrap mega-grid">
+                      <div class="mega-intro">
+                        <span class="mega-kicker">{item.label}</span>
+                        <p>{mega.productsDesc}</p>
+                        <a class="mega-all" href={localePath(lang, "/products/")}>
+                          <span>{t.nav.exploreEquipment}</span>
+                          <span aria-hidden="true">→</span>
+                        </a>
+                      </div>
+                      <div class={`mega-cols${productGroups.length > 2 ? " mega-cols--3" : " mega-cols--2"}`}>
+                        {productGroups.map((grp) => (
+                          <div class="mega-col">
+                            {productGroups.length > 1 && (
+                              <a
+                                class="mega-col-head"
+                                href={`${localePath(lang, "/products/")}?cat=${encodeURIComponent(grp.slug)}`}
+                              >
+                                {grp.name}
+                              </a>
+                            )}
+                            <div class="mega-links">
+                              {grp.items.map((p) => (
+                                <a class="mega-link" href={localePath(lang, `/products/${p.slug}/`)}>
+                                  <span class="ml-title">{p.name}</span>
+                                  {p.stage && <span class="ml-sub">{p.code ? `${p.code} · ` : ""}{p.stage}</span>}
+                                </a>
+                              ))}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
                     </div>
-                    <a class="nav-drop-all" href={localePath(lang, "/products/")}>
-                      <span>{t.nav.exploreEquipment}</span>
-                      <span aria-hidden="true">→</span>
-                    </a>
                   </div>
                 </div>
               )}
 
               {isSolutions && (
-                <div class="nav-drop-wrap">
-                  <div class="nav-drop nav-drop--solutions" role="region" aria-label={item.label}>
-                    <div class="nav-drop-grid">
-                      {solutions.map((s) => (
-                        <a class="nav-drop-item nav-drop-item--sol" href={localePath(lang, `/solutions/${s.slug}/`)}>
-                          <span class="ndi-thumb" aria-hidden="true">
-                            {s.imageUrl ? (
-                              <img
-                                src={`${s.imageUrl}?auto=format&w=96&h=96&fit=crop&q=82`}
-                                alt=""
-                                width="36"
-                                height="36"
-                                loading="lazy"
-                              />
-                            ) : (
-                              <ProductSvg kind={s.svgKey} />
-                            )}
-                          </span>
-                          <span class="ndi-text">
-                            <span class="ndi-title">{s.name}</span>
-                            {s.latin && <span class="ndi-sub ndi-latin">{s.latin}</span>}
-                          </span>
+                <div class="mega-wrap">
+                  <div class="mega-panel" role="region" aria-label={item.label}>
+                    <div class="wrap mega-grid">
+                      <div class="mega-intro">
+                        <span class="mega-kicker">{item.label}</span>
+                        <p>{mega.solutionsDesc}</p>
+                        <a class="mega-all" href={localePath(lang, "/solutions/")}>
+                          <span>{t.nav.solutions}</span>
+                          <span aria-hidden="true">→</span>
                         </a>
-                      ))}
-                    </div>
-                    <a class="nav-drop-all" href={localePath(lang, "/solutions/")}>
-                      <span>{t.nav.solutions}</span>
-                      <span aria-hidden="true">→</span>
-                    </a>
-                  </div>
-                </div>
-              )}
-              {isProjects && (
-                <div class="nav-drop-wrap">
-                  <div class="nav-drop nav-drop--projects" role="region" aria-label={item.label}>
-                    <div class="nav-drop-groups">
-                      <div class="nav-drop-group">
-                        {projectDropdownItems.map((pi) => (
-                          <a class="nav-drop-item" href={pi.href}>
-                            <span class="ndi-title">{pi.title}</span>
-                            <span class="ndi-sub">{pi.sub}</span>
+                      </div>
+                      <div class="mega-sol-grid">
+                        {solutions.map((s) => (
+                          <a class="mega-link mega-link--sol" href={localePath(lang, `/solutions/${s.slug}/`)}>
+                            <span class="ml-thumb" aria-hidden="true">
+                              {s.imageUrl ? (
+                                <img
+                                  src={`${s.imageUrl}?auto=format&w=96&h=96&fit=crop&q=82`}
+                                  alt=""
+                                  width="40"
+                                  height="40"
+                                  loading="lazy"
+                                />
+                              ) : (
+                                <ProductSvg kind={s.svgKey} />
+                              )}
+                            </span>
+                            <span class="ml-text">
+                              <span class="ml-title">{s.name}</span>
+                              {s.latin && <span class="ml-sub ml-latin">{s.latin}</span>}
+                            </span>
                           </a>
                         ))}
                       </div>
                     </div>
-                    <a class="nav-drop-all" href={localePath(lang, "/projects/")}>
-                      <span>{pDrop.allProjects}</span>
-                      <span aria-hidden="true">→</span>
-                    </a>
                   </div>
                 </div>
               )}
+
+              {isProjects && (
+                <div class="mega-wrap">
+                  <div class="mega-panel" role="region" aria-label={item.label}>
+                    <div class="wrap mega-grid">
+                      <div class="mega-intro">
+                        <span class="mega-kicker">{item.label}</span>
+                        <p>{mega.projectsDesc}</p>
+                        <a class="mega-all" href={localePath(lang, "/projects/")}>
+                          <span>{pDrop.allProjects}</span>
+                          <span aria-hidden="true">→</span>
+                        </a>
+                      </div>
+                      <div class="mega-cols mega-cols--2">
+                        {projectDropdownItems.map((pi) => (
+                          <a class="mega-card-link" href={pi.href}>
+                            <span class="ml-title">{pi.title} <span class="ml-arr" aria-hidden="true">→</span></span>
+                            <span class="ml-sub">{pi.sub}</span>
+                          </a>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+
               {isResources && (
-                <div class="nav-drop-wrap">
-                  <div class="nav-drop nav-drop--projects" role="region" aria-label={item.label}>
-                    <div class="nav-drop-groups">
-                      <div class="nav-drop-group">
+                <div class="mega-wrap">
+                  <div class="mega-panel" role="region" aria-label={item.label}>
+                    <div class="wrap mega-grid">
+                      <div class="mega-intro">
+                        <span class="mega-kicker">{item.label}</span>
+                        <p>{mega.resourcesDesc}</p>
+                        <a class="mega-all" href={localePath(lang, "/resources/")}>
+                          <span>{t.nav.resources}</span>
+                          <span aria-hidden="true">→</span>
+                        </a>
+                      </div>
+                      <div class="mega-cols mega-cols--2">
                         {resourceDropdownItems.map((ri) => (
-                          <a class="nav-drop-item" href={ri.href}>
-                            <span class="ndi-title">{ri.title}</span>
-                            <span class="ndi-sub">{ri.sub}</span>
+                          <a class="mega-card-link" href={ri.href}>
+                            <span class="ml-title">{ri.title} <span class="ml-arr" aria-hidden="true">→</span></span>
+                            <span class="ml-sub">{ri.sub}</span>
                           </a>
                         ))}
                       </div>
@@ -567,16 +633,36 @@ const navItems = [
     }
   }
 
-  /* Desktop Hover Dropdown Menus (Products & Solutions) */
+  /* Priva / Satake Full-Width Architectural Mega-Menu */
+  :global(header.site) {
+    position: sticky;
+  }
   .nav-has-drop {
-    position: relative;
+    position: static;
   }
   .nav-has-drop > a {
     gap: 5px;
+    position: relative;
+  }
+  .nav-has-drop > a::after {
+    content: "";
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    bottom: -1px;
+    height: 2px;
+    background: #235347;
+    transform: scaleX(0);
+    transition: transform 0.2s ease;
+  }
+  .nav-has-drop:hover > a::after,
+  .nav-has-drop:focus-within > a::after,
+  :global(nav.main) > ul > li > a.active::after {
+    transform: scaleX(1);
   }
   .nav-chev {
     flex: none;
-    opacity: 0.65;
+    opacity: 0.55;
     transition: transform 0.2s ease, opacity 0.2s ease;
   }
   .nav-has-drop:hover .nav-chev,
@@ -584,167 +670,212 @@ const navItems = [
     transform: rotate(180deg);
     opacity: 1;
   }
-  .nav-drop-wrap {
+
+  .mega-wrap {
     position: absolute;
     top: 100%;
     left: 0;
-    padding-top: 10px;
+    right: 0;
+    width: 100%;
+    z-index: 95;
     opacity: 0;
     visibility: hidden;
-    transform: translateY(6px);
-    transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease;
-    z-index: 90;
+    transform: translateY(-4px);
+    transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s ease;
     pointer-events: none;
   }
-  .nav-has-drop:hover .nav-drop-wrap,
-  .nav-has-drop:focus-within .nav-drop-wrap {
+  .nav-has-drop:hover .mega-wrap,
+  .nav-has-drop:focus-within .mega-wrap {
     opacity: 1;
     visibility: visible;
     transform: translateY(0);
     pointer-events: auto;
   }
-  .nav-drop {
+  .mega-panel {
     background: #ffffff;
-    border: 1px solid rgba(49, 104, 89, 0.14);
-    border-radius: 12px;
-    box-shadow: 0 18px 42px rgba(18, 36, 26, 0.14);
-    overflow: hidden;
+    border-top: 1px solid rgba(24, 32, 28, 0.08);
+    border-bottom: 1px solid rgba(24, 32, 28, 0.1);
+    box-shadow: 0 28px 56px rgba(18, 28, 22, 0.1);
+    padding: 36px 0 40px;
   }
-  .nav-drop--products {
-    width: 332px;
-  }
-  .nav-drop--projects {
-    width: 320px;
-  }
-  .nav-drop--products-wide {
-    width: 560px;
-  }
-  .nav-drop--solutions {
-    width: 520px;
-  }
-  .nav-drop-groups {
+  .mega-grid {
     display: grid;
-    padding: 8px;
-    gap: 10px;
+    grid-template-columns: 270px minmax(0, 1fr);
+    gap: 44px;
+    align-items: start;
   }
-  .nav-drop-groups--2col {
-    grid-template-columns: 1fr 1fr;
-    gap: 12px 14px;
+  .mega-intro {
+    padding-right: 32px;
+    border-right: 1px solid rgba(24, 32, 28, 0.08);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
   }
-  .nav-drop-group {
+  .mega-kicker {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #235347;
+  }
+  .mega-intro p {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.65;
+    color: #59665f;
+  }
+  :global(nav.main) .mega-all {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    min-height: 0 !important;
+    padding: 6px 0 !important;
+    margin-top: 6px;
+    font-size: 13.5px !important;
+    font-weight: 700 !important;
+    color: #235347 !important;
+    text-decoration: none;
+    white-space: nowrap !important;
+  }
+  :global(nav.main) .mega-all:hover {
+    text-decoration: underline;
+    background: transparent !important;
+  }
+
+  .mega-cols {
     display: grid;
-    gap: 2px;
-    align-content: start;
+    gap: 28px 36px;
   }
-  .nav-drop-groups:not(.nav-drop-groups--2col) .nav-drop-group + .nav-drop-group {
-    padding-top: 8px;
-    border-top: 1px solid rgba(49, 104, 89, 0.1);
+  .mega-cols--2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  :global(nav.main) .ndi-cat {
+  .mega-cols--3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .mega-col {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  :global(nav.main) .mega-col-head {
     display: block !important;
     min-height: 0 !important;
-    padding: 4px 12px 4px !important;
-    border-radius: 6px !important;
-    font-size: 11px !important;
+    padding: 0 0 10px !important;
+    border-bottom: 1px solid rgba(24, 32, 28, 0.09);
+    border-radius: 0 !important;
+    font-size: 11.5px !important;
     font-weight: 700 !important;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: #465947 !important;
+    color: #235347 !important;
     text-decoration: none;
     white-space: normal !important;
   }
-  :global(nav.main) .ndi-cat:hover {
-    color: #244b3c !important;
-    background: #f3f8f4 !important;
+  :global(nav.main) .mega-col-head:hover {
+    color: #18201c !important;
+    background: transparent !important;
   }
-  .nav-drop-grid {
+  .mega-links {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    padding: 8px;
-    gap: 4px 6px;
+    gap: 4px;
+    padding-top: 4px;
   }
-  :global(nav.main) .nav-drop-item {
+  :global(nav.main) .mega-link {
     display: flex !important;
     flex-direction: column !important;
     align-items: flex-start !important;
     justify-content: center !important;
     gap: 2px;
     min-height: 0 !important;
-    padding: 9px 12px !important;
-    border-radius: 8px !important;
+    padding: 10px 12px !important;
+    margin: 0 -12px;
+    border-radius: 6px !important;
     text-decoration: none;
     white-space: normal !important;
     transition: background 0.15s ease;
   }
-  :global(nav.main) .nav-drop-item--sol {
+  :global(nav.main) .mega-link:hover,
+  :global(nav.main) .mega-link:focus-visible {
+    background: #f3f6f4 !important;
+  }
+
+  .mega-sol-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px 18px;
+  }
+  :global(nav.main) .mega-link--sol {
     flex-direction: row !important;
     align-items: center !important;
     justify-content: flex-start !important;
-    gap: 10px !important;
-    padding: 8px 10px !important;
+    gap: 12px !important;
+    padding: 9px 12px !important;
+    margin: 0;
   }
-  .ndi-thumb {
-    width: 36px;
-    height: 36px;
-    border-radius: 8px;
+  .ml-thumb {
+    width: 40px;
+    height: 40px;
+    border-radius: 6px;
     overflow: hidden;
     flex: none;
     display: grid;
     place-items: center;
-    background: #f2f7f3;
-    border: 1px solid rgba(49, 104, 89, 0.12);
+    background: #f3f6f4;
+    border: 1px solid rgba(24, 32, 28, 0.08);
   }
-  .ndi-thumb img {
+  .ml-thumb img {
     width: 100%;
     height: 100%;
     object-fit: cover;
     display: block;
   }
-  .ndi-thumb :global(svg) {
+  .ml-thumb :global(svg) {
     width: 24px;
     height: 24px;
   }
-  .ndi-text {
+  .ml-text {
     display: flex;
     flex-direction: column;
     gap: 2px;
     min-width: 0;
   }
-  :global(nav.main) .nav-drop-item:hover,
-  :global(nav.main) .nav-drop-item:focus-visible {
-    background: #f3f8f4 !important;
-  }
-  .ndi-title {
-    font-size: 13.5px;
+  .ml-title {
+    font-size: 14px;
     font-weight: 600;
-    color: #1c241d;
+    color: #18201c;
     line-height: 1.3;
   }
-  .ndi-sub {
-    font-size: 11.5px;
-    font-weight: 500;
-    color: #5b6a5e;
-    line-height: 1.3;
+  .ml-sub {
+    font-size: 12px;
+    font-weight: 400;
+    color: #59665f;
+    line-height: 1.4;
   }
-  .ndi-latin {
+  .ml-latin {
     font-style: italic;
   }
-  :global(nav.main) .nav-drop-all {
+  :global(nav.main) .mega-card-link {
     display: flex !important;
-    align-items: center !important;
-    justify-content: space-between !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    justify-content: flex-start !important;
+    gap: 6px;
     min-height: 0 !important;
-    padding: 10px 18px !important;
-    border-radius: 0 !important;
-    border-top: 1px solid rgba(49, 104, 89, 0.1);
-    background: #f7faf7 !important;
-    font-size: 13px !important;
-    font-weight: 700 !important;
-    color: #316859 !important;
+    padding: 16px 18px !important;
+    border-radius: 8px !important;
+    border: 1px solid rgba(24, 32, 28, 0.09);
+    background: #fafbfa !important;
     text-decoration: none;
+    white-space: normal !important;
+    transition: border-color 0.16s ease, background 0.16s ease;
   }
-  :global(nav.main) .nav-drop-all:hover {
-    background: #edf5ef !important;
+  :global(nav.main) .mega-card-link:hover {
+    border-color: #235347;
+    background: #f3f6f4 !important;
+  }
+  .ml-arr {
+    color: #235347;
+    margin-left: 4px;
   }
 
   /* Mobile Drawer Accordion Submenus */
