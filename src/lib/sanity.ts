@@ -786,16 +786,38 @@ export async function getAboutPage(lang: LangCode) {
   const t = LOCALES[lang];
   const doc = await fetchCached<any>(
     "aboutPage",
-    `*[_type == "aboutPage" && !(_id in path("drafts.**"))][0]{ ..., "factoryImageUrl": factoryImage.asset->url, "factoryImageAlt": factoryImage.alt, "ogImageUrl": seo.ogImage.asset->url }`
+    `*[_type == "aboutPage" && !(_id in path("drafts.**"))][0]{
+      ...,
+      "factoryImageUrl": factoryImage.asset->url,
+      "factoryImageAlt": factoryImage.alt,
+      "equipmentSupplyImageUrl": equipmentSupplyImage.asset->url,
+      "equipmentSupplyImageAlt": equipmentSupplyImage.alt,
+      "systemIntegrationImageUrl": systemIntegrationImage.asset->url,
+      "systemIntegrationImageAlt": systemIntegrationImage.alt,
+      "turnkeySolutionsImageUrl": turnkeySolutionsImage.asset->url,
+      "turnkeySolutionsImageAlt": turnkeySolutionsImage.alt,
+      "supportImageUrl": supportImage.asset->url,
+      "supportImageAlt": supportImage.alt,
+      "ogImageUrl": seo.ogImage.asset->url
+    }`
   );
   if (!doc) return null;
   return {
-    tag: pickLocalized(doc.tag, lang, t.whyUi.tag),
-    heading: pickLocalized(doc.heading, lang, t.whyUi.h2),
-    lead: pickLocalized(doc.lead, lang, t.whyUi.lead),
-    companyStory: pickLocalized(doc.companyStory, lang, t.settings.companyIntro),
+    tag: pickLocalized(doc.tag, lang, ""),
+    heading: pickLocalized(doc.heading, lang, ""),
+    lead: pickLocalized(doc.lead, lang, ""),
+    companyStory: pickLocalized(doc.companyStory, lang, ""),
+    missionText: pickLocalized(doc.missionText, lang, ""),
     factoryImageUrl: doc.factoryImageUrl || undefined,
-    factoryImageAlt: doc.factoryImageAlt ? pickLocalized(doc.factoryImageAlt, lang, "LUFU Factory") : "LUFU Factory",
+    factoryImageAlt: doc.factoryImageAlt ? pickLocalized(doc.factoryImageAlt, lang, "LUFU Mushroom Production") : "LUFU Mushroom Production",
+    equipmentSupplyImageUrl: doc.equipmentSupplyImageUrl || undefined,
+    equipmentSupplyImageAlt: doc.equipmentSupplyImageAlt ? pickLocalized(doc.equipmentSupplyImageAlt, lang, "Equipment Supply") : "Equipment Supply",
+    systemIntegrationImageUrl: doc.systemIntegrationImageUrl || undefined,
+    systemIntegrationImageAlt: doc.systemIntegrationImageAlt ? pickLocalized(doc.systemIntegrationImageAlt, lang, "System Integration") : "System Integration",
+    turnkeySolutionsImageUrl: doc.turnkeySolutionsImageUrl || undefined,
+    turnkeySolutionsImageAlt: doc.turnkeySolutionsImageAlt ? pickLocalized(doc.turnkeySolutionsImageAlt, lang, "Turnkey Solutions") : "Turnkey Solutions",
+    supportImageUrl: doc.supportImageUrl || undefined,
+    supportImageAlt: doc.supportImageAlt ? pickLocalized(doc.supportImageAlt, lang, "Quality & Technical Support") : "Quality & Technical Support",
     seoTitle: pickLocalized(doc.seo?.seoTitle, lang, t.meta.aboutTitle),
     seoDesc: pickLocalized(doc.seo?.seoDescription, lang, t.meta.aboutDesc),
     ogImageUrl: doc.ogImageUrl || undefined,
