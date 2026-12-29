@@ -90,6 +90,48 @@ const PROJECT_DROP_COPY: Record<
   },
 };
 
+const RESOURCE_DROP_COPY: Record<
+  LangCode,
+  { guidesTitle: string; guidesSub: string; faqsTitle: string; faqsSub: string }
+> = {
+  en: {
+    guidesTitle: "Industry Guides & Articles",
+    guidesSub: "Farm planning, machine selection & process guides",
+    faqsTitle: "FAQs",
+    faqsSub: "Answers on equipment, voltage, shipping & support",
+  },
+  th: {
+    guidesTitle: "บทความและคู่มืออุตสาหกรรม",
+    guidesSub: "แนวทางวางแผนฟาร์ม การเลือกเครื่องจักร และกระบวนการผลิต",
+    faqsTitle: "คำถามที่พบบ่อย (FAQs)",
+    faqsSub: "คำตอบเรื่องเครื่องจักร ระบบไฟฟ้า การจัดส่ง และบริการ",
+  },
+  hi: {
+    guidesTitle: "उद्योग गाइड और लेख",
+    guidesSub: "फार्म योजना, मशीन चयन और उत्पादन प्रक्रिया गाइड",
+    faqsTitle: "सामान्य प्रश्न (FAQs)",
+    faqsSub: "उपकरण, वोल्टेज, शिपिंग और तकनीकी सहायता पर उत्तर",
+  },
+  vi: {
+    guidesTitle: "Cẩm nang & Bài viết ngành nấm",
+    guidesSub: "Hướng dẫn quy hoạch trang trại, chọn máy và quy trình",
+    faqsTitle: "Câu hỏi thường gặp (FAQs)",
+    faqsSub: "Giải đáp về thiết bị, điện áp, giao hàng và hỗ trợ",
+  },
+  es: {
+    guidesTitle: "Guías y Artículos Técnicos",
+    guidesSub: "Planificación de plantas, selección de equipos y procesos",
+    faqsTitle: "Preguntas Frecuentes (FAQs)",
+    faqsSub: "Respuestas sobre equipos, voltaje, envío y soporte",
+  },
+};
+
+const rDrop = RESOURCE_DROP_COPY[lang];
+const resourceDropdownItems = [
+  { title: rDrop.guidesTitle, sub: rDrop.guidesSub, href: localePath(lang, "/resources/") },
+  { title: rDrop.faqsTitle, sub: rDrop.faqsSub, href: localePath(lang, "/faqs/") },
+];
+
 const pDrop = PROJECT_DROP_COPY[lang];
 const hasLineCases = projectCases.some((c) => c.projectType === "production-line");
 const hasEquipCases = projectCases.some((c) => c.projectType === "equipment");
@@ -215,7 +257,8 @@ const navItems = [
           const isProducts = item.key === "products" && products.length > 0;
           const isSolutions = item.key === "solutions" && solutions.length > 0;
           const isProjects = item.key === "turnkey";
-          const hasDrop = isProducts || isSolutions || isProjects;
+          const isResources = item.key === "resources";
+          const hasDrop = isProducts || isSolutions || isProjects || isResources;
           return (
             <li class={hasDrop ? "nav-has-drop" : undefined}>
               <a
@@ -317,6 +360,22 @@ const navItems = [
                       <span>{pDrop.allProjects}</span>
                       <span aria-hidden="true">→</span>
                     </a>
+                  </div>
+                </div>
+              )}
+              {isResources && (
+                <div class="nav-drop-wrap">
+                  <div class="nav-drop nav-drop--projects" role="region" aria-label={item.label}>
+                    <div class="nav-drop-groups">
+                      <div class="nav-drop-group">
+                        {resourceDropdownItems.map((ri) => (
+                          <a class="nav-drop-item" href={ri.href}>
+                            <span class="ndi-title">{ri.title}</span>
+                            <span class="ndi-sub">{ri.sub}</span>
+                          </a>
+                        ))}
+                      </div>
+                    </div>
                   </div>
                 </div>
               )}
@@ -432,6 +491,23 @@ const navItems = [
               <a class="m-sub-all" href={localePath(lang, "/projects/")}>{pDrop.allProjects} →</a>
               {projectDropdownItems.map((pi) => (
                 <a class="m-sub-link" href={pi.href}>{pi.title}</a>
+              ))}
+            </div>
+          </details>
+        );
+      }
+      if (item.key === "resources") {
+        return (
+          <details class="m-drop">
+            <summary>
+              <span>{item.label}</span>
+              <svg class="m-chev" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                <path d="M3 4.5 6 7.5 9 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </summary>
+            <div class="m-drop-links">
+              {resourceDropdownItems.map((ri) => (
+                <a class="m-sub-link" href={ri.href}>{ri.title}</a>
               ))}
             </div>
           </details>

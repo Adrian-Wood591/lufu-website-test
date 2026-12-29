@@ -1,0 +1,421 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { localePath, type LangCode } from "../lib/i18n";
+import { LOCALES } from "../lib/content";
+import { getFaqs } from "../lib/sanity";
+import type { FaqCategoryKey } from "../lib/types";
+
+export interface Props { lang: LangCode; }
+const { lang } = Astro.props;
+const t = LOCALES[lang];
+const faqs = await getFaqs(lang, { all: true });
+
+interface FaqPageCopy {
+  seoTitle: string;
+  seoDesc: string;
+  crumb: string;
+  heading: string;
+  lead: string;
+  allLabel: string;
+  categories: Record<FaqCategoryKey, string>;
+  ctaTitle: string;
+  ctaDesc: string;
+  ctaBtn: string;
+  guidesBtn: string;
+}
+
+const FAQ_PAGE_COPY: Record<LangCode, FaqPageCopy> = {
+  en: {
+    seoTitle: "FAQs — Mushroom Production Equipment & Farm Planning | LUFU",
+    seoDesc:
+      "Frequently asked questions about commercial mushroom cultivation equipment, production line integration, electrical specifications, delivery, installation, and technical support.",
+    crumb: "FAQs",
+    heading: "Frequently Asked Questions",
+    lead: "Practical answers on mushroom cultivation machinery, farm planning, voltage standards, shipping, installation, and technical support.",
+    allLabel: "All Questions",
+    categories: {
+      planning: "Farm Planning & Projects",
+      equipment: "Equipment & Specifications",
+      delivery: "Delivery, Installation & Training",
+      support: "After-Sales & Support",
+    },
+    ctaTitle: "Still Have a Specific Project Question?",
+    ctaDesc:
+      "Share your target mushroom variety, daily capacity, and workshop conditions—our engineering team will reply with practical configuration advice.",
+    ctaBtn: "Contact Our Engineering Team",
+    guidesBtn: "Browse Industry Guides",
+  },
+  th: {
+    seoTitle: "คำถามที่พบบ่อย (FAQs) — เครื่องจักรเพาะเห็ดและการวางแผนฟาร์ม | LUFU",
+    seoDesc: "คำตอบสำหรับคำถามที่พบบ่อยเกี่ยวกับเครื่องจักรเพาะเห็ด การวางแผนฟาร์ม มาตรฐานไฟฟ้า การจัดส่ง ติดตั้ง และการสนับสนุนทางเทคนิค",
+    crumb: "คำถามที่พบบ่อย (FAQs)",
+    heading: "คำถามที่พบบ่อย (FAQs)",
+    lead: "คำตอบที่ใช้งานได้จริงเกี่ยวกับเครื่องจักรเพาะเห็ด การวางแผนโรงเรือน มาตรฐานไฟฟ้า การจัดส่ง การติดตั้ง และบริการหลังการขาย",
+    allLabel: "คำถามทั้งหมด",
+    categories: {
+      planning: "การวางแผนฟาร์มและโครงการ",
+      equipment: "เครื่องจักรและสเปกเทคนิค",
+      delivery: "การจัดส่ง ติดตั้ง และฝึกอบรม",
+      support: "บริการหลังการขายและการสนับสนุน",
+    },
+    ctaTitle: "ยังมีคำถามเฉพาะสำหรับโครงการของคุณหรือไม่?",
+    ctaDesc: "แจ้งสายพันธุ์เห็ด กำลังการผลิตต่อวัน และเงื่อนไขโรงเรือนของคุณ ทีมวิศวกรของเราพร้อมให้คำแนะนำที่เหมาะสม",
+    ctaBtn: "ติดต่อทีมวิศวกรของเรา",
+    guidesBtn: "ดูบทความและคู่มืออุตสาหกรรม",
+  },
+  hi: {
+    seoTitle: "सामान्य प्रश्न (FAQs) — मशरूम उत्पादन उपकरण और फार्म योजना | LUFU",
+    seoDesc: "व्यावसायिक मशरूम खेती मशीनरी, प्रोडक्शन लाइन, वोल्टेज मानकों, डिलीवरी, इंस्टॉलेशन और तकनीकी सहायता के बारे में सामान्य प्रश्न।",
+    crumb: "सामान्य प्रश्न (FAQs)",
+    heading: "अक्सर पूछे जाने वाले प्रश्न (FAQs)",
+    lead: "मशरूम खेती उपकरण, फार्म योजना, वोल्टेज मानक, शिपिंग, इंस्टॉलेशन और तकनीकी सहायता पर व्यावहारिक उत्तर।",
+    allLabel: "सभी प्रश्न",
+    categories: {
+      planning: "फार्म योजना और प्रोजेक्ट्स",
+      equipment: "उपकरण और तकनीकी विनिर्देश",
+      delivery: "डिलीवरी, इंस्टॉलेशन और प्रशिक्षण",
+      support: "बिक्री के बाद सहायता",
+    },
+    ctaTitle: "क्या आपके प्रोजेक्ट से जुड़ा कोई विशेष प्रश्न है?",
+    ctaDesc: "अपनी मशरूम किस्म, दैनिक क्षमता और वर्कशॉप की जानकारी साझा करें—हमारी इंजीनियरिंग टीम व्यावहारिक सुझाव देगी।",
+    ctaBtn: "इंजीनियरिंग टीम से संपर्क करें",
+    guidesBtn: "उद्योग गाइड देखें",
+  },
+  vi: {
+    seoTitle: "Câu hỏi thường gặp (FAQs) — Thiết bị trồng nấm & Quy hoạch trang trại | LUFU",
+    seoDesc: "Giải đáp các câu hỏi thường gặp về máy móc sản xuất nấm, tích hợp dây chuyền, chuẩn điện áp, giao hàng, lắp đặt và hỗ trợ kỹ thuật.",
+    crumb: "Câu hỏi thường gặp (FAQs)",
+    heading: "Câu hỏi thường gặp (FAQs)",
+    lead: "Giải đáp thực tế về máy móc trồng nấm thương mại, quy hoạch trang trại, điện áp, vận chuyển, lắp đặt và hỗ trợ sau bán hàng.",
+    allLabel: "Tất cả câu hỏi",
+    categories: {
+      planning: "Quy hoạch trang trại & Dự án",
+      equipment: "Thiết bị & Thông số kỹ thuật",
+      delivery: "Giao hàng, Lắp đặt & Đào tạo",
+      support: "Hỗ trợ kỹ thuật & Sau bán hàng",
+    },
+    ctaTitle: "Bạn vẫn còn câu hỏi cụ thể cho dự án của mình?",
+    ctaDesc: "Hãy chia sẻ giống nấm, công suất mục tiêu và điều kiện nhà xưởng—đội ngũ kỹ thuật LUFU sẽ tư vấn cấu hình phù hợp.",
+    ctaBtn: "Liên hệ đội ngũ kỹ thuật",
+    guidesBtn: "Xem cẩm nang ngành nấm",
+  },
+  es: {
+    seoTitle: "Preguntas Frecuentes (FAQs) — Maquinaria y Plantas de Hongos | LUFU",
+    seoDesc: "Respuestas prácticas sobre maquinaria para cultivo comercial de hongos, integración de líneas, voltaje, envío, instalación y soporte técnico.",
+    crumb: "Preguntas Frecuentes (FAQs)",
+    heading: "Preguntas Frecuentes (FAQs)",
+    lead: "Respuestas prácticas sobre equipos de cultivo de hongos, planificación de plantas, estándares eléctricos, envíos, instalación y soporte técnico.",
+    allLabel: "Todas las preguntas",
+    categories: {
+      planning: "Planificación y Proyectos",
+      equipment: "Equipos y Especificaciones",
+      delivery: "Envío, Instalación y Capacitación",
+      support: "Soporte Postventa",
+    },
+    ctaTitle: "¿Tiene una pregunta específica sobre su proyecto?",
+    ctaDesc: "Comparta su variedad de hongo, capacidad diaria y condiciones de planta; nuestro equipo técnico le responderá con orientación práctica.",
+    ctaBtn: "Contactar al equipo técnico",
+    guidesBtn: "Explorar guías técnicas",
+  },
+};
+
+const copy = FAQ_PAGE_COPY[lang];
+const CAT_ORDER: FaqCategoryKey[] = ["planning", "equipment", "delivery", "support"];
+const catCounts = new Map<FaqCategoryKey, number>();
+for (const f of faqs) {
+  if (f.category) catCounts.set(f.category, (catCounts.get(f.category) || 0) + 1);
+}
+const activeCats = CAT_ORDER.filter((k) => (catCounts.get(k) || 0) > 0);
+
+const faqSchema =
+  faqs.length > 0
+    ? [
+        {
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: faqs.map((f) => ({
+            "@type": "Question",
+            name: f.q,
+            acceptedAnswer: {
+              "@type": "Answer",
+              text: f.a,
+            },
+          })),
+        },
+      ]
+    : [];
+---
+<BaseLayout
+  lang={lang}
+  routePath="/faqs/"
+  title={copy.seoTitle}
+  description={copy.seoDesc}
+  activeNav="resources"
+  breadcrumbs={[
+    { name: t.nav.home, path: "/" },
+    { name: t.nav.resources, path: "/resources/" },
+    { name: copy.crumb, path: "/faqs/" },
+  ]}
+  extraSchemas={faqSchema}
+>
+  <section class="page-hero fq-hero">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <a href={localePath(lang, "/")}>{t.nav.home}</a>
+        <span class="sep">/</span>
+        <a href={localePath(lang, "/resources/")}>{t.nav.resources}</a>
+        <span class="sep">/</span>
+        <span class="cur" aria-current="page">{copy.crumb}</span>
+      </nav>
+      <h1>{copy.heading}</h1>
+      <p class="ph-desc">{copy.lead}</p>
+    </div>
+  </section>
+
+  <section class="fq-sec">
+    <div class="wrap fq-wrap">
+      {activeCats.length > 1 && (
+        <div class="fq-filter" role="group" aria-label={copy.heading}>
+          <button type="button" class="fq-filter-btn is-active" data-fq-filter="all" aria-pressed="true">
+            <span>{copy.allLabel}</span>
+            <span class="fq-filter-cnt">{faqs.length}</span>
+          </button>
+          {activeCats.map((k) => (
+            <button type="button" class="fq-filter-btn" data-fq-filter={k} aria-pressed="false">
+              <span>{copy.categories[k]}</span>
+              <span class="fq-filter-cnt">{catCounts.get(k) || 0}</span>
+            </button>
+          ))}
+        </div>
+      )}
+
+      <div class="fq-list" id="faqList">
+        {faqs.map((f, idx) => (
+          <details class="fq-item" data-fq-cat={f.category || "general"} open={idx === 0}>
+            <summary class="fq-q">
+              <span class="fq-q-left">
+                <span class="fq-num">{String(idx + 1).padStart(2, "0")}</span>
+                <span class="fq-q-text">{f.q}</span>
+              </span>
+              <svg class="fq-chev" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </summary>
+            <div class="fq-a">
+              <p>{f.a}</p>
+            </div>
+          </details>
+        ))}
+      </div>
+
+      <div class="fq-cta-box">
+        <div>
+          <h2>{copy.ctaTitle}</h2>
+          <p>{copy.ctaDesc}</p>
+        </div>
+        <div class="fq-cta-btns">
+          <a class="btn btn-amber" href={localePath(lang, "/contact/")}>
+            <span>{copy.ctaBtn}</span>
+            <span aria-hidden="true">→</span>
+          </a>
+          <a class="btn btn-outline fq-guides-btn" href={localePath(lang, "/resources/")}>
+            {copy.guidesBtn}
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .fq-hero {
+    padding-top: clamp(32px, 4vw, 52px);
+    padding-bottom: clamp(36px, 4.5vw, 56px);
+  }
+  .fq-sec {
+    padding: clamp(40px, 5vw, 64px) 0 clamp(56px, 6vw, 84px);
+  }
+  .fq-wrap {
+    max-width: 960px;
+  }
+  .fq-filter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid rgba(49, 104, 89, 0.14);
+  }
+  .fq-filter-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border-radius: 6px;
+    border: 1px solid rgba(49, 104, 89, 0.2);
+    background: #ffffff;
+    color: #2f3d30;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+  }
+  .fq-filter-btn:hover {
+    border-color: #316859;
+    background: #f3f8f4;
+  }
+  .fq-filter-btn.is-active {
+    background: #2f6353;
+    border-color: #2f6353;
+    color: #ffffff;
+  }
+  .fq-filter-cnt {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 700;
+    background: rgba(49, 104, 89, 0.1);
+    color: #2f6353;
+  }
+  .fq-filter-btn.is-active .fq-filter-cnt {
+    background: rgba(255, 255, 255, 0.22);
+    color: #ffffff;
+  }
+  .fq-list {
+    display: grid;
+    gap: 12px;
+  }
+  .fq-item {
+    border: 1px solid rgba(49, 104, 89, 0.15);
+    border-radius: 12px;
+    background: #ffffff;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease;
+  }
+  .fq-item[open] {
+    border-color: rgba(49, 104, 89, 0.34);
+    box-shadow: 0 8px 22px rgba(18, 42, 32, 0.05);
+  }
+  .fq-item[hidden] {
+    display: none !important;
+  }
+  .fq-q {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 18px 22px;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--green-950);
+    line-height: 1.4;
+  }
+  .fq-q::-webkit-details-marker {
+    display: none;
+  }
+  .fq-q-left {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+  }
+  .fq-num {
+    font-size: 12px;
+    font-weight: 700;
+    color: #316859;
+    background: #edf6f0;
+    border-radius: 6px;
+    padding: 2px 7px;
+    flex: none;
+  }
+  .fq-chev {
+    flex: none;
+    color: #316859;
+    transition: transform 0.2s ease;
+  }
+  .fq-item[open] .fq-chev {
+    transform: rotate(180deg);
+  }
+  .fq-a {
+    padding: 0 22px 20px 58px;
+  }
+  .fq-a p {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.75;
+    color: #3f5247;
+    white-space: pre-line;
+  }
+  .fq-cta-box {
+    margin-top: 40px;
+    padding: clamp(26px, 4vw, 38px);
+    border-radius: 18px;
+    background: linear-gradient(135deg, #173b30 0%, #265949 100%);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+  .fq-cta-box h2 {
+    margin: 0 0 8px;
+    font-size: clamp(20px, 2vw, 25px);
+    color: #ffffff;
+  }
+  .fq-cta-box p {
+    margin: 0;
+    max-width: 52ch;
+    font-size: 14.5px;
+    line-height: 1.6;
+    color: rgba(255, 255, 255, 0.88);
+  }
+  .fq-cta-btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .fq-guides-btn {
+    border-color: rgba(255, 255, 255, 0.34) !important;
+    color: #ffffff !important;
+    background: transparent !important;
+  }
+  .fq-guides-btn:hover {
+    background: rgba(255, 255, 255, 0.12) !important;
+  }
+  @media (max-width: 680px) {
+    .fq-q {
+      padding: 16px;
+      font-size: 15px;
+    }
+    .fq-a {
+      padding: 0 16px 18px 16px;
+    }
+  }
+</style>
+
+<script>
+  const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-fq-filter]"));
+  const items = Array.from(document.querySelectorAll<HTMLElement>("#faqList .fq-item"));
+  if (buttons.length > 0 && items.length > 0) {
+    const valid = new Set(buttons.map((b) => b.dataset.fqFilter || "all"));
+    const apply = (cat: string) => {
+      const target = valid.has(cat) ? cat : "all";
+      buttons.forEach((btn) => {
+        const active = (btn.dataset.fqFilter || "all") === target;
+        btn.classList.toggle("is-active", active);
+        btn.setAttribute("aria-pressed", active ? "true" : "false");
+      });
+      items.forEach((el) => {
+        el.hidden = !(target === "all" || el.dataset.fqCat === target);
+      });
+    };
+    buttons.forEach((btn) => btn.addEventListener("click", () => apply(btn.dataset.fqFilter || "all")));
+  }
+</script>

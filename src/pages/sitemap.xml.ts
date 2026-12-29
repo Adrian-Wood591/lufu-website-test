@@ -39,6 +39,7 @@ export const GET: APIRoute = async ({ site }) => {
     ...cases.filter((c) => !c.noindex).map((c) => ({ path: `/projects/${c.slug}/`, lastmod: fmtDate(c.updatedAt) })),
     { path: "/about/" },
     { path: "/resources/" },
+    { path: "/faqs/" },
     { path: "/contact/" },
     { path: "/privacy-policy/" },
     { path: "/cookie-policy/" },

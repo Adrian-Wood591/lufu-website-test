@@ -261,8 +261,22 @@ export const faq = defineType({
   type: "document",
   fields: [
     adminLabelField(),
+    defineField({
+      name: "category",
+      title: "问题分类（用于 /faqs/ 页面自动分组筛选）",
+      type: "string",
+      options: {
+        list: [
+          { title: "建厂规划与方案 (Farm Planning & Projects)", value: "planning" },
+          { title: "设备选型与参数 (Equipment & Specifications)", value: "equipment" },
+          { title: "发货、安装与培训 (Delivery, Installation & Training)", value: "delivery" },
+          { title: "售后与质保支持 (After-Sales & Support)", value: "support" },
+        ],
+      },
+      initialValue: "planning",
+    }),
     defineField({ name: "order", title: "排序权重", type: "number", initialValue: 10 }),
-    defineField({ name: "showOnHome", title: "在首页 FAQ 区展示", type: "boolean", initialValue: true }),
+    defineField({ name: "showOnHome", title: "在首页 FAQ 区展示（关闭后仅在 /faqs/ 页显示）", type: "boolean", initialValue: true }),
     defineField({ name: "question", title: "问题 (5 语种)", type: "localizedString", validation: (R) => R.required() }),
     defineField({ name: "answer", title: "回答 (5 语种)", type: "localizedText", validation: (R) => R.required() }),
     defineField({

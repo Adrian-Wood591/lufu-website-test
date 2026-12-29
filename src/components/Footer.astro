@@ -13,6 +13,13 @@ const { lang, settings } = Astro.props;
 const t = LOCALES[lang];
 const [products, solutions] = await Promise.all([getProducts(lang), getSolutions(lang)]);
 const year = new Date().getFullYear();
+const FAQ_LINK_LABEL: Record<LangCode, string> = {
+  en: "FAQs",
+  th: "คำถามที่พบบ่อย (FAQs)",
+  hi: "सामान्य प्रश्न (FAQs)",
+  vi: "Câu hỏi thường gặp (FAQs)",
+  es: "Preguntas Frecuentes (FAQs)",
+};
 ---
 <footer class="site">
   <div class="wrap">
@@ -62,6 +69,7 @@ const year = new Date().getFullYear();
           <li><a href={localePath(lang, "/projects/")}>{t.footer.projectsLink}</a></li>
           <li><a href={localePath(lang, "/about/")}>{t.nav.about}</a></li>
           <li><a href={localePath(lang, "/resources/")}>{t.nav.resources}</a></li>
+          <li><a href={localePath(lang, "/faqs/")}>{FAQ_LINK_LABEL[lang]}</a></li>
           <li><a href={localePath(lang, "/contact/")}>{t.nav.contact}</a></li>
         </ul>
       </nav>

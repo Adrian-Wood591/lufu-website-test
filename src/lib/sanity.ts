@@ -722,16 +722,21 @@ export async function getArticles(lang: LangCode): Promise<ArticleItem[]> {
     .map((d: any) => mapDoc(d, localBySlug.get(d.slug.current)));
 }
 
-export async function getFaqs(lang: LangCode): Promise<FaqItem[]> {
+export async function getFaqs(lang: LangCode, options?: { all?: boolean }): Promise<FaqItem[]> {
   const local = LOCAL_FAQS[lang];
+  const includeAll = Boolean(options?.all);
   const docs = await fetchCached<any[]>(
-    "faqs",
-    `*[_type == "faq" && !(_id in path("drafts.**")) && showOnHome != false] | order(order asc)`
+    includeAll ? "faqs-all" : "faqs-home",
+    includeAll
+      ? `*[_type == "faq" && !(_id in path("drafts.**"))] | order(order asc)`
+      : `*[_type == "faq" && !(_id in path("drafts.**")) && showOnHome != false] | order(order asc)`
   );
   if (!Array.isArray(docs) || docs.length === 0) return local;
+  const validCats = new Set(["planning", "equipment", "delivery", "support"]);
   return docs.map((d: any, idx: number) => ({
     q: pickLocalized(d.question, lang, local[idx]?.q || ""),
     a: pickLocalized(d.answer, lang, local[idx]?.a || ""),
+    category: validCats.has(d.category) ? d.category : undefined,
   }));
 }
 

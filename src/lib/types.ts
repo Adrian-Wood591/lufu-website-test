@@ -208,9 +208,12 @@ export interface ArticleItem {
   seoDesc: string;
 }
 
+export type FaqCategoryKey = "planning" | "equipment" | "delivery" | "support";
+
 export interface FaqItem {
   q: string;
   a: string;
+  category?: FaqCategoryKey;
 }
 
 export interface LocaleBundle {
