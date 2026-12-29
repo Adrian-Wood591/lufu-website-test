@@ -100,8 +100,8 @@ const ABOUT_COPY: Record<LangCode, AboutCopy> = {
         desc: "Delivering workshop layout guidance, installation commissioning, operator training, and ongoing spare-parts support after delivery.",
       },
     ],
-    modelHubTitle: "LUFU — Single-Point Project Accountability",
-    modelHubDesc: "Unified technical review · Integrated procurement & QC · Coordinated delivery for Global Mushroom Producers",
+    modelHubTitle: "LUFU",
+    modelHubDesc: "Solution Planning · Equipment Integration · Project Coordination",
     modelBottom: "Global Mushroom Producers",
     supportTag: "04 — QUALITY & SUPPORT",
     supportTitle: "Quality & Technical Support",
@@ -191,9 +191,9 @@ const ABOUT_COPY: Record<LangCode, AboutCopy> = {
         desc: "ให้คำแนะนำผังโรงเรือน การติดตั้งทดสอบเดินเครื่อง การฝึกอบรม และจัดหาอะไหล่หลังการขายอย่างต่อเนื่อง",
       },
     ],
-    modelHubTitle: "LUFU — ผู้รับผิดชอบประสานงานโครงการแบบจุดเดียว",
-    modelHubDesc: "ตรวจสอบเทคนิคแบบรวมศูนย์ · ควบคุมคุณภาพก่อนส่งมอบ · ส่งมอบอย่างเป็นระบบสู่ผู้ผลิตเห็ดทั่วโลก",
-    modelBottom: "Global Mushroom Producers",
+    modelHubTitle: "LUFU",
+    modelHubDesc: "วางแผนโซลูชัน · บูรณาการเครื่องจักร · ประสานงานโครงการ",
+    modelBottom: "ผู้ผลิตเห็ดเชิงพาณิชย์ทั่วโลก (Global Mushroom Producers)",
     supportTag: "04 — QUALITY & SUPPORT",
     supportTitle: "คุณภาพและการสนับสนุนทางเทคนิค",
     supportItems: [
@@ -282,9 +282,9 @@ const ABOUT_COPY: Record<LangCode, AboutCopy> = {
         desc: "लेआउट मार्गदर्शन, इंस्टॉलेशन कमीशनिंग, ऑपरेटर प्रशिक्षण और स्पेयर पार्ट्स सहायता।",
       },
     ],
-    modelHubTitle: "LUFU — एकल-बिंदु प्रोजेक्ट जिम्मेदारी",
-    modelHubDesc: "एकीकृत तकनीकी समीक्षा · गुणवत्ता जांच · वैश्विक मशरूम उत्पादकों के लिए समन्वित डिलीवरी",
-    modelBottom: "Global Mushroom Producers",
+    modelHubTitle: "LUFU",
+    modelHubDesc: "समाधान योजना · उपकरण एकीकरण · प्रोजेक्ट समन्वय",
+    modelBottom: "वैश्विक मशरूम उत्पादक (Global Mushroom Producers)",
     supportTag: "04 — QUALITY & SUPPORT",
     supportTitle: "गुणवत्ता और तकनीकी सहायता",
     supportItems: [
@@ -373,9 +373,9 @@ const ABOUT_COPY: Record<LangCode, AboutCopy> = {
         desc: "Tư vấn bố trí nhà xưởng, hướng dẫn lắp đặt chạy thử, đào tạo vận hành và cung cấp phụ tùng sau bàn giao.",
       },
     ],
-    modelHubTitle: "LUFU — Trách nhiệm đầu mối duy nhất cho dự án",
-    modelHubDesc: "Thẩm định kỹ thuật thống nhất · Kiểm soát chất lượng đồng bộ · Bàn giao cho các nhà sản xuất nấm toàn cầu",
-    modelBottom: "Global Mushroom Producers",
+    modelHubTitle: "LUFU",
+    modelHubDesc: "Hoạch định giải pháp · Tích hợp thiết bị · Điều phối dự án",
+    modelBottom: "Các nhà sản xuất nấm toàn cầu (Global Mushroom Producers)",
     supportTag: "04 — QUALITY & SUPPORT",
     supportTitle: "Chất lượng & Hỗ trợ kỹ thuật",
     supportItems: [
@@ -464,9 +464,9 @@ const ABOUT_COPY: Record<LangCode, AboutCopy> = {
         desc: "Orientación de distribución de planta, instalación y puesta en marcha, capacitación y suministro de repuestos.",
       },
     ],
-    modelHubTitle: "LUFU — Responsabilidad Integral en un Solo Contacto",
-    modelHubDesc: "Revisión técnica unificada · Control de calidad integrado · Entrega coordinada para Productores Globales",
-    modelBottom: "Global Mushroom Producers",
+    modelHubTitle: "LUFU",
+    modelHubDesc: "Planificación de Soluciones · Integración de Equipos · Coordinación de Proyectos",
+    modelBottom: "Productores Globales de Hongos (Global Mushroom Producers)",
     supportTag: "04 — QUALITY & SUPPORT",
     supportTitle: "Calidad y Soporte Técnico",
     supportItems: [
@@ -632,23 +632,7 @@ const whatImages: Record<"equipment" | "integration" | "turnkey", { url?: string
         <div class="ab-model-pillars">
           {c.modelPillars.map((pillar, idx) => (
             <div class="ab-pillar">
-              <div class="ab-pillar-top">
-                <span class="ab-pillar-num">0{idx + 1}</span>
-                <span class="ab-pillar-ico" aria-hidden="true">
-                  {pillar.key === "partners" && (
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 21V10l6 4V10l6 4V6l6 4v11H3z"/></svg>
-                  )}
-                  {pillar.key === "integration" && (
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="9" width="5" height="6" rx="1"/><rect x="9.5" y="9" width="5" height="6" rx="1"/><rect x="17" y="9" width="5" height="6" rx="1"/><path d="M7 12h2.5M14.5 12H17"/></svg>
-                  )}
-                  {pillar.key === "coordination" && (
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-                  )}
-                  {pillar.key === "support" && (
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
-                  )}
-                </span>
-              </div>
+              <span class="ab-pillar-num">0{idx + 1}</span>
               <h3>{pillar.title}</h3>
               <p>{pillar.desc}</p>
             </div>
@@ -662,8 +646,18 @@ const whatImages: Record<"equipment" | "integration" | "turnkey", { url?: string
         </div>
 
         <div class="ab-model-core">
-          <span class="ab-core-title">{c.modelHubTitle}</span>
+          <span class="ab-core-brand">{c.modelHubTitle}</span>
           <p>{c.modelHubDesc}</p>
+        </div>
+
+        <div class="ab-model-connector" aria-hidden="true">
+          <span class="ab-conn-line"></span>
+          <span class="ab-conn-arrow">↓</span>
+          <span class="ab-conn-line"></span>
+        </div>
+
+        <div class="ab-model-bottom">
+          <strong>{c.modelBottom}</strong>
         </div>
       </div>
     </div>
@@ -927,28 +921,20 @@ const whatImages: Record<"equipment" | "integration" | "turnkey", { url?: string
     padding: 20px 18px;
     border-radius: 14px;
     background: #ffffff;
-    border: 1px solid rgba(49, 104, 89, 0.13);
+    border: 1px solid rgba(49, 104, 89, 0.14);
+    border-top: 3px solid #2f6353;
     box-shadow: 0 3px 10px rgba(18, 42, 32, 0.03);
   }
-  .ab-pillar-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
   .ab-pillar-num {
-    font-size: 12px;
+    display: inline-flex;
+    align-self: flex-start;
+    font-size: 11.5px;
     font-weight: 700;
-    color: #316859;
-    letter-spacing: 0.06em;
-  }
-  .ab-pillar-ico {
-    width: 36px;
-    height: 36px;
-    border-radius: 9px;
-    background: #edf6f0;
     color: #245a4a;
-    display: grid;
-    place-items: center;
+    background: #edf6f0;
+    border-radius: 6px;
+    padding: 3px 8px;
+    letter-spacing: 0.06em;
   }
   .ab-pillar h3 {
     margin: 0;
@@ -968,7 +954,7 @@ const whatImages: Record<"equipment" | "integration" | "turnkey", { url?: string
     align-items: center;
     justify-content: center;
     gap: 12px;
-    padding: 14px 0;
+    padding: 12px 0;
   }
   .ab-conn-line {
     height: 1px;
@@ -995,18 +981,31 @@ const whatImages: Record<"equipment" | "integration" | "turnkey", { url?: string
     padding: 22px 26px;
     text-align: center;
   }
-  .ab-core-title {
+  .ab-core-brand {
     display: block;
-    font-size: 17px;
-    font-weight: 700;
-    letter-spacing: 0.01em;
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
     margin-bottom: 6px;
   }
   .ab-model-core p {
     margin: 0;
-    font-size: 14px;
+    font-size: 14.5px;
     line-height: 1.55;
-    color: rgba(255, 255, 255, 0.88);
+    color: rgba(255, 255, 255, 0.9);
+  }
+  .ab-model-bottom {
+    border: 1.5px solid #2f6353;
+    border-radius: 14px;
+    padding: 16px 22px;
+    text-align: center;
+    background: #ffffff;
+  }
+  .ab-model-bottom strong {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--green-950);
+    letter-spacing: 0.01em;
   }
 
   /* Module 5: Quality & Technical Support */
