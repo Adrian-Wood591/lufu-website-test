@@ -18,6 +18,22 @@ const { lang, routePath, activeNav, settings, alternates, langSwitchFallback } =
 const t = LOCALES[lang];
 const [products, solutions] = await Promise.all([getProducts(lang), getSolutions(lang)]);
 const curLangMeta = getLangMeta(lang);
+
+type ProductGroup = { slug: string; name: string; order: number; items: typeof products };
+const productGroupMap = new Map<string, ProductGroup>();
+for (const p of products) {
+  const slug = p.categorySlug || "other";
+  const name = p.categoryName || t.nav.products;
+  const order = typeof p.categoryOrder === "number" ? p.categoryOrder : 999;
+  let grp = productGroupMap.get(slug);
+  if (!grp) {
+    grp = { slug, name, order, items: [] };
+    productGroupMap.set(slug, grp);
+  }
+  grp.items.push(p);
+}
+const productGroups = Array.from(productGroupMap.values()).sort((a, b) => a.order - b.order);
+const useTwoColProducts = productGroups.length > 2;
 const getLangHref = (targetLang: LangCode) => {
   if (alternates) {
     return alternates[targetLang] || localePath(targetLang, langSwitchFallback || "/");
@@ -133,13 +149,29 @@ const navItems = [
 
               {isProducts && (
                 <div class="nav-drop-wrap">
-                  <div class="nav-drop nav-drop--products" role="region" aria-label={item.label}>
-                    <div class="nav-drop-list">
-                      {products.map((p) => (
-                        <a class="nav-drop-item" href={localePath(lang, `/products/${p.slug}/`)}>
-                          <span class="ndi-title">{p.name}</span>
-                          {p.stage && <span class="ndi-sub">{p.code ? `${p.code} · ` : ""}{p.stage}</span>}
-                        </a>
+                  <div
+                    class={`nav-drop nav-drop--products${useTwoColProducts ? " nav-drop--products-wide" : ""}`}
+                    role="region"
+                    aria-label={item.label}
+                  >
+                    <div class={useTwoColProducts ? "nav-drop-groups nav-drop-groups--2col" : "nav-drop-groups"}>
+                      {productGroups.map((grp) => (
+                        <div class="nav-drop-group">
+                          {productGroups.length > 1 && (
+                            <a
+                              class="ndi-cat"
+                              href={`${localePath(lang, "/products/")}?cat=${encodeURIComponent(grp.slug)}`}
+                            >
+                              {grp.name}
+                            </a>
+                          )}
+                          {grp.items.map((p) => (
+                            <a class="nav-drop-item" href={localePath(lang, `/products/${p.slug}/`)}>
+                              <span class="ndi-title">{p.name}</span>
+                              {p.stage && <span class="ndi-sub">{p.code ? `${p.code} · ` : ""}{p.stage}</span>}
+                            </a>
+                          ))}
+                        </div>
                       ))}
                     </div>
                     <a class="nav-drop-all" href={localePath(lang, "/products/")}>
@@ -243,8 +275,13 @@ const navItems = [
             </summary>
             <div class="m-drop-links">
               <a class="m-sub-all" href={localePath(lang, "/products/")}>{t.nav.exploreEquipment} →</a>
-              {products.map((p) => (
-                <a class="m-sub-link" href={localePath(lang, `/products/${p.slug}/`)}>{p.name}</a>
+              {productGroups.map((grp) => (
+                <>
+                  {productGroups.length > 1 && <span class="m-sub-cat">{grp.name}</span>}
+                  {grp.items.map((p) => (
+                    <a class="m-sub-link" href={localePath(lang, `/products/${p.slug}/`)}>{p.name}</a>
+                  ))}
+                </>
               ))}
             </div>
           </details>
@@ -375,15 +412,48 @@ const navItems = [
     overflow: hidden;
   }
   .nav-drop--products {
-    width: 310px;
+    width: 332px;
+  }
+  .nav-drop--products-wide {
+    width: 560px;
   }
   .nav-drop--solutions {
     width: 520px;
   }
-  .nav-drop-list {
+  .nav-drop-groups {
     display: grid;
     padding: 8px;
+    gap: 10px;
+  }
+  .nav-drop-groups--2col {
+    grid-template-columns: 1fr 1fr;
+    gap: 12px 14px;
+  }
+  .nav-drop-group {
+    display: grid;
     gap: 2px;
+    align-content: start;
+  }
+  .nav-drop-groups:not(.nav-drop-groups--2col) .nav-drop-group + .nav-drop-group {
+    padding-top: 8px;
+    border-top: 1px solid rgba(49, 104, 89, 0.1);
+  }
+  :global(nav.main) .ndi-cat {
+    display: block !important;
+    min-height: 0 !important;
+    padding: 4px 12px 4px !important;
+    border-radius: 6px !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #465947 !important;
+    text-decoration: none;
+    white-space: normal !important;
+  }
+  :global(nav.main) .ndi-cat:hover {
+    color: #244b3c !important;
+    background: #f3f8f4 !important;
   }
   .nav-drop-grid {
     display: grid;
@@ -521,6 +591,15 @@ const navItems = [
     color: #316859 !important;
     background: #f3f8f4;
     margin-bottom: 4px;
+  }
+  .m-sub-cat {
+    display: block;
+    padding: 10px 10px 2px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #5b6a5e;
   }
   :global(.mobile-nav) .m-sub-sol {
     display: flex !important;

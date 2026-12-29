@@ -9,6 +9,29 @@ export interface Props { lang: LangCode; }
 const { lang } = Astro.props;
 const t = LOCALES[lang];
 const [products, cms] = await Promise.all([getProducts(lang), getListingPage(lang, "productsPage")]);
+
+const ALL_LABEL: Record<LangCode, string> = {
+  en: "All Equipment",
+  th: "อุปกรณ์ทั้งหมด",
+  hi: "सभी उपकरण",
+  vi: "Tất cả thiết bị",
+  es: "Todos los equipos",
+};
+
+type CategoryTab = { slug: string; name: string; order: number; count: number };
+const catMap = new Map<string, CategoryTab>();
+for (const p of products) {
+  const slug = p.categorySlug || "other";
+  const name = p.categoryName || t.nav.products;
+  const order = typeof p.categoryOrder === "number" ? p.categoryOrder : 999;
+  const existing = catMap.get(slug);
+  if (existing) {
+    existing.count += 1;
+  } else {
+    catMap.set(slug, { slug, name, order, count: 1 });
+  }
+}
+const activeCategories = Array.from(catMap.values()).sort((a, b) => a.order - b.order);
 ---
 <BaseLayout
   lang={lang}
@@ -33,9 +56,33 @@ const [products, cms] = await Promise.all([getProducts(lang), getListingPage(lan
 
   <section>
     <div class="wrap">
-      <div class="products">
+      {activeCategories.length > 1 && (
+        <div class="p-filter" role="group" aria-label={t.nav.products}>
+          <button
+            type="button"
+            class="p-filter-btn is-active"
+            data-cat-filter="all"
+            aria-pressed="true"
+          >
+            <span>{ALL_LABEL[lang]}</span>
+            <span class="p-filter-cnt">{products.length}</span>
+          </button>
+          {activeCategories.map((cat) => (
+            <button
+              type="button"
+              class="p-filter-btn"
+              data-cat-filter={cat.slug}
+              aria-pressed="false"
+            >
+              <span>{cat.name}</span>
+              <span class="p-filter-cnt">{cat.count}</span>
+            </button>
+          ))}
+        </div>
+      )}
+      <div class="products" id="productsGrid">
         {products.map((p) => (
-          <article class="product">
+          <article class="product" data-cat={p.categorySlug || "other"}>
             <div class="p-img" style={p.imageUrl ? "padding:0;height:260px;overflow:hidden;background:#f4faf5;" : undefined}>
               <span class="p-stage" style="z-index:2">{p.stage}</span>
               <span class="p-code-chip" style="z-index:2">{p.code}</span>
@@ -81,3 +128,97 @@ const [products, cms] = await Promise.all([getProducts(lang), getListingPage(lan
     </div>
   </section>
 </BaseLayout>
+
+<style>
+  .p-filter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid rgba(70, 89, 71, 0.14);
+  }
+  .p-filter-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border-radius: 6px;
+    border: 1px solid rgba(70, 89, 71, 0.2);
+    background: #ffffff;
+    color: #2f3d30;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    line-height: 1.25;
+    cursor: pointer;
+    transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+  }
+  .p-filter-btn:hover {
+    border-color: #465947;
+    background: #f4f7f4;
+  }
+  .p-filter-btn.is-active {
+    background: #465947;
+    border-color: #465947;
+    color: #ffffff;
+  }
+  .p-filter-cnt {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 700;
+    background: rgba(70, 89, 71, 0.1);
+    color: #465947;
+  }
+  .p-filter-btn.is-active .p-filter-cnt {
+    background: rgba(255, 255, 255, 0.2);
+    color: #ffffff;
+  }
+  .product[hidden] {
+    display: none !important;
+  }
+</style>
+
+<script>
+  const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-cat-filter]"));
+  const cards = Array.from(document.querySelectorAll<HTMLElement>("#productsGrid .product"));
+
+  if (buttons.length > 0 && cards.length > 0) {
+    const validCats = new Set(buttons.map((b) => b.dataset.catFilter || "all"));
+
+    const applyFilter = (cat: string, syncUrl: boolean) => {
+      const target = validCats.has(cat) ? cat : "all";
+      buttons.forEach((btn) => {
+        const active = (btn.dataset.catFilter || "all") === target;
+        btn.classList.toggle("is-active", active);
+        btn.setAttribute("aria-pressed", active ? "true" : "false");
+      });
+      cards.forEach((card) => {
+        const match = target === "all" || card.dataset.cat === target;
+        card.hidden = !match;
+      });
+      if (syncUrl) {
+        const url = new URL(window.location.href);
+        if (target === "all") url.searchParams.delete("cat");
+        else url.searchParams.set("cat", target);
+        window.history.replaceState({}, "", url.toString());
+      }
+    };
+
+    buttons.forEach((btn) => {
+      btn.addEventListener("click", () => applyFilter(btn.dataset.catFilter || "all", true));
+    });
+
+    const initialCat = new URLSearchParams(window.location.search).get("cat");
+    if (initialCat && validCats.has(initialCat)) {
+      applyFilter(initialCat, false);
+    }
+  }
+</script>

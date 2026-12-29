@@ -127,6 +127,8 @@ export async function getProducts(lang: LangCode): Promise<ProductItem[]> {
     `*[_type == "product" && !(_id in path("drafts.**"))] | order(order asc) {
       ...,
       "categoryName": category->name,
+      "categorySlug": category->slug.current,
+      "categoryOrder": category->order,
       "imageUrl": mainImage.asset->url,
       "imageAlt": mainImage.alt,
       "ogImageUrl": seo.ogImage.asset->url,
@@ -295,6 +297,8 @@ export async function getProducts(lang: LangCode): Promise<ProductItem[]> {
       slug,
       code: d.code || fallback?.code || "EQ",
       categoryName: d.categoryName ? pickLocalized(d.categoryName, lang, "") : undefined,
+      categorySlug: d.categorySlug ? String(d.categorySlug) : undefined,
+      categoryOrder: typeof d.categoryOrder === "number" ? d.categoryOrder : 999,
       svgKey: fallback?.svgKey || "bagging",
       stage: pickLocalized(d.stage, lang, fallback?.stage || ""),
       modelLabel: d.model || fallback?.modelLabel || "To be confirmed",
