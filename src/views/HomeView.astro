@@ -71,12 +71,14 @@ const faqSchema = {
       )}
       <div class="hero-scrim" aria-hidden="true"></div>
       <div class="wrap hero-copy">
-        <span class="hero-eyebrow"><i></i>{homeCms?.heroEyebrow || t.hero.eyebrow}</span>
-        <h1>{homeCms?.heroTitlePart1 || t.hero.h1Part1} <em>&amp;</em> {homeCms?.heroTitlePart2 || t.hero.h1Part2}</h1>
-        <p class="hero-sub">{homeCms?.heroSubtitle || t.hero.sub}</p>
-        <div class="hero-ctas">
-          <a class="btn btn-amber" href={localePath(lang, "/products/")}>{t.hero.ctaPrimary} <span class="arr" aria-hidden="true">→</span></a>
-          <a class="btn btn-outline-w" href={`${localePath(lang, "/contact/")}?type=Turnkey`}>{t.hero.ctaSecondary}</a>
+        <div class="hero-glass-card">
+          <span class="hero-eyebrow"><i></i>{homeCms?.heroEyebrow || t.hero.eyebrow}</span>
+          <h1>{homeCms?.heroTitlePart1 || t.hero.h1Part1} <em>&amp;</em> {homeCms?.heroTitlePart2 || t.hero.h1Part2}</h1>
+          <p class="hero-sub">{homeCms?.heroSubtitle || t.hero.sub}</p>
+          <div class="hero-ctas">
+            <a class="btn btn-amber" href={localePath(lang, "/products/")}>{t.hero.ctaPrimary} <span class="arr" aria-hidden="true">→</span></a>
+            <a class="btn btn-outline-w" href={`${localePath(lang, "/contact/")}?type=Turnkey`}>{t.hero.ctaSecondary}</a>
+          </div>
         </div>
       </div>
       {!heroVideoUrl && heroSlides.length > 1 && (
@@ -593,29 +595,41 @@ const faqSchema = {
   .hero-video {
     object-fit: cover;
   }
+  /* Scheme 2: 100% full-color vivid photography + restrained frosted glass info card */
+  .hero-stage::before {
+    display: none !important;
+  }
   .hero-scrim {
     position: absolute;
     inset: 0;
     z-index: 2;
     pointer-events: none;
     background: linear-gradient(
-      92deg,
-      rgba(248, 251, 249, 0.96) 0%,
-      rgba(245, 249, 247, 0.88) 32%,
-      rgba(245, 249, 247, 0.42) 48%,
-      rgba(245, 249, 247, 0.05) 62%,
-      rgba(245, 249, 247, 0) 74%
+      180deg,
+      rgba(16, 28, 22, 0.04) 0%,
+      rgba(16, 28, 22, 0) 65%,
+      rgba(16, 28, 22, 0.22) 100%
     );
   }
   .hero-stage :global(.hero-copy) {
     position: relative;
     z-index: 4;
     width: 100%;
-    padding-top: 32px !important;
-    padding-bottom: 32px !important;
+    padding-top: 28px !important;
+    padding-bottom: 28px !important;
+  }
+  .hero-glass-card {
+    max-width: 492px;
+    padding: 28px 30px 30px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.78);
+    backdrop-filter: blur(14px) saturate(135%);
+    -webkit-backdrop-filter: blur(14px) saturate(135%);
+    border: 1px solid rgba(255, 255, 255, 0.72);
+    box-shadow: 0 18px 44px rgba(16, 36, 26, 0.16);
   }
   .hero-stage :global(.hero-copy > *) {
-    max-width: 480px;
+    max-width: 492px;
   }
   .hero-stage :global(.hero-eyebrow) {
     font-size: 11px;
@@ -623,20 +637,23 @@ const faqSchema = {
     gap: 8px;
     border-radius: 6px;
     letter-spacing: 0.08em;
+    background: rgba(255, 255, 255, 0.9);
   }
   .hero-stage :global(.hero-eyebrow i) {
     border-radius: 2px;
     box-shadow: none;
   }
   .hero-stage :global(.hero-copy h1) {
-    font-size: clamp(32px, 3.2vw, 44px);
-    line-height: 1.12;
+    font-size: clamp(30px, 3vw, 42px);
+    line-height: 1.14;
     margin-top: 14px;
+    color: #16241c;
   }
   .hero-stage :global(.hero-sub) {
-    font-size: clamp(14.5px, 1.2vw, 16px);
+    font-size: clamp(14px, 1.15vw, 15.5px);
     line-height: 1.55;
     margin-top: 14px;
+    color: #2f4336;
   }
   .hero-stage :global(.hero-ctas) {
     margin-top: 22px;
@@ -646,7 +663,16 @@ const faqSchema = {
     min-height: 44px;
     padding: 9px 20px;
     font-size: 13.5px;
-    border-radius: 10px;
+    border-radius: 8px;
+  }
+  .hero-stage :global(.hero-ctas .btn-outline-w) {
+    background: rgba(255, 255, 255, 0.72) !important;
+    border: 1px solid rgba(49, 104, 89, 0.42) !important;
+    color: #24473a !important;
+  }
+  .hero-stage :global(.hero-ctas .btn-outline-w:hover) {
+    background: #ffffff !important;
+    border-color: #316859 !important;
   }
   @media (prefers-reduced-motion: reduce) {
     .hero-slide,
@@ -708,6 +734,16 @@ const faqSchema = {
       padding: 22px 16px 28px !important;
       background: #ffffff !important;
       width: 100% !important;
+    }
+    .hero-glass-card {
+      max-width: 100% !important;
+      padding: 0 !important;
+      background: transparent !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      border: none !important;
+      box-shadow: none !important;
+      border-radius: 0 !important;
     }
     .hero-stage :global(.hero-copy > *) {
       max-width: 100% !important;
