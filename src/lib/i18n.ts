@@ -12,7 +12,7 @@ export interface LangMeta {
 }
 
 const BASE_FONTS =
-  "family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800";
+  "family=Manrope:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600";
 
 export const ACTIVE_LANGS: LangMeta[] = [
   {

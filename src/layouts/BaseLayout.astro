@@ -1,6 +1,7 @@
 ---
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
+import "../styles/design-tokens.css";
 import { ACTIVE_LANGS, getLangMeta, localePath, type LangCode } from "../lib/i18n";
 import { LOCALES } from "../lib/content";
 import { getSiteSettings } from "../lib/sanity";
@@ -170,151 +171,11 @@ const jsonLd = JSON.stringify({ "@context": "https://schema.org", "@graph": orgG
   <link rel="stylesheet" href="/assets/base.css" />
   <link rel="stylesheet" href="/assets/theme.css" />
   <style is:global>
-    /* =========================================================================
-       LUFU Unified Design System — Japanese Minimalist Industrial (Satake / hearts.co.jp)
-       Single locked signature green (#235347) + airy luminous white (#ffffff) + paper grey (#f7f8f7)
-       ========================================================================= */
-    :root {
-      --green-950: #18201c;
-      --green-900: #1d4439;
-      --green-800: #235347;
-      --green-700: #235347;
-      --green-600: #2d6657;
-      --green-100: #eef3f0;
-      --green-50: #f7f8f7;
-      --ink: #18201c;
-      --muted: #59665f;
-      --border: rgba(24, 32, 28, 0.09);
-      --radius: 8px;
-    }
-
+    /* Phase 1 Design System Font & Scoped Foundation (strictly avoids unintended changes outside Phase 1) */
     body {
-      background: #ffffff;
-      color: #18201c;
+      font-family: var(--lufu-font-sans);
+      color: var(--lufu-graphite);
       -webkit-font-smoothing: antialiased;
-    }
-
-    /* Unified refined button language */
-    .btn {
-      border-radius: 6px !important;
-      font-weight: 600 !important;
-      letter-spacing: 0.01em;
-    }
-    .btn-green,
-    .btn-amber {
-      background: #235347 !important;
-      border-color: #235347 !important;
-      color: #ffffff !important;
-      box-shadow: none !important;
-    }
-    .btn-green:hover,
-    .btn-amber:hover {
-      background: #1a4036 !important;
-      border-color: #1a4036 !important;
-      color: #ffffff !important;
-    }
-    .btn-outline {
-      background: transparent !important;
-      border: 1px solid rgba(35, 83, 71, 0.32) !important;
-      color: #235347 !important;
-    }
-    .btn-outline:hover {
-      background: #f3f6f4 !important;
-      border-color: #235347 !important;
-    }
-    .btn-outline-w {
-      background: rgba(255, 255, 255, 0.08) !important;
-      border: 1px solid rgba(255, 255, 255, 0.55) !important;
-      color: #ffffff !important;
-    }
-    .btn-outline-w:hover {
-      background: rgba(255, 255, 255, 0.18) !important;
-      border-color: #ffffff !important;
-    }
-
-    /* Airy Japanese Minimalist Inner-Page Header (replaces heavy dark green banners) */
-    section.page-hero {
-      background: #f7f8f7 !important;
-      background-image: none !important;
-      color: #18201c !important;
-      border-bottom: 1px solid rgba(24, 32, 28, 0.08) !important;
-      padding: clamp(36px, 4.5vw, 56px) 0 !important;
-    }
-    section.page-hero::before,
-    section.page-hero::after {
-      display: none !important;
-    }
-    section.page-hero .crumbs,
-    section.page-hero .crumbs a,
-    section.page-hero .crumbs .cur,
-    section.page-hero .crumbs .sep {
-      color: #59665f !important;
-    }
-    section.page-hero .crumbs a:hover {
-      color: #235347 !important;
-    }
-    section.page-hero .sec-tag {
-      color: #235347 !important;
-      background: transparent !important;
-      padding-left: 0 !important;
-    }
-    section.page-hero .sec-tag::before {
-      display: none !important;
-    }
-    section.page-hero h1 {
-      color: #18201c !important;
-      font-weight: 700 !important;
-      letter-spacing: -0.02em;
-    }
-    section.page-hero .ph-desc {
-      color: #59665f !important;
-    }
-
-    /* Clean subtle section alternation */
-    section.alt {
-      background: #f7f8f7 !important;
-    }
-
-    /* Clean minimal utility bar & header border */
-    .util {
-      background: #f7f8f7 !important;
-      border-bottom: 1px solid rgba(24, 32, 28, 0.07) !important;
-      color: #59665f !important;
-    }
-    header.site {
-      background: rgba(255, 255, 255, 0.97) !important;
-      border-bottom: 1px solid rgba(24, 32, 28, 0.08) !important;
-      box-shadow: none !important;
-    }
-    header.site.scrolled {
-      box-shadow: 0 4px 20px rgba(24, 32, 28, 0.05) !important;
-    }
-    nav.main > ul > li > a {
-      color: #18201c !important;
-      font-weight: 500 !important;
-    }
-    nav.main > ul > li > a:hover,
-    nav.main > ul > li > a.active {
-      color: #235347 !important;
-      background: transparent !important;
-    }
-
-    /* Refined calm dark-forest Footer & Final CTA */
-    footer.site {
-      background: #192b25 !important;
-    }
-    .final-cta {
-      background: #1d4439 !important;
-      background-image: none !important;
-    }
-    .final-cta .btn-amber {
-      background: #ffffff !important;
-      border-color: #ffffff !important;
-      color: #1d4439 !important;
-    }
-    .final-cta .btn-amber:hover {
-      background: #eef3f0 !important;
-      border-color: #eef3f0 !important;
     }
 
     /* Compact 1-column 5-language dropdown override for crisp 5-lang launch */

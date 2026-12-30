@@ -202,73 +202,102 @@ const faqSchema = {
   breadcrumbs={[{ name: t.nav.home, path: "/" }]}
   extraSchemas={[faqSchema]}
 >
-  <!-- Hero -->
-  <section class="hero" id="home">
-    <div class="hero-stage" data-hero-slider>
-      {heroVideoUrl ? (
-        <video class="hero-img hero-video" autoplay muted loop playsinline poster={heroSlides[0].url}>
-          <source src={heroVideoUrl} type="video/mp4" />
-        </video>
-      ) : (
-        <div class="hero-slides" aria-hidden="true">
-          {heroSlides.map((slide, idx) => (
-            <img
-              class={idx === 0 ? "hero-img hero-slide is-active" : "hero-img hero-slide"}
-              src={slide.url}
-              alt={slide.alt}
-              width="1600"
-              height="900"
-              fetchpriority={idx === 0 ? "high" : "auto"}
-              loading={idx === 0 ? "eager" : "lazy"}
-              data-hero-slide={idx}
-            />
-          ))}
-        </div>
-      )}
-      <div class="hero-scrim" aria-hidden="true"></div>
-      <div class="wrap hero-copy">
-        <div class="hero-glass-card">
-          <span class="hero-eyebrow"><i></i>{homeCms?.heroEyebrow || t.hero.eyebrow}</span>
-          <h1>{homeCms?.heroTitlePart1 || t.hero.h1Part1} <em>&amp;</em> {homeCms?.heroTitlePart2 || t.hero.h1Part2}</h1>
-          <p class="hero-sub">{homeCms?.heroSubtitle || t.hero.sub}</p>
-          <div class="hero-ctas">
-            <a class="btn btn-amber" href={localePath(lang, "/products/")}>{t.hero.ctaPrimary} <span class="arr" aria-hidden="true">→</span></a>
-            <a class="btn btn-outline-w" href={`${localePath(lang, "/contact/")}?type=Turnkey`}>{t.hero.ctaSecondary}</a>
+  <!-- Phase 1 Redesigned Hero — Modern Agricultural Engineering (Asymmetric Split Composition) -->
+  <section class="lufu-hero" id="home" data-hero-slider>
+    <!-- Subtle original architectural mist accent on left canvas -->
+    <div class="lufu-hero-canvas" aria-hidden="true"></div>
+
+    <div class="lufu-hero-grid">
+      <!-- Left 46%: Warm White Editorial Copy & B2B Conversion Paths -->
+      <div class="lufu-hero-content">
+        <div class="lufu-hero-copy">
+          <p class="lufu-hero-eyebrow">
+            <span class="lufu-hero-eyebrow-rule" aria-hidden="true"></span>
+            <span>{homeCms?.heroEyebrow || t.hero.eyebrow}</span>
+          </p>
+          <h1>
+            {homeCms?.heroTitlePart1 || t.hero.h1Part1}
+            {" "}<span class="lufu-hero-amp">&amp;</span>{" "}
+            {homeCms?.heroTitlePart2 || t.hero.h1Part2}
+          </h1>
+          <p class="lufu-hero-sub">{homeCms?.heroSubtitle || t.hero.sub}</p>
+          <div class="lufu-hero-ctas">
+            <a class="lufu-btn-primary" href={localePath(lang, "/products/")}>
+              <span>{t.hero.ctaPrimary}</span>
+              <span class="lufu-btn-arrow" aria-hidden="true">→</span>
+            </a>
+            <a class="lufu-btn-secondary" href={`${localePath(lang, "/contact/")}?type=Turnkey`}>
+              <span>{t.hero.ctaSecondary}</span>
+              <span class="lufu-btn-arrow" aria-hidden="true">→</span>
+            </a>
           </div>
         </div>
       </div>
-      {!heroVideoUrl && heroSlides.length > 1 && (
-        <div class="hero-controls" role="group" aria-label="Hero slideshow controls">
-          <button
-            type="button"
-            class="hero-pause"
-            data-hero-pause
-            aria-pressed="false"
-            aria-label="Pause slideshow"
-            title="Pause / Play"
-          >
-            <svg class="ico-pause" width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
-              <rect x="2" y="1.5" width="2.8" height="9" rx="0.6" />
-              <rect x="7.2" y="1.5" width="2.8" height="9" rx="0.6" />
-            </svg>
-            <svg class="ico-play" width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
-              <path d="M2.5 1.6L10.5 6L2.5 10.4V1.6Z" />
-            </svg>
-          </button>
-          <div class="hero-dots" role="group" aria-label="Select slide">
-            {heroSlides.map((_, idx) => (
+
+      <!-- Right Sweeping Media Stage: Large-Angle Satake-Inspired Diagonal + LUFU Forest Corner Accent -->
+      <div class="lufu-hero-media">
+        <!-- Soft ethereal diagonal light-mist feather along the sweeping edge -->
+        <div class="lufu-hero-plane-mist" aria-hidden="true"></div>
+
+        <!-- Main vivid photography with dramatic sweeping diagonal cut -->
+        <div class="lufu-hero-frame">
+          {heroVideoUrl ? (
+            <video class="lufu-hero-photo" autoplay muted loop playsinline poster={heroSlides[0].url}>
+              <source src={heroVideoUrl} type="video/mp4" />
+            </video>
+          ) : (
+            <div class="lufu-hero-slides">
+              {heroSlides.map((slide, idx) => (
+                <img
+                  class={idx === 0 ? "lufu-hero-photo lufu-hero-slide is-active" : "lufu-hero-photo lufu-hero-slide"}
+                  src={slide.url}
+                  alt={slide.alt || "LUFU commercial mushroom production machinery"}
+                  width="1600"
+                  height="1060"
+                  sizes="(max-width: 980px) 100vw, 62vw"
+                  fetchpriority={idx === 0 ? "high" : "auto"}
+                  loading={idx === 0 ? "eager" : "lazy"}
+                  decoding={idx === 0 ? "sync" : "async"}
+                  data-hero-slide={idx}
+                />
+              ))}
+            </div>
+          )}
+
+          {!heroVideoUrl && heroSlides.length > 1 && (
+            <div class="lufu-hero-controls" role="group" aria-label="Hero slideshow controls">
               <button
                 type="button"
-                class={idx === 0 ? "hero-dot is-active" : "hero-dot"}
-                aria-label={`Slide ${idx + 1} of ${heroSlides.length}`}
-                aria-pressed={idx === 0 ? "true" : "false"}
-                aria-current={idx === 0 ? "true" : undefined}
-                data-hero-dot={idx}
-              />
-            ))}
-          </div>
+                class="lufu-hero-pause"
+                data-hero-pause
+                aria-pressed="false"
+                aria-label="Pause slideshow"
+                title="Pause / Play"
+              >
+                <svg class="ico-pause" width="11" height="11" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
+                  <rect x="2" y="1.5" width="2.8" height="9" rx="0.6" />
+                  <rect x="7.2" y="1.5" width="2.8" height="9" rx="0.6" />
+                </svg>
+                <svg class="ico-play" width="11" height="11" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
+                  <path d="M2.5 1.6L10.5 6L2.5 10.4V1.6Z" />
+                </svg>
+              </button>
+              <div class="lufu-hero-dots" role="group" aria-label="Select slide">
+                {heroSlides.map((_, idx) => (
+                  <button
+                    type="button"
+                    class={idx === 0 ? "lufu-hero-dot is-active" : "lufu-hero-dot"}
+                    aria-label={`Slide ${idx + 1} of ${heroSlides.length}`}
+                    aria-pressed={idx === 0 ? "true" : "false"}
+                    aria-current={idx === 0 ? "true" : undefined}
+                    data-hero-dot={idx}
+                  />
+                ))}
+              </div>
+            </div>
+          )}
         </div>
-      )}
+      </div>
     </div>
   </section>
 
@@ -517,13 +546,7 @@ const faqSchema = {
       function go(idx) {
         cur = (idx + slides.length) % slides.length;
         slides.forEach(function (el, i) {
-          if (i === cur) {
-            el.classList.remove("is-active");
-            void el.offsetWidth;
-            el.classList.add("is-active");
-          } else {
-            el.classList.remove("is-active");
-          }
+          el.classList.toggle("is-active", i === cur);
         });
         dots.forEach(function (btn, i) {
           var active = i === cur;
@@ -547,7 +570,7 @@ const faqSchema = {
       function start() {
         stop();
         if (paused) return;
-        timer = setInterval(function () { go(cur + 1); }, 4800);
+        timer = setInterval(function () { go(cur + 1); }, 7000);
       }
 
       if (pauseBtn) {
@@ -582,446 +605,310 @@ const faqSchema = {
 </BaseLayout>
 
 <style>
-  @keyframes heroKenBurns {
-    0% {
-      transform: scale(1.08);
-    }
-    100% {
-      transform: scale(1);
-    }
+  /* =========================================================================
+     Phase 1 Redesigned Homepage Hero — Modern Agricultural Engineering
+     ========================================================================= */
+  .lufu-hero {
+    position: relative;
+    width: 100%;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: var(--lufu-white);
+    border-bottom: 1px solid var(--lufu-border);
+    overflow: hidden;
   }
-  /* Industrial precision Hero framing & balanced vertical rhythm */
-  .hero-stage {
-    height: clamp(460px, 60vh, 560px) !important;
-    border-radius: 16px 16px 0 0 !important;
-    border-bottom: 3px solid #316859;
+  /* Ethereal, layered atmospheric botanical-mist wash (Satake luminosity in LUFU green atmosphere) */
+  .lufu-hero-canvas {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse 46% 52% at 6% 4%, rgba(168, 200, 181, 0.28) 0%, rgba(232, 240, 234, 0.14) 44%, rgba(255, 255, 255, 0) 74%),
+      radial-gradient(ellipse 44% 56% at 34% 96%, rgba(168, 200, 181, 0.26) 0%, rgba(232, 240, 234, 0.14) 46%, rgba(255, 255, 255, 0) 76%),
+      radial-gradient(ellipse 36% 44% at 64% 48%, rgba(212, 232, 220, 0.34) 0%, rgba(255, 255, 255, 0) 72%),
+      linear-gradient(125deg, #ffffff 0%, #fbfdfc 54%, #f2f7f4 100%);
+    z-index: 0;
+  }
+  /* Delicate ethereal diagonal light-ray ribs echoing the sweeping cut */
+  .lufu-hero-canvas::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      128deg,
+      rgba(168, 200, 181, 0.08) 0px,
+      rgba(168, 200, 181, 0.08) 14px,
+      rgba(255, 255, 255, 0) 14px,
+      rgba(255, 255, 255, 0) 34px
+    );
+    mask-image: radial-gradient(ellipse 52% 76% at 54% 62%, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0) 70%);
+    -webkit-mask-image: radial-gradient(ellipse 52% 76% at 54% 62%, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0) 70%);
+  }
+  .lufu-hero-grid {
+    position: relative;
+    z-index: 1;
+    display: block;
+    min-height: clamp(560px, 80vh, 760px);
+    width: 100%;
+  }
+
+  /* Left Content Column — generous open white space, never collides with sweeping diagonal */
+  .lufu-hero-content {
+    position: relative;
+    z-index: 3;
+    min-height: clamp(560px, 80vh, 760px);
+    max-width: var(--lufu-container-max);
+    margin: 0 auto;
+    padding: clamp(52px, 6.5vw, 88px) var(--lufu-gutter-desktop);
     display: flex;
     align-items: center;
   }
-  :global(.hero-under) {
-    border-radius: 0 0 16px 16px !important;
+  .lufu-hero-copy {
+    width: 100%;
+    max-width: min(560px, 47%);
   }
-  .hero-slides {
+  .lufu-hero-eyebrow {
+    margin: 0 0 20px;
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    font-family: var(--lufu-font-sans);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--lufu-natural);
+  }
+  .lufu-hero-eyebrow-rule {
+    width: 28px;
+    height: 1.5px;
+    background: var(--lufu-natural);
+    flex: none;
+  }
+  .lufu-hero-copy h1 {
+    margin: 0;
+    font-family: var(--lufu-font-sans);
+    font-size: var(--lufu-text-hero);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.028em;
+    color: var(--lufu-forest);
+    max-width: 15ch;
+    text-wrap: balance;
+  }
+  .lufu-hero-amp {
+    font-weight: 500;
+    color: var(--lufu-natural);
+  }
+  .lufu-hero-sub {
+    margin: 22px 0 0;
+    font-family: var(--lufu-font-sans);
+    font-size: clamp(16px, 1.25vw, 18px);
+    font-weight: 400;
+    line-height: 1.65;
+    color: var(--lufu-secondary);
+    max-width: 44ch;
+  }
+  .lufu-hero-ctas {
+    margin-top: 34px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+  }
+
+  /* Right Sweeping Media Stage — Bold ~40deg Architectural Diagonal + Soft Ethereal Edge */
+  .lufu-hero-media {
     position: absolute;
-    inset: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 60%;
+    z-index: 1;
     overflow: hidden;
   }
-  .hero-slide {
-    opacity: 0;
-    transform: scale(1.06);
-    transition: opacity 0.9s ease;
-    will-change: opacity, transform;
-  }
-  .hero-slide.is-active {
-    opacity: 1;
-    z-index: 1;
-    animation: heroKenBurns 5.5s ease-out forwards;
-  }
-  .hero-stage.is-paused .hero-slide.is-active {
-    animation-play-state: paused;
-  }
-  .hero-video {
-    object-fit: cover;
-  }
-  /* Scheme 1: Cinematic deep charcoal-green directional vignette + crisp white industrial typography */
-  .hero-stage::before {
-    display: none !important;
-  }
-  .hero-scrim {
+  .lufu-hero-plane-mist {
     position: absolute;
     inset: 0;
-    z-index: 2;
+    background: linear-gradient(
+      142deg,
+      rgba(168, 200, 181, 0.24) 0%,
+      rgba(232, 240, 234, 0.46) 52%,
+      rgba(255, 255, 255, 0) 100%
+    );
+    clip-path: polygon(54% 0%, 100% 0%, 100% 100%, 4% 100%);
+    z-index: 1;
     pointer-events: none;
-    background:
-      linear-gradient(
-        92deg,
-        rgba(14, 34, 26, 0.8) 0%,
-        rgba(16, 38, 29, 0.58) 34%,
-        rgba(16, 38, 29, 0.16) 56%,
-        rgba(16, 38, 29, 0) 76%
-      ),
-      linear-gradient(
-        180deg,
-        rgba(14, 34, 26, 0.12) 0%,
-        rgba(14, 34, 26, 0) 35%,
-        rgba(14, 34, 26, 0.28) 100%
-      );
   }
-  .hero-stage :global(.hero-copy) {
-    position: relative;
-    z-index: 4;
-    width: 100%;
-    padding-top: 32px !important;
-    padding-bottom: 32px !important;
-  }
-  .hero-glass-card {
-    max-width: 510px;
-    padding: 0;
-    background: transparent;
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-    border: none;
-    box-shadow: none;
-    border-radius: 0;
-  }
-  .hero-stage :global(.hero-copy > *) {
-    max-width: 510px;
-  }
-  .hero-stage :global(.hero-eyebrow) {
-    font-size: 11px;
-    padding: 5px 11px;
-    gap: 8px;
-    border-radius: 6px;
-    letter-spacing: 0.08em;
-    background: rgba(255, 255, 255, 0.12) !important;
-    border: 1px solid rgba(255, 255, 255, 0.26) !important;
-    color: #dff4e7 !important;
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
-    box-shadow: none !important;
-  }
-  .hero-stage :global(.hero-eyebrow i) {
-    border-radius: 2px;
-    background: #8be0b0 !important;
-    box-shadow: none;
-  }
-  .hero-stage :global(.hero-copy h1) {
-    font-size: clamp(32px, 3.2vw, 44px);
-    line-height: 1.14;
-    margin-top: 16px;
-    color: #ffffff !important;
-    text-shadow: 0 2px 18px rgba(8, 22, 16, 0.28);
-  }
-  .hero-stage :global(.hero-copy h1 em) {
-    color: #9be5ba !important;
-  }
-  .hero-stage :global(.hero-sub) {
-    font-size: clamp(14.5px, 1.2vw, 16px);
-    line-height: 1.58;
-    margin-top: 14px;
-    color: rgba(242, 251, 245, 0.92) !important;
-    border-left-color: #8be0b0 !important;
-    text-shadow: 0 1px 10px rgba(8, 22, 16, 0.24);
-  }
-  .hero-stage :global(.hero-ctas) {
-    margin-top: 24px;
-    gap: 12px;
-  }
-  .hero-stage :global(.hero-ctas .btn) {
-    min-height: 44px;
-    padding: 9px 22px;
-    font-size: 13.5px;
-    border-radius: 8px;
-  }
-  .hero-stage :global(.hero-ctas .btn-outline-w) {
-    background: rgba(255, 255, 255, 0.12) !important;
-    border: 1px solid rgba(255, 255, 255, 0.62) !important;
-    color: #ffffff !important;
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
-  }
-  .hero-stage :global(.hero-ctas .btn-outline-w:hover) {
-    background: rgba(255, 255, 255, 0.22) !important;
-    border-color: #ffffff !important;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .hero-slide,
-    .hero-slide.is-active {
-      animation: none !important;
-      transition: none !important;
-      transform: none !important;
-    }
-  }
-  @media (max-width: 900px) {
-    /* Mobile-first split Hero: crisp HD photo slider on top, clean copy below */
-    .hero-stage {
-      margin: 0 !important;
-      border-radius: 0 !important;
-      height: auto !important;
-      min-height: 0 !important;
-      display: flex !important;
-      flex-direction: column !important;
-      background: #ffffff !important;
-      overflow: hidden !important;
-    }
-    .hero-stage::before,
-    .hero-scrim,
-    .hero-stage :global(.hills) {
-      display: none !important;
-    }
-    .hero-slides,
-    .hero-video {
-      position: relative !important;
-      inset: auto !important;
-      width: 100% !important;
-      height: 248px !important;
-      flex: none !important;
-      background: #183a2e !important;
-    }
-    .hero-slides::after {
-      content: "";
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      height: 64px;
-      background: linear-gradient(180deg, rgba(16, 40, 30, 0) 0%, rgba(16, 40, 30, 0.42) 100%);
-      pointer-events: none;
-      z-index: 2;
-    }
-    .hero-slide {
-      object-position: center center !important;
-    }
-    .hero-controls {
-      top: 206px !important;
-      bottom: auto !important;
-      right: auto !important;
-      left: 50% !important;
-      transform: translateX(-50%) !important;
-      z-index: 5 !important;
-    }
-    .hero-stage :global(.hero-copy) {
-      padding: 22px 16px 28px !important;
-      background: #ffffff !important;
-      width: 100% !important;
-    }
-    .hero-glass-card {
-      max-width: 100% !important;
-      padding: 0 !important;
-      background: transparent !important;
-      backdrop-filter: none !important;
-      -webkit-backdrop-filter: none !important;
-      border: none !important;
-      box-shadow: none !important;
-      border-radius: 0 !important;
-    }
-    .hero-stage :global(.hero-copy > *) {
-      max-width: 100% !important;
-    }
-    .hero-stage :global(.hero-eyebrow) {
-      font-size: 10px !important;
-      padding: 5px 11px !important;
-      letter-spacing: 0.05em !important;
-      background: #f2f8f4 !important;
-      border: 1px solid rgba(49, 104, 89, 0.2) !important;
-      color: var(--green-800) !important;
-    }
-    .hero-stage :global(.hero-eyebrow i) {
-      background: var(--green-600) !important;
-    }
-    .hero-stage :global(.hero-copy h1) {
-      font-size: clamp(27px, 7.2vw, 34px) !important;
-      line-height: 1.16 !important;
-      margin-top: 12px !important;
-      color: var(--green-950) !important;
-      text-shadow: none !important;
-    }
-    .hero-stage :global(.hero-copy h1 em) {
-      color: var(--green-600) !important;
-    }
-    .hero-stage :global(.hero-sub) {
-      font-size: 14.5px !important;
-      line-height: 1.55 !important;
-      margin-top: 12px !important;
-      padding-left: 12px !important;
-      color: var(--green-800) !important;
-      border-left-color: var(--green-600) !important;
-      text-shadow: none !important;
-    }
-    .hero-stage :global(.hero-ctas) {
-      margin-top: 20px !important;
-      gap: 10px !important;
-      display: grid !important;
-      grid-template-columns: 1fr !important;
-    }
-    .hero-stage :global(.hero-ctas .btn) {
-      width: 100% !important;
-      min-height: 46px !important;
-      padding: 10px 18px !important;
-      font-size: 14px !important;
-      justify-content: center !important;
-      text-align: center !important;
-    }
-    .hero-stage :global(.hero-ctas .btn-outline-w) {
-      border-color: rgba(49, 104, 89, 0.35) !important;
-      color: var(--green-800) !important;
-      background: var(--green-50) !important;
-    }
-
-    /* Compact flush deep-green summary band (hide tiny desktop schematic on mobile) */
-    :global(.hero-under) {
-      margin: 0 !important;
-      border-radius: 0 !important;
-      padding: 28px 0 32px !important;
-      box-shadow: none !important;
-    }
-    :global(.hero-under::before) {
-      display: none !important;
-    }
-    :global(.hero-visual) {
-      display: none !important;
-    }
-    :global(.hero-intro) {
-      font-size: 14.5px !important;
-      line-height: 1.7 !important;
-    }
-    :global(.hero-scope) {
-      margin-top: 20px !important;
-    }
-    :global(.hero-scope div) {
-      grid-template-columns: 1fr !important;
-      gap: 4px !important;
-      padding: 11px 0 !important;
-    }
-
-    /* 2x2 compact capability strip instead of tall 1-col stack */
-    :global(.hero-strip .wrap) {
-      display: grid !important;
-      grid-template-columns: 1fr 1fr !important;
-      gap: 10px !important;
-      padding: 20px 16px !important;
-    }
-    :global(.hero-strip .cap) {
-      padding: 14px 12px !important;
-      border-radius: 14px !important;
-      background: #f6fbf7 !important;
-      border: 1px solid rgba(49, 104, 89, 0.1) !important;
-    }
-    :global(.hero-strip .cap h3) {
-      font-size: 14px !important;
-      margin-top: 6px !important;
-    }
-    :global(.hero-strip .cap p) {
-      font-size: 12px !important;
-      line-height: 1.45 !important;
-      margin-top: 4px !important;
-    }
-
-    /* Streamlined Homepage Product Cards (details live on Product Detail page) */
-    :global(#products .p-io),
-    :global(#products .p-functions) {
-      display: none !important;
-    }
-    :global(#products .p-body > p) {
-      display: -webkit-box !important;
-      -webkit-line-clamp: 2 !important;
-      -webkit-box-orient: vertical !important;
-      overflow: hidden !important;
-    }
-
-    /* Compact 2-column Mushroom Varieties Grid on Mobile */
-    :global(#solutions .varieties) {
-      display: grid !important;
-      grid-template-columns: repeat(2, 1fr) !important;
-      gap: 10px !important;
-      margin: 16px 0 0 !important;
-    }
-    :global(#solutions .note-line),
-    :global(#about .about-ph) {
-      margin-left: 0 !important;
-      margin-right: 0 !important;
-    }
-    :global(#solutions .variety) {
-      padding: 16px 14px 14px !important;
-      border-radius: 16px !important;
-    }
-    :global(#solutions .variety.wide) {
-      grid-column: 1 / -1 !important;
-    }
-    :global(#solutions .variety .v-ico),
-    :global(#solutions .variety > svg) {
-      width: 48px !important;
-      height: 48px !important;
-      border-radius: 12px !important;
-    }
-    :global(#solutions .variety h3) {
-      font-size: 15px !important;
-      line-height: 1.28 !important;
-      margin-top: 10px !important;
-    }
-    :global(#solutions .variety .v-latin) {
-      font-size: 11px !important;
-    }
-    :global(#solutions .variety:not(.wide) p) {
-      display: none !important;
-    }
-    :global(#solutions .variety.wide p) {
-      font-size: 13px !important;
-      line-height: 1.55 !important;
-      margin-top: 6px !important;
-    }
-    :global(#solutions .v-link) {
-      margin-top: 10px !important;
-      min-height: 34px !important;
-      font-size: 12.5px !important;
-      padding: 4px 0 !important;
-    }
-  }
-  .hero-controls {
+  .lufu-hero-frame {
     position: absolute;
-    right: max(24px, calc((100% - 1220px) / 2));
-    bottom: 22px;
-    z-index: 6;
+    inset: 0;
+    clip-path: polygon(58% 0%, 100% 0%, 100% 100%, 9% 100%);
+    z-index: 2;
+    background: var(--lufu-mist);
+    overflow: hidden;
+  }
+  .lufu-hero-slides {
+    position: relative;
+    width: 100%;
+    height: 100%;
+  }
+  .lufu-hero-photo {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center center;
+    display: block;
+  }
+  .lufu-hero-slide {
+    opacity: 0;
+    transition: opacity var(--lufu-dur-slide) var(--lufu-ease);
+    will-change: opacity;
+  }
+  .lufu-hero-slide.is-active {
+    opacity: 1;
+    z-index: 1;
+  }
+
+  /* Discreet Accessible Slideshow Controls */
+  .lufu-hero-controls {
+    position: absolute;
+    right: clamp(18px, 3vw, 36px);
+    bottom: clamp(18px, 2.5vw, 28px);
+    z-index: 5;
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    padding: 5px 10px 5px 6px;
-    border-radius: 8px;
-    background: rgba(16, 40, 30, 0.56);
-    backdrop-filter: blur(8px);
-    border: 1px solid rgba(255, 255, 255, 0.16);
+    padding: 6px 12px 6px 7px;
+    border-radius: var(--lufu-radius-btn);
+    background: rgba(24, 63, 54, 0.76);
+    border: 1px solid rgba(255, 255, 255, 0.18);
   }
-  .hero-pause {
+  .lufu-hero-pause {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 24px;
-    height: 24px;
+    width: 26px;
+    height: 26px;
     padding: 0;
     border: none;
-    border-radius: 5px;
+    border-radius: 4px;
     background: rgba(255, 255, 255, 0.14);
     color: #ffffff;
     cursor: pointer;
-    transition: background 0.18s ease;
+    transition: background var(--lufu-dur-fast) var(--lufu-ease);
   }
-  .hero-pause:hover,
-  .hero-pause:focus-visible {
+  .lufu-hero-pause:hover,
+  .lufu-hero-pause:focus-visible {
     background: rgba(255, 255, 255, 0.28);
     outline: 2px solid #ffffff;
     outline-offset: 1px;
   }
-  .hero-pause .ico-play {
+  .lufu-hero-pause .ico-play {
     display: none;
   }
-  .hero-pause[aria-pressed="true"] .ico-pause {
+  .lufu-hero-pause[aria-pressed="true"] .ico-pause {
     display: none;
   }
-  .hero-pause[aria-pressed="true"] .ico-play {
+  .lufu-hero-pause[aria-pressed="true"] .ico-play {
     display: block;
   }
-  .hero-dots {
+  .lufu-hero-dots {
     display: inline-flex;
     align-items: center;
     gap: 7px;
   }
-  .hero-dot {
+  .lufu-hero-dot {
     width: 8px;
     height: 8px;
     border-radius: 3px;
     border: none;
     padding: 0;
-    background: rgba(255, 255, 255, 0.5);
+    background: rgba(255, 255, 255, 0.48);
     cursor: pointer;
-    transition: width 0.22s ease, background 0.22s ease;
+    transition: width var(--lufu-dur-fast) var(--lufu-ease), background var(--lufu-dur-fast) var(--lufu-ease);
   }
-  .hero-dot:focus-visible {
+  .lufu-hero-dot:focus-visible {
     outline: 2px solid #ffffff;
     outline-offset: 2px;
   }
-  .hero-dot.is-active {
-    width: 22px;
+  .lufu-hero-dot.is-active {
+    width: 24px;
     background: #ffffff;
+  }
+
+  /* Tablet & Mobile Dedicated Hero Composition (<= 980px) */
+  @media (max-width: 980px) {
+    .lufu-hero-grid {
+      min-height: 0;
+    }
+    .lufu-hero-content {
+      min-height: 0;
+      padding: 36px var(--lufu-gutter-mobile) 32px;
+    }
+    .lufu-hero-copy {
+      max-width: 100%;
+    }
+    .lufu-hero-eyebrow {
+      font-size: 11px;
+      margin-bottom: 14px;
+    }
+    .lufu-hero-copy h1 {
+      font-size: clamp(32px, 8.2vw, 44px);
+      line-height: 1.12;
+      max-width: none;
+    }
+    .lufu-hero-sub {
+      margin-top: 14px;
+      font-size: 15.5px;
+      max-width: 52ch;
+    }
+    .lufu-hero-ctas {
+      margin-top: 24px;
+      gap: 10px;
+    }
+    .lufu-hero-media {
+      position: relative;
+      top: auto;
+      right: auto;
+      bottom: auto;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      min-height: 240px;
+    }
+    /* Simplified soft mist trim above mobile photography */
+    .lufu-hero-plane-mist {
+      clip-path: none;
+      height: 6px;
+      bottom: auto;
+    }
+    .lufu-hero-frame {
+      clip-path: none;
+      top: 6px;
+    }
+    .lufu-hero-controls {
+      right: 14px;
+      bottom: 14px;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .lufu-hero-ctas {
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .lufu-hero-ctas .lufu-btn-primary,
+    .lufu-hero-ctas .lufu-btn-secondary {
+      width: 100%;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lufu-hero-slide {
+      transition: none !important;
+    }
   }
 
   /* Satake / hearts.co.jp Luminous White + Paper Grey Minimalist Rhythm */

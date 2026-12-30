@@ -14,7 +14,7 @@ export interface Props {
   langSwitchFallback?: string;
 }
 
-const { lang, routePath, activeNav, settings, alternates, langSwitchFallback } = Astro.props;
+const { lang, routePath, activeNav, settings: _settings, alternates, langSwitchFallback } = Astro.props;
 const t = LOCALES[lang];
 const [products, solutions, projectCases] = await Promise.all([
   getProducts(lang),
@@ -128,12 +128,7 @@ const RESOURCE_DROP_COPY: Record<
 
 const MEGA_INTRO: Record<
   LangCode,
-  {
-    productsDesc: string;
-    solutionsDesc: string;
-    projectsDesc: string;
-    resourcesDesc: string;
-  }
+  { productsDesc: string; solutionsDesc: string; projectsDesc: string; resourcesDesc: string }
 > = {
   en: {
     productsDesc: "Commercial mushroom production machinery organized by process stage, from substrate preparation to packaging.",
@@ -166,15 +161,16 @@ const MEGA_INTRO: Record<
     resourcesDesc: "Guías técnicas prácticas, planificación de plantas y preguntas frecuentes.",
   },
 };
-const mega = MEGA_INTRO[lang];
 
+const mega = MEGA_INTRO[lang];
 const rDrop = RESOURCE_DROP_COPY[lang];
+const pDrop = PROJECT_DROP_COPY[lang];
+
 const resourceDropdownItems = [
   { title: rDrop.guidesTitle, sub: rDrop.guidesSub, href: localePath(lang, "/resources/") },
   { title: rDrop.faqsTitle, sub: rDrop.faqsSub, href: localePath(lang, "/faqs/") },
 ];
 
-const pDrop = PROJECT_DROP_COPY[lang];
 const hasLineCases = projectCases.some((c) => c.projectType === "production-line");
 const hasEquipCases = projectCases.some((c) => c.projectType === "equipment");
 const projectDropdownItems = [
@@ -201,26 +197,13 @@ for (const p of products) {
   grp.items.push(p);
 }
 const productGroups = Array.from(productGroupMap.values()).sort((a, b) => a.order - b.order);
-const useTwoColProducts = productGroups.length > 2;
+
 const getLangHref = (targetLang: LangCode) => {
   if (alternates) {
     return alternates[targetLang] || localePath(targetLang, langSwitchFallback || "/");
   }
   return localePath(targetLang, routePath);
 };
-
-const socialMap = new Map<string, string>();
-const sa = settings.socialAccounts || {};
-if (sa.facebook) socialMap.set("facebook", sa.facebook);
-if (sa.youtube) socialMap.set("youtube", sa.youtube);
-if (sa.instagram) socialMap.set("instagram", sa.instagram);
-if (sa.linkedin) socialMap.set("linkedin", sa.linkedin);
-if (sa.tiktok) socialMap.set("tiktok", sa.tiktok);
-for (const s of settings.socialLinks || []) {
-  const key = s.platform.toLowerCase();
-  if (!socialMap.has(key) && s.url) socialMap.set(key, s.url);
-}
-const getSocialUrl = (key: string) => socialMap.get(key) || "";
 
 const navItems = [
   { key: "home", label: t.nav.home, path: "/" },
@@ -232,68 +215,21 @@ const navItems = [
   { key: "contact", label: t.nav.contact, path: "/contact/" },
 ];
 ---
-<div class="util">
-  <div class="wrap">
-    <span class="u-left">{settings.tagline}</span>
-    <nav class="u-right u-socials" aria-label="Official social media accounts">
-      {getSocialUrl("facebook") ? (
-        <a class="u-soc" href={getSocialUrl("facebook")} target="_blank" rel="noopener noreferrer" aria-label="LUFU Facebook" title="Facebook">
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5z"/></svg>
-        </a>
-      ) : (
-        <span class="u-soc is-reserved" aria-label="Facebook (Coming soon)" title="Facebook — Coming soon">
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5z"/></svg>
-        </span>
-      )}
-      {getSocialUrl("youtube") ? (
-        <a class="u-soc" href={getSocialUrl("youtube")} target="_blank" rel="noopener noreferrer" aria-label="LUFU YouTube" title="YouTube">
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3.02 3.02 0 0 0-2.12-2.14C19.5 3.55 12 3.55 12 3.55s-7.5 0-9.38.51A3.02 3.02 0 0 0 .5 6.2 31.6 31.6 0 0 0 0 12a31.6 31.6 0 0 0 .5 5.8 3.02 3.02 0 0 0 2.12 2.14c1.88.51 9.38.51 9.38.51s7.5 0 9.38-.51a3.02 3.02 0 0 0 2.12-2.14A31.6 31.6 0 0 0 24 12a31.6 31.6 0 0 0-.5-5.8zM9.6 15.57V8.43L15.82 12 9.6 15.57z"/></svg>
-        </a>
-      ) : (
-        <span class="u-soc is-reserved" aria-label="YouTube (Coming soon)" title="YouTube — Coming soon">
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3.02 3.02 0 0 0-2.12-2.14C19.5 3.55 12 3.55 12 3.55s-7.5 0-9.38.51A3.02 3.02 0 0 0 .5 6.2 31.6 31.6 0 0 0 0 12a31.6 31.6 0 0 0 .5 5.8 3.02 3.02 0 0 0 2.12 2.14c1.88.51 9.38.51 9.38.51s7.5 0 9.38-.51a3.02 3.02 0 0 0 2.12-2.14A31.6 31.6 0 0 0 24 12a31.6 31.6 0 0 0-.5-5.8zM9.6 15.57V8.43L15.82 12 9.6 15.57z"/></svg>
-        </span>
-      )}
-      {getSocialUrl("instagram") ? (
-        <a class="u-soc" href={getSocialUrl("instagram")} target="_blank" rel="noopener noreferrer" aria-label="LUFU Instagram" title="Instagram">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5"></rect><circle cx="12" cy="12" r="4.2"></circle><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"></circle></svg>
-        </a>
-      ) : (
-        <span class="u-soc is-reserved" aria-label="Instagram (Coming soon)" title="Instagram — Coming soon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5"></rect><circle cx="12" cy="12" r="4.2"></circle><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"></circle></svg>
-        </span>
-      )}
-      {getSocialUrl("linkedin") ? (
-        <a class="u-soc" href={getSocialUrl("linkedin")} target="_blank" rel="noopener noreferrer" aria-label="LUFU LinkedIn" title="LinkedIn">
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.48 2.48 0 1 1 0 4.96 2.48 2.48 0 0 1 0-4.96zM3 9h4v12H3V9zm7 0h3.8v1.64h.05c.53-1 1.83-2.06 3.77-2.06 4.03 0 4.78 2.65 4.78 6.1V21h-4v-5.58c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94V21h-4V9z"/></svg>
-        </a>
-      ) : (
-        <span class="u-soc is-reserved" aria-label="LinkedIn (Coming soon)" title="LinkedIn — Coming soon">
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.48 2.48 0 1 1 0 4.96 2.48 2.48 0 0 1 0-4.96zM3 9h4v12H3V9zm7 0h3.8v1.64h.05c.53-1 1.83-2.06 3.77-2.06 4.03 0 4.78 2.65 4.78 6.1V21h-4v-5.58c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94V21h-4V9z"/></svg>
-        </span>
-      )}
-      {getSocialUrl("tiktok") ? (
-        <a class="u-soc" href={getSocialUrl("tiktok")} target="_blank" rel="noopener noreferrer" aria-label="LUFU TikTok" title="TikTok">
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64c.298 0 .593.048.87.14V9.4a6.33 6.33 0 0 0-.87-.06A6.34 6.34 0 0 0 3.13 15.7a6.34 6.34 0 0 0 10.86 4.43A6.28 6.28 0 0 0 15.82 15.7V8.77a8.16 8.16 0 0 0 4.77 1.52V6.84c-.34 0-.67-.05-1-.15z"/></svg>
-        </a>
-      ) : (
-        <span class="u-soc is-reserved" aria-label="TikTok (Coming soon)" title="TikTok — Coming soon">
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64c.298 0 .593.048.87.14V9.4a6.33 6.33 0 0 0-.87-.06A6.34 6.34 0 0 0 3.13 15.7a6.34 6.34 0 0 0 10.86 4.43A6.28 6.28 0 0 0 15.82 15.7V8.77a8.16 8.16 0 0 0 4.77 1.52V6.84c-.34 0-.67-.05-1-.15z"/></svg>
-        </span>
-      )}
-    </nav>
-  </div>
-</div>
-
 <a class="skip-link" href="#main-content">{t.nav.skip}</a>
 
-<header class="site" id="siteHeader">
-  <div class="wrap head-in">
-    <a class="logo" href={localePath(lang, "/")} aria-label="LUFU — home">
-      <img src="/assets/lufu-logo-horizontal.svg" alt="LUFU — Mushroom Technology" class="logo-img" width="173" height="54" />
+<header class="site lufu-header" id="siteHeader">
+  <div class="lufu-header-in">
+    <a class="lufu-logo" href={localePath(lang, "/")} aria-label="LUFU — home">
+      <img
+        src="/assets/lufu-logo-horizontal.svg"
+        alt="LUFU — Mushroom Technology"
+        class="lufu-logo-img"
+        width="164"
+        height="51"
+      />
     </a>
 
-    <nav class="main" aria-label="Main navigation">
+    <nav class="main lufu-nav" id="mainNav" aria-label="Main navigation">
       <ul>
         {navItems.map((item) => {
           const isProducts = item.key === "products" && products.length > 0;
@@ -302,36 +238,38 @@ const navItems = [
           const isResources = item.key === "resources";
           const hasDrop = isProducts || isSolutions || isProjects || isResources;
           return (
-            <li class={hasDrop ? "nav-has-drop" : undefined}>
+            <li class={hasDrop ? "nav-has-drop" : undefined} data-mega-item={hasDrop ? item.key : undefined}>
               <a
                 href={localePath(lang, item.path)}
                 class={activeNav === item.key ? "active" : undefined}
                 aria-current={activeNav === item.key ? "page" : undefined}
                 aria-haspopup={hasDrop ? "true" : undefined}
+                aria-expanded={hasDrop ? "false" : undefined}
+                data-mega-trigger={hasDrop ? item.key : undefined}
               >
                 <span>{item.label}</span>
                 {hasDrop && (
                   <svg class="nav-chev" width="10" height="10" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-                    <path d="M3 4.5 6 7.5 9 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                    <path d="M3 4.5 6 7.5 9 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
                   </svg>
                 )}
               </a>
 
               {isProducts && (
-                <div class="mega-wrap">
+                <div class="mega-wrap" data-mega-panel="products">
                   <div class="mega-panel" role="region" aria-label={item.label}>
-                    <div class="wrap mega-grid">
+                    <div class="lufu-mega-in">
                       <div class="mega-intro">
-                        <span class="mega-kicker">{item.label}</span>
+                        <span class="mega-title-lg">{item.label}</span>
                         <p>{mega.productsDesc}</p>
-                        <a class="mega-all" href={localePath(lang, "/products/")}>
+                        <a class="mega-circle-link" href={localePath(lang, "/products/")} aria-label={t.nav.exploreEquipment}>
+                          <span class="mega-circle-btn" aria-hidden="true">›</span>
                           <span>{t.nav.exploreEquipment}</span>
-                          <span aria-hidden="true">→</span>
                         </a>
                       </div>
-                      <div class={`mega-cols${productGroups.length > 2 ? " mega-cols--3" : " mega-cols--2"}`}>
+                      <div class="mega-visual-sections">
                         {productGroups.map((grp) => (
-                          <div class="mega-col">
+                          <div class="mega-visual-group">
                             {productGroups.length > 1 && (
                               <a
                                 class="mega-col-head"
@@ -340,11 +278,29 @@ const navItems = [
                                 {grp.name}
                               </a>
                             )}
-                            <div class="mega-links">
+                            <div class="mega-photo-grid mega-photo-grid--prod">
                               {grp.items.map((p) => (
-                                <a class="mega-link" href={localePath(lang, `/products/${p.slug}/`)}>
-                                  <span class="ml-title">{p.name}</span>
-                                  {p.stage && <span class="ml-sub">{p.code ? `${p.code} · ` : ""}{p.stage}</span>}
+                                <a class="mega-photo-card" href={localePath(lang, `/products/${p.slug}/`)}>
+                                  <span class="mpc-img">
+                                    {p.imageUrl ? (
+                                      <img
+                                        src={`${p.imageUrl}?auto=format&w=480&h=300&fit=crop&q=82`}
+                                        alt={p.name}
+                                        width="480"
+                                        height="300"
+                                        loading="lazy"
+                                      />
+                                    ) : (
+                                      <span class="mpc-svg"><ProductSvg kind={p.svgKey} /></span>
+                                    )}
+                                  </span>
+                                  <span class="mpc-foot">
+                                    <span class="mpc-text">
+                                      <span class="mpc-title">{p.name}</span>
+                                      {p.stage && <span class="mpc-sub">{p.code ? `${p.code} · ` : ""}{p.stage}</span>}
+                                    </span>
+                                    <span class="mpc-chev" aria-hidden="true">›</span>
+                                  </span>
                                 </a>
                               ))}
                             </div>
@@ -357,36 +313,39 @@ const navItems = [
               )}
 
               {isSolutions && (
-                <div class="mega-wrap">
+                <div class="mega-wrap" data-mega-panel="solutions">
                   <div class="mega-panel" role="region" aria-label={item.label}>
-                    <div class="wrap mega-grid">
+                    <div class="lufu-mega-in">
                       <div class="mega-intro">
-                        <span class="mega-kicker">{item.label}</span>
+                        <span class="mega-title-lg">{item.label}</span>
                         <p>{mega.solutionsDesc}</p>
-                        <a class="mega-all" href={localePath(lang, "/solutions/")}>
+                        <a class="mega-circle-link" href={localePath(lang, "/solutions/")} aria-label={t.nav.solutions}>
+                          <span class="mega-circle-btn" aria-hidden="true">›</span>
                           <span>{t.nav.solutions}</span>
-                          <span aria-hidden="true">→</span>
                         </a>
                       </div>
-                      <div class="mega-sol-grid">
+                      <div class="mega-photo-grid mega-photo-grid--sol">
                         {solutions.map((s) => (
-                          <a class="mega-link mega-link--sol" href={localePath(lang, `/solutions/${s.slug}/`)}>
-                            <span class="ml-thumb" aria-hidden="true">
+                          <a class="mega-photo-card mega-photo-card--sol" href={localePath(lang, `/solutions/${s.slug}/`)}>
+                            <span class="mpc-img">
                               {s.imageUrl ? (
                                 <img
-                                  src={`${s.imageUrl}?auto=format&w=96&h=96&fit=crop&q=82`}
-                                  alt=""
-                                  width="40"
-                                  height="40"
+                                  src={`${s.imageUrl}?auto=format&w=420&h=260&fit=crop&q=82`}
+                                  alt={s.name}
+                                  width="420"
+                                  height="260"
                                   loading="lazy"
                                 />
                               ) : (
-                                <ProductSvg kind={s.svgKey} />
+                                <span class="mpc-svg"><ProductSvg kind={s.svgKey} /></span>
                               )}
                             </span>
-                            <span class="ml-text">
-                              <span class="ml-title">{s.name}</span>
-                              {s.latin && <span class="ml-sub ml-latin">{s.latin}</span>}
+                            <span class="mpc-foot">
+                              <span class="mpc-text">
+                                <span class="mpc-title">{s.name}</span>
+                                {s.latin && <span class="mpc-sub ml-latin">{s.latin}</span>}
+                              </span>
+                              <span class="mpc-chev" aria-hidden="true">›</span>
                             </span>
                           </a>
                         ))}
@@ -397,9 +356,9 @@ const navItems = [
               )}
 
               {isProjects && (
-                <div class="mega-wrap">
+                <div class="mega-wrap" data-mega-panel="turnkey">
                   <div class="mega-panel" role="region" aria-label={item.label}>
-                    <div class="wrap mega-grid">
+                    <div class="lufu-mega-in">
                       <div class="mega-intro">
                         <span class="mega-kicker">{item.label}</span>
                         <p>{mega.projectsDesc}</p>
@@ -422,9 +381,9 @@ const navItems = [
               )}
 
               {isResources && (
-                <div class="mega-wrap">
+                <div class="mega-wrap" data-mega-panel="resources">
                   <div class="mega-panel" role="region" aria-label={item.label}>
-                    <div class="wrap mega-grid">
+                    <div class="lufu-mega-in">
                       <div class="mega-intro">
                         <span class="mega-kicker">{item.label}</span>
                         <p>{mega.resourcesDesc}</p>
@@ -451,226 +410,426 @@ const navItems = [
       </ul>
     </nav>
 
-    <div class="lang-switch" id="langSwitch">
-      <button class="lang-btn" id="langBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Select language">
-        <Fragment set:html={curLangMeta.flagSvg} />
-        <span>{curLangMeta.shortLabel}</span>
-        <svg width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-          <path d="M3 4.5 6 7.5 9 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
-        </svg>
+    <div class="lufu-header-actions">
+      <div class="lang-switch lufu-lang" id="langSwitch">
+        <button class="lang-btn lufu-lang-btn" id="langBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Select language">
+          <Fragment set:html={curLangMeta.flagSvg} />
+          <span>{curLangMeta.shortLabel}</span>
+          <svg width="10" height="10" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+            <path d="M3 4.5 6 7.5 9 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+        <div class="lang-menu" role="menu" aria-label="Language options">
+          {ACTIVE_LANGS.map((l) => (
+            <a
+              class={l.code === lang ? "lang-opt active" : "lang-opt"}
+              href={getLangHref(l.code)}
+              hreflang={l.hreflang}
+              aria-current={l.code === lang ? "true" : undefined}
+            >
+              <span class="lang-opt-left">
+                <Fragment set:html={l.flagSvg} />
+                <span>{l.label}</span>
+              </span>
+              <span class="lang-code">{l.shortLabel}</span>
+            </a>
+          ))}
+        </div>
+      </div>
+
+      <a class="lufu-btn-primary lufu-header-cta" href={localePath(lang, "/contact/")}>
+        {t.nav.getQuote}
+      </a>
+
+      <button class="burger lufu-burger" id="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobileNav">
+        <span></span><span></span><span></span>
       </button>
-      <div class="lang-menu" role="menu" aria-label="Language options">
+    </div>
+  </div>
+
+  <!-- Mobile Navigation Drawer -->
+  <nav class="mobile-nav lufu-mobile-nav" id="mobileNav" aria-label="Mobile navigation">
+    <div class="lufu-mobile-inner">
+      <div class="mobile-langs" aria-label="Language switcher">
         {ACTIVE_LANGS.map((l) => (
-          <a
-            class={l.code === lang ? "lang-opt active" : "lang-opt"}
-            href={getLangHref(l.code)}
-            hreflang={l.hreflang}
-            aria-current={l.code === lang ? "true" : undefined}
-          >
-            <span class="lang-opt-left">
-              <Fragment set:html={l.flagSvg} />
-              <span>{l.label}</span>
-            </span>
-            <span class="lang-code">{l.shortLabel}</span>
+          <a href={getLangHref(l.code)} class={l.code === lang ? "active" : undefined} hreflang={l.hreflang}>
+            <Fragment set:html={l.flagSvg} />
+            <span>{l.label}</span>
           </a>
         ))}
       </div>
-    </div>
 
-    <a class="btn btn-amber head-cta" href={localePath(lang, "/contact/")}>{t.nav.getQuote}</a>
-
-    <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="mobileNav">
-      <span></span><span></span><span></span>
-    </button>
-  </div>
-
-  <nav class="mobile-nav" id="mobileNav" aria-label="Mobile navigation">
-    <div class="mobile-langs" aria-label="Language switcher">
-      {ACTIVE_LANGS.map((l) => (
-        <a href={getLangHref(l.code)} class={l.code === lang ? "active" : undefined} hreflang={l.hreflang}>
-          <Fragment set:html={l.flagSvg} />
-          <span>{l.label}</span>
-        </a>
-      ))}
-    </div>
-    {navItems.map((item) => {
-      if (item.key === "products" && products.length > 0) {
-        return (
-          <details class="m-drop">
-            <summary>
-              <span>{item.label}</span>
-              <svg class="m-chev" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-                <path d="M3 4.5 6 7.5 9 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
-            </summary>
-            <div class="m-drop-links">
-              <a class="m-sub-all" href={localePath(lang, "/products/")}>{t.nav.exploreEquipment} →</a>
-              {productGroups.map((grp) => (
-                <>
-                  {productGroups.length > 1 && <span class="m-sub-cat">{grp.name}</span>}
-                  {grp.items.map((p) => (
-                    <a class="m-sub-link" href={localePath(lang, `/products/${p.slug}/`)}>{p.name}</a>
+      <div class="lufu-mobile-links">
+        {navItems.map((item) => {
+          if (item.key === "products" && products.length > 0) {
+            return (
+              <details class="m-drop">
+                <summary>
+                  <span>{item.label}</span>
+                  <svg class="m-chev" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                    <path d="M3 4.5 6 7.5 9 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </summary>
+                <div class="m-drop-links">
+                  <a class="m-sub-all" href={localePath(lang, "/products/")}>{t.nav.exploreEquipment} →</a>
+                  {productGroups.map((grp) => (
+                    <>
+                      {productGroups.length > 1 && <span class="m-sub-cat">{grp.name}</span>}
+                      {grp.items.map((p) => (
+                        <a class="m-sub-link" href={localePath(lang, `/products/${p.slug}/`)}>{p.name}</a>
+                      ))}
+                    </>
                   ))}
-                </>
-              ))}
-            </div>
-          </details>
-        );
-      }
-      if (item.key === "solutions" && solutions.length > 0) {
-        return (
-          <details class="m-drop">
-            <summary>
-              <span>{item.label}</span>
-              <svg class="m-chev" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-                <path d="M3 4.5 6 7.5 9 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
-            </summary>
-            <div class="m-drop-links">
-              <a class="m-sub-all" href={localePath(lang, "/solutions/")}>{t.nav.solutions} →</a>
-              {solutions.map((s) => (
-                <a class="m-sub-link m-sub-sol" href={localePath(lang, `/solutions/${s.slug}/`)}>
-                  <span class="m-sub-thumb" aria-hidden="true">
-                    {s.imageUrl ? (
-                      <img src={`${s.imageUrl}?auto=format&w=64&h=64&fit=crop&q=80`} alt="" width="24" height="24" loading="lazy" />
-                    ) : (
-                      <ProductSvg kind={s.svgKey} />
-                    )}
-                  </span>
-                  <span>{s.name}</span>
-                </a>
-              ))}
-            </div>
-          </details>
-        );
-      }
-      if (item.key === "turnkey") {
-        return (
-          <details class="m-drop">
-            <summary>
-              <span>{item.label}</span>
-              <svg class="m-chev" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-                <path d="M3 4.5 6 7.5 9 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
-            </summary>
-            <div class="m-drop-links">
-              <a class="m-sub-all" href={localePath(lang, "/projects/")}>{pDrop.allProjects} →</a>
-              {projectDropdownItems.map((pi) => (
-                <a class="m-sub-link" href={pi.href}>{pi.title}</a>
-              ))}
-            </div>
-          </details>
-        );
-      }
-      if (item.key === "resources") {
-        return (
-          <details class="m-drop">
-            <summary>
-              <span>{item.label}</span>
-              <svg class="m-chev" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-                <path d="M3 4.5 6 7.5 9 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
-            </summary>
-            <div class="m-drop-links">
-              {resourceDropdownItems.map((ri) => (
-                <a class="m-sub-link" href={ri.href}>{ri.title}</a>
-              ))}
-            </div>
-          </details>
-        );
-      }
-      return <a href={localePath(lang, item.path)}>{item.label}</a>;
-    })}
-    <a class="btn btn-amber" href={localePath(lang, "/contact/")}>{t.nav.getQuote}</a>
+                </div>
+              </details>
+            );
+          }
+          if (item.key === "solutions" && solutions.length > 0) {
+            return (
+              <details class="m-drop">
+                <summary>
+                  <span>{item.label}</span>
+                  <svg class="m-chev" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                    <path d="M3 4.5 6 7.5 9 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </summary>
+                <div class="m-drop-links">
+                  <a class="m-sub-all" href={localePath(lang, "/solutions/")}>{t.nav.solutions} →</a>
+                  {solutions.map((s) => (
+                    <a class="m-sub-link m-sub-sol" href={localePath(lang, `/solutions/${s.slug}/`)}>
+                      <span class="m-sub-thumb" aria-hidden="true">
+                        {s.imageUrl ? (
+                          <img src={`${s.imageUrl}?auto=format&w=64&h=64&fit=crop&q=80`} alt="" width="24" height="24" loading="lazy" />
+                        ) : (
+                          <ProductSvg kind={s.svgKey} />
+                        )}
+                      </span>
+                      <span>{s.name}</span>
+                    </a>
+                  ))}
+                </div>
+              </details>
+            );
+          }
+          if (item.key === "turnkey") {
+            return (
+              <details class="m-drop">
+                <summary>
+                  <span>{item.label}</span>
+                  <svg class="m-chev" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                    <path d="M3 4.5 6 7.5 9 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </summary>
+                <div class="m-drop-links">
+                  <a class="m-sub-all" href={localePath(lang, "/projects/")}>{pDrop.allProjects} →</a>
+                  {projectDropdownItems.map((pi) => (
+                    <a class="m-sub-link" href={pi.href}>{pi.title}</a>
+                  ))}
+                </div>
+              </details>
+            );
+          }
+          if (item.key === "resources") {
+            return (
+              <details class="m-drop">
+                <summary>
+                  <span>{item.label}</span>
+                  <svg class="m-chev" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                    <path d="M3 4.5 6 7.5 9 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </summary>
+                <div class="m-drop-links">
+                  {resourceDropdownItems.map((ri) => (
+                    <a class="m-sub-link" href={ri.href}>{ri.title}</a>
+                  ))}
+                </div>
+              </details>
+            );
+          }
+          return <a class="m-top-link" href={localePath(lang, item.path)}>{item.label}</a>;
+        })}
+      </div>
+
+      <a class="lufu-btn-primary lufu-mobile-cta" href={localePath(lang, "/contact/")}>
+        {t.nav.getQuote} <span aria-hidden="true">→</span>
+      </a>
+    </div>
   </nav>
 </header>
 
+<script is:inline>
+  (function () {
+    var nav = document.getElementById("mainNav");
+    if (!nav) return;
+    var items = Array.from(nav.querySelectorAll("[data-mega-item]"));
+    var closeTimer = null;
+    var activeItem = null;
+
+    function closeAll(restoreFocus) {
+      if (closeTimer) {
+        clearTimeout(closeTimer);
+        closeTimer = null;
+      }
+      var prevTrigger = activeItem ? activeItem.querySelector("[data-mega-trigger]") : null;
+      items.forEach(function (li) {
+        li.classList.remove("is-open");
+        var trig = li.querySelector("[data-mega-trigger]");
+        if (trig) trig.setAttribute("aria-expanded", "false");
+      });
+      nav.classList.remove("has-open-mega");
+      activeItem = null;
+      if (restoreFocus && prevTrigger) prevTrigger.focus();
+    }
+
+    function openItem(li) {
+      if (closeTimer) {
+        clearTimeout(closeTimer);
+        closeTimer = null;
+      }
+      if (activeItem === li) return;
+      items.forEach(function (other) {
+        if (other !== li) {
+          other.classList.remove("is-open");
+          var trig = other.querySelector("[data-mega-trigger]");
+          if (trig) trig.setAttribute("aria-expanded", "false");
+        }
+      });
+      li.classList.add("is-open");
+      var trig = li.querySelector("[data-mega-trigger]");
+      if (trig) trig.setAttribute("aria-expanded", "true");
+      nav.classList.add("has-open-mega");
+      activeItem = li;
+    }
+
+    function scheduleClose() {
+      if (closeTimer) clearTimeout(closeTimer);
+      closeTimer = setTimeout(function () { closeAll(false); }, 180);
+    }
+
+    nav.addEventListener("mouseover", function (e) {
+      var target = e.target && e.target.closest ? e.target.closest("[data-mega-item]") : null;
+      if (target) openItem(target);
+    });
+    nav.addEventListener("mouseleave", scheduleClose);
+
+    items.forEach(function (li) {
+      var trig = li.querySelector("[data-mega-trigger]");
+      var panel = li.querySelector("[data-mega-panel]");
+      li.addEventListener("pointerenter", function (e) {
+        if (e.pointerType !== "touch") openItem(li);
+      });
+      li.addEventListener("mouseenter", function () { openItem(li); });
+      li.addEventListener("mouseleave", scheduleClose);
+      if (trig) {
+        trig.addEventListener("pointerenter", function (e) {
+          if (e.pointerType !== "touch") openItem(li);
+        });
+        trig.addEventListener("mouseenter", function () { openItem(li); });
+      }
+      if (panel) {
+        panel.addEventListener("pointerenter", function (e) {
+          if (e.pointerType !== "touch") openItem(li);
+        });
+        panel.addEventListener("mouseenter", function () { openItem(li); });
+      }
+      li.addEventListener("focusin", function () { openItem(li); });
+      li.addEventListener("focusout", function (e) {
+        if (!li.contains(e.relatedTarget)) scheduleClose();
+      });
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && activeItem) {
+        e.preventDefault();
+        closeAll(true);
+      }
+    });
+
+    document.addEventListener("click", function (e) {
+      if (activeItem && !nav.contains(e.target)) closeAll(false);
+    });
+  })();
+</script>
+
 <style>
-  .util .wrap {
+  /* =========================================================================
+     Phase 1 Global Corporate Header — Full-Width Clean Architectural Style
+     ========================================================================= */
+  .lufu-header {
+    position: sticky !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border-radius: 0 !important;
+    background: rgba(255, 255, 255, 0.92) !important;
+    border-bottom: 1px solid rgba(220, 229, 223, 0.38) !important;
+    box-shadow: none !important;
+    backdrop-filter: blur(10px) !important;
+    -webkit-backdrop-filter: blur(10px) !important;
+    pointer-events: auto !important;
+    z-index: 100 !important;
+    transition: height var(--lufu-dur-fast) var(--lufu-ease), box-shadow var(--lufu-dur-fast) var(--lufu-ease), border-color var(--lufu-dur-fast) var(--lufu-ease), background var(--lufu-dur-fast) var(--lufu-ease);
+  }
+  .lufu-header.scrolled {
+    background: var(--lufu-white) !important;
+    border-bottom-color: var(--lufu-border) !important;
+    box-shadow: var(--lufu-shadow-header) !important;
+  }
+
+  .lufu-header-in {
+    max-width: var(--lufu-container-max);
+    margin: 0 auto;
+    padding: 0 var(--lufu-gutter-desktop);
+    height: var(--lufu-header-h);
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 16px;
+    gap: 24px;
+    pointer-events: auto !important;
+    transition: height var(--lufu-dur-fast) var(--lufu-ease);
   }
-  .u-socials {
-    display: inline-flex;
-    align-items: center;
-    gap: 18px;
-  }
-  .u-soc {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 24px;
-    height: 24px;
-    color: #5b6862;
-    text-decoration: none;
-    transition: color 0.18s ease, transform 0.18s ease;
-  }
-  .u-soc svg {
-    width: 17px;
-    height: 17px;
-    display: block;
-  }
-  .u-soc:hover,
-  .u-soc:focus-visible {
-    color: #316859;
-    transform: translateY(-1px);
-  }
-  .u-soc.is-reserved {
-    cursor: default;
-  }
-  .u-soc.is-reserved:hover {
-    transform: none;
-  }
-  @media (max-width: 720px) {
-    .u-socials {
-      gap: 12px;
-    }
-    .u-soc svg {
-      width: 15px;
-      height: 15px;
-    }
+  .lufu-header.scrolled .lufu-header-in {
+    height: var(--lufu-header-h-scrolled);
   }
 
-  /* Priva / Satake Full-Width Architectural Mega-Menu */
-  :global(header.site) {
-    position: sticky;
+  /* Official LUFU Logo — preserved, sharper & larger presence */
+  .lufu-logo {
+    display: inline-flex;
+    align-items: center;
+    flex: none;
+    text-decoration: none;
   }
-  .nav-has-drop {
+  .lufu-logo-img {
+    width: 162px;
+    height: auto;
+    display: block;
+  }
+
+  /* Primary Navigation — full header height so hover bridge to Mega-Menu has ZERO gap */
+  .lufu-nav {
+    display: flex !important;
+    align-items: stretch;
+    height: 100%;
+    margin: 0 auto;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+  }
+  .lufu-nav > ul {
+    display: flex;
+    align-items: stretch;
+    height: 100%;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    gap: 2px;
+  }
+  .lufu-nav > ul > li {
+    display: flex;
+    align-items: stretch;
     position: static;
   }
-  .nav-has-drop > a {
+  .lufu-nav > ul > li > a {
+    display: inline-flex !important;
+    align-items: center !important;
     gap: 5px;
+    height: 100% !important;
+    padding: 0 13px !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    font-family: var(--lufu-font-sans);
+    font-size: var(--lufu-text-nav) !important;
+    font-weight: 500 !important;
+    color: var(--lufu-graphite) !important;
+    text-decoration: none;
+    white-space: nowrap;
     position: relative;
+    transition: color var(--lufu-dur-fast) var(--lufu-ease), opacity var(--lufu-dur-fast) var(--lufu-ease);
   }
-  .nav-has-drop > a::after {
-    content: "";
-    position: absolute;
-    left: 10px;
-    right: 10px;
-    bottom: -1px;
-    height: 2px;
-    background: #235347;
-    transform: scaleX(0);
-    transition: transform 0.2s ease;
+  .lufu-nav.has-open-mega > ul > li:not(.is-open) > a {
+    opacity: 0.48;
   }
-  .nav-has-drop:hover > a::after,
-  .nav-has-drop:focus-within > a::after,
-  :global(nav.main) > ul > li > a.active::after {
-    transform: scaleX(1);
+  .lufu-nav > ul > li > a::before {
+    display: none !important;
+    content: none !important;
+  }
+  .lufu-nav > ul > li > a::after {
+    content: "" !important;
+    position: absolute !important;
+    left: 13px !important;
+    right: 13px !important;
+    bottom: 0 !important;
+    width: auto !important;
+    height: 2px !important;
+    border-radius: 0 !important;
+    background: var(--lufu-forest) !important;
+    transform: scaleX(0) !important;
+    transform-origin: center !important;
+    transition: transform var(--lufu-dur-fast) var(--lufu-ease);
+  }
+  .lufu-nav > ul > li > a:focus-visible {
+    outline: 2px solid var(--lufu-forest);
+    outline-offset: -4px;
+  }
+  .lufu-nav > ul > li > a:hover,
+  .lufu-nav > ul > li > a:focus-visible,
+  .lufu-nav > ul > li.is-open > a,
+  .lufu-nav > ul > li > a.active {
+    color: var(--lufu-forest) !important;
+    background: transparent !important;
+    opacity: 1 !important;
+  }
+  .lufu-nav > ul > li > a:hover::after,
+  .lufu-nav > ul > li.is-open > a::after,
+  .lufu-nav > ul > li > a.active::after {
+    transform: scaleX(1) !important;
   }
   .nav-chev {
     flex: none;
     opacity: 0.55;
-    transition: transform 0.2s ease, opacity 0.2s ease;
+    transition: transform var(--lufu-dur-fast) var(--lufu-ease), opacity var(--lufu-dur-fast) var(--lufu-ease);
   }
-  .nav-has-drop:hover .nav-chev,
-  .nav-has-drop:focus-within .nav-chev {
+  .lufu-nav > ul > li.is-open .nav-chev {
     transform: rotate(180deg);
     opacity: 1;
   }
 
+  /* Right Utility Actions: Language + Get a Quote */
+  .lufu-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: none;
+  }
+  .lufu-lang-btn {
+    height: 40px !important;
+    padding: 0 12px !important;
+    border-radius: var(--lufu-radius-btn) !important;
+    border: 1px solid var(--lufu-border) !important;
+    background: var(--lufu-white) !important;
+    color: var(--lufu-graphite) !important;
+    font-size: 13.5px !important;
+    font-weight: 600 !important;
+  }
+  .lufu-lang-btn:hover {
+    border-color: var(--lufu-forest) !important;
+    background: var(--lufu-warm-white) !important;
+  }
+  .lufu-header-cta {
+    min-height: 42px;
+    padding: 0 20px;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+
+  /* =========================================================================
+     Full-Width Architectural Mega-Menu (JS + Hover-Intent + Zero-Gap Bridge)
+     ========================================================================= */
   .mega-wrap {
     position: absolute;
     top: 100%;
@@ -680,66 +839,221 @@ const navItems = [
     z-index: 95;
     opacity: 0;
     visibility: hidden;
-    transform: translateY(-4px);
-    transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s ease;
+    transform: translateY(-6px);
+    transition:
+      opacity var(--lufu-dur-fast) var(--lufu-ease),
+      transform var(--lufu-dur-fast) var(--lufu-ease),
+      visibility var(--lufu-dur-fast) var(--lufu-ease);
     pointer-events: none;
   }
-  .nav-has-drop:hover .mega-wrap,
-  .nav-has-drop:focus-within .mega-wrap {
+  .nav-has-drop.is-open > .mega-wrap,
+  .nav-has-drop:hover > .mega-wrap {
     opacity: 1;
     visibility: visible;
     transform: translateY(0);
     pointer-events: auto;
   }
   .mega-panel {
-    background: #ffffff;
-    border-top: 1px solid rgba(24, 32, 28, 0.08);
-    border-bottom: 1px solid rgba(24, 32, 28, 0.1);
-    box-shadow: 0 28px 56px rgba(18, 28, 22, 0.1);
-    padding: 36px 0 40px;
+    background: var(--lufu-white);
+    border-top: 1px solid var(--lufu-border);
+    border-bottom: 1px solid var(--lufu-border);
+    box-shadow: var(--lufu-shadow-dropdown);
+    padding: 40px 0 46px;
   }
-  .mega-grid {
+  .lufu-mega-in {
+    max-width: var(--lufu-container-max);
+    margin: 0 auto;
+    padding: 0 var(--lufu-gutter-desktop);
     display: grid;
-    grid-template-columns: 270px minmax(0, 1fr);
+    grid-template-columns: 230px minmax(0, 1fr);
     gap: 44px;
     align-items: start;
   }
   .mega-intro {
-    padding-right: 32px;
-    border-right: 1px solid rgba(24, 32, 28, 0.08);
+    padding-right: 28px;
+    border-right: 1px solid var(--lufu-border);
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 14px;
+  }
+  .mega-title-lg {
+    font-family: var(--lufu-font-sans);
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--lufu-forest);
+    letter-spacing: -0.015em;
   }
   .mega-kicker {
     font-size: 11px;
     font-weight: 700;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: #235347;
+    color: var(--lufu-natural);
   }
   .mega-intro p {
     margin: 0;
     font-size: 13.5px;
     line-height: 1.65;
-    color: #59665f;
+    color: var(--lufu-secondary);
   }
-  :global(nav.main) .mega-all {
+  .mega-circle-link {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    min-height: 0 !important;
+    padding: 4px 0 !important;
+    margin-top: 4px;
+    font-size: 13.5px !important;
+    font-weight: 600 !important;
+    color: var(--lufu-forest) !important;
+    text-decoration: none;
+    white-space: nowrap !important;
+  }
+  .mega-circle-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1px solid var(--lufu-border);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    line-height: 1;
+    color: var(--lufu-forest);
+    background: var(--lufu-white);
+    transition: background var(--lufu-dur-fast) var(--lufu-ease), border-color var(--lufu-dur-fast) var(--lufu-ease), color var(--lufu-dur-fast) var(--lufu-ease);
+  }
+  .mega-circle-link:hover .mega-circle-btn {
+    background: var(--lufu-forest);
+    border-color: var(--lufu-forest);
+    color: var(--lufu-white);
+  }
+
+  /* Satake-style Large Visual Photo Cards in Mega-Menu */
+  .mega-visual-sections {
+    display: grid;
+    gap: 28px;
+  }
+  .mega-visual-group {
+    display: grid;
+    gap: 14px;
+  }
+  .mega-photo-grid {
+    display: grid;
+    gap: 20px;
+  }
+  .mega-photo-grid--prod {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .mega-photo-grid--sol {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px 20px;
+  }
+  .mega-photo-card {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 10px;
+    min-height: 0 !important;
+    padding: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    text-decoration: none;
+    white-space: normal !important;
+  }
+  .mpc-img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    border-radius: var(--lufu-radius-md);
+    overflow: hidden;
+    background: var(--lufu-warm-white);
+    border: 1px solid var(--lufu-border);
+    position: relative;
+  }
+  .mpc-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.35s var(--lufu-ease);
+  }
+  .mpc-svg {
+    width: 100%;
+    height: 100%;
+    display: grid;
+    place-items: center;
+    padding: 16px;
+  }
+  .mpc-svg :global(svg) {
+    width: 54px;
+    height: 54px;
+  }
+  .mega-photo-card:hover .mpc-img img,
+  .mega-photo-card:focus-visible .mpc-img img {
+    transform: scale(1.04);
+  }
+  .mega-photo-card:hover .mpc-img {
+    border-color: var(--lufu-botanical);
+  }
+  .mpc-foot {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 0 2px;
+  }
+  .mpc-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+  .mpc-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--lufu-graphite);
+    line-height: 1.35;
+    transition: color var(--lufu-dur-fast) var(--lufu-ease);
+  }
+  .mpc-sub {
+    font-size: 12px;
+    color: var(--lufu-secondary);
+    line-height: 1.4;
+  }
+  .mpc-chev {
+    flex: none;
+    font-size: 17px;
+    line-height: 1.2;
+    color: var(--lufu-secondary);
+    transition: transform var(--lufu-dur-fast) var(--lufu-ease), color var(--lufu-dur-fast) var(--lufu-ease);
+  }
+  .mega-photo-card:hover .mpc-title,
+  .mega-photo-card:focus-visible .mpc-title {
+    color: var(--lufu-forest);
+  }
+  .mega-photo-card:hover .mpc-chev,
+  .mega-photo-card:focus-visible .mpc-chev {
+    color: var(--lufu-forest);
+    transform: translateX(3px);
+  }
+  .mega-all {
     display: inline-flex !important;
     align-items: center !important;
     gap: 8px !important;
     min-height: 0 !important;
     padding: 6px 0 !important;
-    margin-top: 6px;
-    font-size: 13.5px !important;
-    font-weight: 700 !important;
-    color: #235347 !important;
+    margin-top: 4px;
+    font-size: 14px !important;
+    font-weight: 600 !important;
+    color: var(--lufu-forest) !important;
     text-decoration: none;
     white-space: nowrap !important;
   }
-  :global(nav.main) .mega-all:hover {
+  .mega-all:hover {
+    color: var(--lufu-forest-dark) !important;
     text-decoration: underline;
-    background: transparent !important;
   }
 
   .mega-cols {
@@ -757,54 +1071,49 @@ const navItems = [
     flex-direction: column;
     gap: 8px;
   }
-  :global(nav.main) .mega-col-head {
+  .mega-col-head {
     display: block !important;
     min-height: 0 !important;
     padding: 0 0 10px !important;
-    border-bottom: 1px solid rgba(24, 32, 28, 0.09);
-    border-radius: 0 !important;
+    border-bottom: 1px solid var(--lufu-border);
     font-size: 11.5px !important;
     font-weight: 700 !important;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: #235347 !important;
+    color: var(--lufu-forest) !important;
     text-decoration: none;
-    white-space: normal !important;
   }
-  :global(nav.main) .mega-col-head:hover {
-    color: #18201c !important;
-    background: transparent !important;
+  .mega-col-head:hover {
+    color: var(--lufu-forest-dark) !important;
   }
   .mega-links {
     display: grid;
     gap: 4px;
     padding-top: 4px;
   }
-  :global(nav.main) .mega-link {
+  .mega-link {
     display: flex !important;
     flex-direction: column !important;
     align-items: flex-start !important;
-    justify-content: center !important;
     gap: 2px;
     min-height: 0 !important;
     padding: 10px 12px !important;
     margin: 0 -12px;
-    border-radius: 6px !important;
+    border-radius: var(--lufu-radius-btn) !important;
     text-decoration: none;
     white-space: normal !important;
-    transition: background 0.15s ease;
+    transition: background var(--lufu-dur-fast) var(--lufu-ease);
   }
-  :global(nav.main) .mega-link:hover,
-  :global(nav.main) .mega-link:focus-visible {
-    background: #f3f6f4 !important;
+  .mega-link:hover,
+  .mega-link:focus-visible {
+    background: var(--lufu-mist) !important;
   }
-
   .mega-sol-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 8px 18px;
   }
-  :global(nav.main) .mega-link--sol {
+  .mega-link--sol {
     flex-direction: row !important;
     align-items: center !important;
     justify-content: flex-start !important;
@@ -813,15 +1122,15 @@ const navItems = [
     margin: 0;
   }
   .ml-thumb {
-    width: 40px;
-    height: 40px;
-    border-radius: 6px;
+    width: 42px;
+    height: 42px;
+    border-radius: var(--lufu-radius-btn);
     overflow: hidden;
     flex: none;
     display: grid;
     place-items: center;
-    background: #f3f6f4;
-    border: 1px solid rgba(24, 32, 28, 0.08);
+    background: var(--lufu-warm-white);
+    border: 1px solid var(--lufu-border);
   }
   .ml-thumb img {
     width: 100%;
@@ -842,56 +1151,165 @@ const navItems = [
   .ml-title {
     font-size: 14px;
     font-weight: 600;
-    color: #18201c;
+    color: var(--lufu-graphite);
     line-height: 1.3;
   }
   .ml-sub {
     font-size: 12px;
-    font-weight: 400;
-    color: #59665f;
-    line-height: 1.4;
+    color: var(--lufu-secondary);
+    line-height: 1.45;
   }
   .ml-latin {
     font-style: italic;
   }
-  :global(nav.main) .mega-card-link {
+  .mega-card-link {
     display: flex !important;
     flex-direction: column !important;
     align-items: flex-start !important;
-    justify-content: flex-start !important;
     gap: 6px;
     min-height: 0 !important;
-    padding: 16px 18px !important;
-    border-radius: 8px !important;
-    border: 1px solid rgba(24, 32, 28, 0.09);
-    background: #fafbfa !important;
+    padding: 18px 20px !important;
+    border-radius: var(--lufu-radius-md) !important;
+    border: 1px solid var(--lufu-border);
+    background: var(--lufu-warm-white) !important;
     text-decoration: none;
     white-space: normal !important;
-    transition: border-color 0.16s ease, background 0.16s ease;
+    transition: border-color var(--lufu-dur-fast) var(--lufu-ease), background var(--lufu-dur-fast) var(--lufu-ease);
   }
-  :global(nav.main) .mega-card-link:hover {
-    border-color: #235347;
-    background: #f3f6f4 !important;
+  .mega-card-link:hover,
+  .mega-card-link:focus-visible {
+    border-color: var(--lufu-forest);
+    background: var(--lufu-mist) !important;
   }
   .ml-arr {
-    color: #235347;
+    color: var(--lufu-forest);
     margin-left: 4px;
   }
 
-  /* Mobile Drawer Accordion Submenus */
+  /* Compact Desktop Density (1241px–1400px) so EN & ES fit cleanly with zero right-edge clipping */
+  @media (max-width: 1400px) and (min-width: 1241px) {
+    .lufu-header-in {
+      padding: 0 24px;
+      gap: 12px;
+    }
+    .lufu-logo-img {
+      width: 140px;
+    }
+    .lufu-nav > ul {
+      gap: 0;
+    }
+    .lufu-nav > ul > li > a {
+      padding: 0 9px !important;
+      font-size: 13.75px !important;
+    }
+    .lufu-nav > ul > li > a::after {
+      left: 9px !important;
+      right: 9px !important;
+    }
+    .lufu-header-actions {
+      gap: 8px;
+    }
+    .lufu-lang-btn {
+      padding: 0 10px !important;
+    }
+    .lufu-header-cta {
+      padding: 0 14px;
+      font-size: 13.5px;
+    }
+  }
+
+  /* =========================================================================
+     Responsive Breakpoint & Clean Mobile Drawer (<= 1240px)
+     ========================================================================= */
+  .lufu-burger {
+    display: none;
+    width: 44px !important;
+    height: 44px !important;
+    min-width: 44px !important;
+    min-height: 44px !important;
+    border-radius: var(--lufu-radius-btn);
+    border: 1px solid var(--lufu-border);
+    background: var(--lufu-white);
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 5px;
+    cursor: pointer;
+    padding: 0;
+  }
+  .lufu-burger span {
+    display: block;
+    width: 20px;
+    height: 2px;
+    background: var(--lufu-forest);
+    border-radius: 2px;
+    transition: transform 0.2s ease, opacity 0.2s ease;
+  }
+
+  @media (max-width: 1240px) {
+    .lufu-header-in {
+      height: var(--lufu-header-h-mobile) !important;
+      padding: 0 var(--lufu-gutter-mobile);
+    }
+    .lufu-logo-img {
+      width: 132px;
+    }
+    .lufu-nav,
+    .lufu-header-cta {
+      display: none !important;
+    }
+    header.site.lufu-header .lufu-lang-btn {
+      min-height: 44px !important;
+      height: 44px !important;
+    }
+    .lufu-burger {
+      display: inline-flex !important;
+    }
+  }
+
+  .lufu-mobile-nav {
+    background: var(--lufu-white) !important;
+    border-top: 1px solid var(--lufu-border);
+  }
+  .lufu-mobile-nav .mobile-langs a {
+    min-height: 44px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 8px 14px !important;
+  }
+  .lufu-mobile-inner {
+    padding: 16px 20px 28px;
+    display: grid;
+    gap: 16px;
+  }
+  .lufu-mobile-links {
+    display: grid;
+  }
+  .m-top-link {
+    display: flex !important;
+    align-items: center;
+    min-height: 48px !important;
+    padding: 10px 4px !important;
+    border-bottom: 1px solid var(--lufu-border) !important;
+    font-size: 16px !important;
+    font-weight: 600 !important;
+    color: var(--lufu-graphite) !important;
+    text-decoration: none;
+  }
   .m-drop {
-    border-bottom: 1px solid rgba(49, 104, 89, 0.08);
+    border-bottom: 1px solid var(--lufu-border);
   }
   .m-drop summary {
     list-style: none;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    min-height: 52px;
-    padding: 12px 4px;
+    min-height: 48px;
+    padding: 10px 4px;
     font-size: 16px;
     font-weight: 600;
-    color: var(--green-950);
+    color: var(--lufu-graphite);
     cursor: pointer;
   }
   .m-drop summary::-webkit-details-marker {
@@ -899,30 +1317,33 @@ const navItems = [
   }
   .m-chev {
     transition: transform 0.2s ease;
-    color: #316859;
+    color: var(--lufu-forest);
   }
   .m-drop[open] .m-chev {
     transform: rotate(180deg);
   }
   .m-drop-links {
     display: grid;
-    padding: 0 0 12px 12px;
+    padding: 0 0 12px 10px;
     gap: 2px;
   }
-  :global(.mobile-nav) .m-sub-link,
-  :global(.mobile-nav) .m-sub-all {
-    min-height: 40px !important;
+  .m-sub-link,
+  .m-sub-all {
+    display: flex !important;
+    align-items: center;
+    min-height: 44px !important;
     padding: 8px 10px !important;
     border-bottom: none !important;
-    border-radius: 8px;
-    font-size: 14px !important;
+    border-radius: var(--lufu-radius-btn);
+    font-size: 14.5px !important;
     font-weight: 500 !important;
-    color: #324337 !important;
+    color: var(--lufu-graphite) !important;
+    text-decoration: none;
   }
-  :global(.mobile-nav) .m-sub-all {
-    font-weight: 700 !important;
-    color: #316859 !important;
-    background: #f3f8f4;
+  .m-sub-all {
+    font-weight: 600 !important;
+    color: var(--lufu-forest) !important;
+    background: var(--lufu-mist);
     margin-bottom: 4px;
   }
   .m-sub-cat {
@@ -930,25 +1351,23 @@ const navItems = [
     padding: 10px 10px 2px;
     font-size: 11px;
     font-weight: 700;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: #5b6a5e;
+    color: var(--lufu-secondary);
   }
-  :global(.mobile-nav) .m-sub-sol {
-    display: flex !important;
-    align-items: center !important;
+  .m-sub-sol {
     gap: 10px !important;
   }
   .m-sub-thumb {
-    width: 24px;
-    height: 24px;
-    border-radius: 6px;
+    width: 26px;
+    height: 26px;
+    border-radius: 5px;
     overflow: hidden;
     flex: none;
     display: grid;
     place-items: center;
-    background: #f2f7f3;
-    border: 1px solid rgba(49, 104, 89, 0.12);
+    background: var(--lufu-warm-white);
+    border: 1px solid var(--lufu-border);
   }
   .m-sub-thumb img {
     width: 100%;
@@ -956,8 +1375,27 @@ const navItems = [
     object-fit: cover;
     display: block;
   }
-  .m-sub-thumb :global(svg) {
-    width: 16px;
-    height: 16px;
+  .lufu-mobile-nav .lufu-mobile-cta {
+    width: 100%;
+    min-height: 50px !important;
+    margin-top: 4px;
+    background: var(--lufu-forest) !important;
+    color: var(--lufu-white) !important;
+    border-color: var(--lufu-forest) !important;
+    justify-content: center !important;
+  }
+  .lufu-mobile-nav .lufu-mobile-cta:hover {
+    background: var(--lufu-forest-dark) !important;
+    color: var(--lufu-white) !important;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lufu-header,
+    .lufu-header-in,
+    .mega-wrap,
+    .nav-chev,
+    .lufu-nav > ul > li > a::after {
+      transition: none !important;
+    }
   }
 </style>
