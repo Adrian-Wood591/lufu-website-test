@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import InnerPageHero from "../components/InnerPageHero.astro";
 import InquiryForm from "../components/InquiryForm.astro";
 import { localePath, type LangCode } from "../lib/i18n";
 import { LOCALES } from "../lib/content";
@@ -19,20 +20,22 @@ const [settings, cms] = await Promise.all([
   title={cms?.seoTitle || t.meta.contactTitle}
   description={cms?.seoDesc || t.meta.contactDesc}
   activeNav="contact"
+  seamlessHeader={true}
   breadcrumbs={[{ name: t.nav.home, path: "/" }, { name: t.nav.contact, path: "/contact/" }]}
 >
-  <div class="wrap">
-    <nav class="crumbs light" aria-label="Breadcrumb">
-      <a href={localePath(lang, "/")}>{t.nav.home}</a><span class="sep">/</span><span class="cur" aria-current="page">{t.nav.contact}</span>
-    </nav>
-  </div>
-  <section id="inquiry" style="padding-top:36px">
-    <div class="wrap">
-      <div class="sec-head">
-        <span class="sec-tag">{cms?.tag || t.contactUi.tag}</span>
-        <h1 style="font-size:clamp(34px,4.5vw,52px)">{cms?.heading || t.contactUi.h1}</h1>
-        <p>{cms?.lead || t.contactUi.lead}</p>
-      </div>
+  <InnerPageHero
+    variant="compact"
+    title={cms?.heading || t.contactUi.h1}
+    lead={cms?.lead || t.contactUi.lead}
+    photoIndex={2}
+    breadcrumbs={[
+      { name: t.nav.home, href: localePath(lang, "/") },
+      { name: t.nav.contact },
+    ]}
+  />
+
+  <section class="p3-sec" id="inquiry">
+    <div class="p3-wrap">
       <InquiryForm lang={lang} settings={settings} />
     </div>
   </section>

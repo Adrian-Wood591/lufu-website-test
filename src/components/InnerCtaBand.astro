@@ -1,0 +1,44 @@
+---
+export interface Props {
+  eyebrow?: string;
+  title: string;
+  description?: string;
+  primaryLabel: string;
+  primaryHref: string;
+  secondaryLabel?: string;
+  secondaryHref?: string;
+}
+
+const {
+  eyebrow,
+  title,
+  description,
+  primaryLabel,
+  primaryHref,
+  secondaryLabel,
+  secondaryHref,
+} = Astro.props;
+---
+
+<section class="p3-cta-sec">
+  <div class="p3-wrap">
+    <div class="p3-cta-box">
+      <div class="p3-cta-copy">
+        {eyebrow && <span class="p3-cta-eyebrow">{eyebrow}</span>}
+        <h2>{title}</h2>
+        {description && <p>{description}</p>}
+      </div>
+      <div class="p3-cta-actions">
+        <a class="p3-btn-white" href={primaryHref}>
+          <span>{primaryLabel}</span>
+          <span class="lufu-btn-arrow" aria-hidden="true">→</span>
+        </a>
+        {secondaryLabel && secondaryHref && (
+          <a class="p3-btn-ghost-white" href={secondaryHref}>
+            <span>{secondaryLabel}</span>
+          </a>
+        )}
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,9 +1,12 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import InnerPageHero from "../components/InnerPageHero.astro";
+import InnerCtaBand from "../components/InnerCtaBand.astro";
 import ProductSvg from "../components/ProductSvg.astro";
 import { localePath, type LangCode } from "../lib/i18n";
 import { LOCALES } from "../lib/content";
 import { getListingPage, getProducts } from "../lib/sanity";
+import { getPublicModel, isPublicValue } from "../lib/format";
 
 export interface Props { lang: LangCode; }
 const { lang } = Astro.props;
@@ -41,154 +44,298 @@ const activeCategories = Array.from(catMap.values()).sort((a, b) => a.order - b.
   ogImage={cms?.ogImageUrl}
   noindex={cms?.noindex}
   activeNav="products"
+  seamlessHeader={true}
   breadcrumbs={[{ name: t.nav.home, path: "/" }, { name: t.nav.products, path: "/products/" }]}
 >
-  <section class="page-hero">
-    <div class="wrap">
-      <nav class="crumbs" aria-label="Breadcrumb">
-        <a href={localePath(lang, "/")}>{t.nav.home}</a><span class="sep">/</span><span class="cur" aria-current="page">{t.nav.products}</span>
-      </nav>
-      <span class="sec-tag">{cms?.tag || t.productsUi.tag}</span>
-      <h1>{cms?.heading || t.productsUi.h2}</h1>
-      <p class="ph-desc">{cms?.lead || t.productsUi.lead}</p>
-    </div>
-  </section>
+  <InnerPageHero
+    variant="corporate"
+    title={cms?.heading || t.productsUi.h2}
+    lead={cms?.lead || t.productsUi.lead}
+    photoIndex={0}
+    breadcrumbs={[
+      { name: t.nav.home, href: localePath(lang, "/") },
+      { name: t.nav.products },
+    ]}
+  />
 
-  <section>
-    <div class="wrap">
+  <section class="p3-sec">
+    <div class="p3-wrap">
       {activeCategories.length > 1 && (
-        <div class="p-filter" role="group" aria-label={t.nav.products}>
+        <div class="p3-filter-bar" role="group" aria-label={t.nav.products}>
           <button
             type="button"
-            class="p-filter-btn is-active"
+            class="p3-filter-btn is-active"
             data-cat-filter="all"
             aria-pressed="true"
           >
             <span>{ALL_LABEL[lang]}</span>
-            <span class="p-filter-cnt">{products.length}</span>
+            <span class="p3-filter-cnt">{products.length}</span>
           </button>
           {activeCategories.map((cat) => (
             <button
               type="button"
-              class="p-filter-btn"
+              class="p3-filter-btn"
               data-cat-filter={cat.slug}
               aria-pressed="false"
             >
               <span>{cat.name}</span>
-              <span class="p-filter-cnt">{cat.count}</span>
+              <span class="p3-filter-cnt">{cat.count}</span>
             </button>
           ))}
         </div>
       )}
-      <div class="products" id="productsGrid">
-        {products.map((p) => (
-          <article class="product" data-cat={p.categorySlug || "other"}>
-            <div class="p-img" style={p.imageUrl ? "padding:0;height:260px;overflow:hidden;background:#f4faf5;" : undefined}>
-              <span class="p-stage" style="z-index:2">{p.stage}</span>
-              <span class="p-code-chip" style="z-index:2">{p.code}</span>
-              {p.imageUrl ? (
-                <a href={localePath(lang, `/products/${p.slug}/`)} style="display:block;width:100%;height:100%;" aria-label={p.name}>
+
+      <div class="p3-prod-grid" id="productsGrid">
+        {products.map((p) => {
+          const cleanModel = getPublicModel(p.modelLabel);
+          const verifiedSpecs = [
+            isPublicValue(p.capacity) ? { label: t.productsUi.capacity, value: p.capacity } : null,
+            isPublicValue(p.power) ? { label: t.productsUi.power, value: p.power } : null,
+            isPublicValue(p.dimensions) ? { label: t.productsUi.dimensions, value: p.dimensions } : null,
+          ].filter(Boolean) as { label: string; value: string }[];
+          const categoryLabel = p.categoryName || p.stage;
+
+          return (
+            <article class="p3-prod-card" data-cat={p.categorySlug || "other"}>
+              <a
+                class="p3-prod-media"
+                href={localePath(lang, `/products/${p.slug}/`)}
+                aria-label={p.name}
+              >
+                {p.imageUrl ? (
                   <img
                     src={`${p.imageUrl}?auto=format&w=1000&q=84`}
                     alt={p.imageAlt || p.name}
                     loading="lazy"
-                    style="width:100%;height:100%;object-fit:cover;object-position:center;display:block;"
                   />
-                </a>
-              ) : (
-                <>
-                  <ProductSvg kind={p.svgKey} />
-                  <span class="ph-chip">{t.productsUi.photoPlaceholder}</span>
-                </>
-              )}
-            </div>
-            <div class="p-body">
-              <span class="p-code">{p.modelLabel}</span>
-              <h3>{p.name}</h3>
-              <p>{p.summary}</p>
-              <dl class="p-io">
-                <div><dt>{t.productsUi.application}</dt><dd>{p.application}</dd></div>
-                <div><dt>{t.productsUi.input}</dt><dd>{p.input}</dd></div>
-                <div><dt>{t.productsUi.output}</dt><dd>{p.output}</dd></div>
-              </dl>
-              <div class="p-spec">
-                <div><span>{t.productsUi.capacity}</span><strong>{p.capacity}</strong></div>
-                <div><span>{t.productsUi.power}</span><strong>{p.power}</strong></div>
-                <div><span>{t.productsUi.dimensions}</span><strong>{p.dimensions}</strong></div>
+                ) : (
+                  <div class="p3-prod-svg">
+                    <ProductSvg kind={p.svgKey} />
+                  </div>
+                )}
+              </a>
+
+              <div class="p3-prod-body">
+                <div class="p3-prod-meta">
+                  {categoryLabel && <span class="p3-prod-cat">{categoryLabel}</span>}
+                  {cleanModel && <span class="p3-prod-model">{cleanModel}</span>}
+                </div>
+
+                <h3>
+                  <a href={localePath(lang, `/products/${p.slug}/`)}>{p.name}</a>
+                </h3>
+
+                {p.summary && <p class="p3-prod-desc">{p.summary}</p>}
+
+                {verifiedSpecs.length > 0 && (
+                  <dl class="p3-prod-specs">
+                    {verifiedSpecs.map((sp) => (
+                      <div>
+                        <dt>{sp.label}</dt>
+                        <dd>{sp.value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                )}
+
+                <div class="p3-prod-actions">
+                  <a
+                    class="lufu-btn-primary p3-prod-cta"
+                    href={`${localePath(lang, "/contact/")}?product=${encodeURIComponent(p.name)}&type=Equipment`}
+                  >
+                    <span>{t.productsUi.requestQuote}</span>
+                    <span class="lufu-btn-arrow" aria-hidden="true">→</span>
+                  </a>
+                  <a class="p3-text-link" href={localePath(lang, `/products/${p.slug}/`)}>
+                    <span>{t.productsUi.viewDetails}</span>
+                    <span class="p3-arr" aria-hidden="true">→</span>
+                  </a>
+                </div>
               </div>
-              <div class="p-actions">
-                <a class="btn btn-outline" href={localePath(lang, `/products/${p.slug}/`)}>{t.productsUi.viewDetails}</a>
-                <a class="btn btn-green" href={`${localePath(lang, "/contact/")}?product=${encodeURIComponent(p.name)}&type=Equipment`}>{t.productsUi.requestQuote}</a>
-              </div>
-            </div>
-          </article>
-        ))}
+            </article>
+          );
+        })}
       </div>
-      <p class="note-line"><span>{t.productsUi.note}</span></p>
+
+      {isPublicValue(t.productsUi.note) && <p class="p3-note">{t.productsUi.note}</p>}
     </div>
   </section>
+
+  <InnerCtaBand
+    eyebrow={t.nav.solutions}
+    title={t.finalCta.h2}
+    description={t.finalCta.p}
+    primaryLabel={t.finalCta.btn}
+    primaryHref={`${localePath(lang, "/contact/")}?type=Equipment`}
+    secondaryLabel={t.nav.solutions}
+    secondaryHref={localePath(lang, "/solutions/")}
+  />
 </BaseLayout>
 
 <style>
-  .p-filter {
+  .p3-prod-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(28px, 3vw, 44px) clamp(24px, 2.6vw, 36px);
+  }
+  .p3-prod-card {
+    display: flex;
+    flex-direction: column;
+    background: var(--lufu-white);
+    border-bottom: 1px solid var(--lufu-border);
+    padding-bottom: 28px;
+  }
+  .p3-prod-card[hidden] {
+    display: none !important;
+  }
+  .p3-prod-media {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 4 / 3;
+    padding: 20px;
+    border-radius: var(--lufu-radius-md);
+    background: var(--lufu-warm-white);
+    border: 1px solid var(--lufu-border);
+    overflow: hidden;
+    text-decoration: none;
+    transition: border-color 220ms var(--lufu-ease);
+  }
+  .p3-prod-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+    transition: transform 320ms var(--lufu-ease);
+  }
+  .p3-prod-card:hover .p3-prod-media {
+    border-color: var(--lufu-botanical);
+  }
+  .p3-prod-card:hover .p3-prod-media img {
+    transform: scale(1.03);
+  }
+  .p3-prod-svg {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+  }
+  .p3-prod-body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    padding-top: 20px;
+  }
+  .p3-prod-meta {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 8px;
-    margin-bottom: 24px;
-    padding-bottom: 16px;
-    border-bottom: 1px solid rgba(70, 89, 71, 0.14);
+    gap: 8px 14px;
+    margin-bottom: 8px;
   }
-  .p-filter-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 8px 14px;
-    border-radius: 6px;
-    border: 1px solid rgba(70, 89, 71, 0.2);
-    background: #ffffff;
-    color: #2f3d30;
-    font-family: inherit;
-    font-size: 13.5px;
+  .p3-prod-cat {
+    font-family: var(--lufu-font-mono);
+    font-size: 11px;
     font-weight: 600;
-    line-height: 1.25;
-    cursor: pointer;
-    transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--lufu-natural);
   }
-  .p-filter-btn:hover {
-    border-color: #465947;
-    background: #f4f7f4;
+  .p3-prod-model {
+    font-family: var(--lufu-font-mono);
+    font-size: 11px;
+    color: var(--lufu-secondary);
   }
-  .p-filter-btn.is-active {
-    background: #465947;
-    border-color: #465947;
-    color: #ffffff;
-  }
-  .p-filter-cnt {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 20px;
-    height: 20px;
-    padding: 0 6px;
-    border-radius: 999px;
-    font-size: 11.5px;
+  .p3-prod-body h3 {
+    margin: 0;
+    font-size: clamp(19px, 1.5vw, 22px);
     font-weight: 700;
-    background: rgba(70, 89, 71, 0.1);
-    color: #465947;
+    line-height: 1.28;
+    letter-spacing: -0.015em;
+    color: var(--lufu-graphite);
   }
-  .p-filter-btn.is-active .p-filter-cnt {
-    background: rgba(255, 255, 255, 0.2);
-    color: #ffffff;
+  .p3-prod-body h3 a {
+    color: inherit;
+    text-decoration: none;
+    transition: color 180ms var(--lufu-ease);
   }
-  .product[hidden] {
-    display: none !important;
+  .p3-prod-body h3 a:hover {
+    color: var(--lufu-forest);
+  }
+  .p3-prod-desc {
+    margin: 10px 0 0;
+    font-size: 14.5px;
+    line-height: 1.66;
+    color: var(--lufu-secondary);
+    flex: 1;
+  }
+  .p3-prod-specs {
+    margin: 18px 0 0;
+    padding-top: 14px;
+    border-top: 1px solid var(--lufu-border);
+    display: grid;
+    gap: 8px;
+  }
+  .p3-prod-specs > div {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    font-size: 13.5px;
+  }
+  .p3-prod-specs dt {
+    color: var(--lufu-secondary);
+    font-weight: 500;
+  }
+  .p3-prod-specs dd {
+    margin: 0;
+    color: var(--lufu-graphite);
+    font-weight: 600;
+    text-align: right;
+  }
+  .p3-prod-actions {
+    margin-top: 22px;
+    padding-top: 16px;
+    border-top: 1px solid var(--lufu-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .p3-prod-cta {
+    min-height: 44px;
+    padding: 0 18px;
+    font-size: 14px;
+  }
+
+  @media (max-width: 1024px) {
+    .p3-prod-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 680px) {
+    .p3-prod-grid {
+      grid-template-columns: 1fr;
+    }
+    .p3-prod-actions {
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .p3-prod-cta {
+      width: 100%;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .p3-prod-media img {
+      transition: none !important;
+    }
   }
 </style>
 
 <script>
   const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-cat-filter]"));
-  const cards = Array.from(document.querySelectorAll<HTMLElement>("#productsGrid .product"));
+  const cards = Array.from(document.querySelectorAll<HTMLElement>("#productsGrid .p3-prod-card"));
 
   if (buttons.length > 0 && cards.length > 0) {
     const validCats = new Set(buttons.map((b) => b.dataset.catFilter || "all"));

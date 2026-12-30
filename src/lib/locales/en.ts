@@ -44,8 +44,8 @@ export const EN: LocaleBundle = {
     h1Part2: "Turnkey Solutions",
     sub: "From Individual Machines to Complete Mushroom Production Lines.",
     intro: "Equipment and integrated production solutions for commercial mushroom growers, farm investors, and project developers worldwide. We help mushroom growers build efficient and reliable production systems — from individual machines to complete mushroom production lines.",
-    ctaPrimary: "Explore Our Equipment",
-    ctaSecondary: "Discuss Your Mushroom Farm Project",
+    ctaPrimary: "Explore Equipment",
+    ctaSecondary: "Discuss Your Project",
     scopes: [
       { dt: "Equipment Supply", dd: "Individual machines — bagging, ring & cap pressing, fresh mushroom packaging and related production machinery" },
       { dt: "Line Integration", dd: "Equipment selection and integration across bag, bottle and shelf-based cultivation systems" },

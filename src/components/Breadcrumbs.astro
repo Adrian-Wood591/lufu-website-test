@@ -1,0 +1,58 @@
+---
+export interface BreadcrumbItem {
+  name: string;
+  href?: string;
+}
+
+export interface Props {
+  items: BreadcrumbItem[];
+  backHref?: string;
+  backLabel?: string;
+  variant?: "inline" | "bar";
+}
+
+const { items, backHref, backLabel, variant = "inline" } = Astro.props;
+---
+
+{variant === "bar" ? (
+  <div class="p3-crumb-bar">
+    <div class="p3-wrap p3-crumb-bar-in">
+      <nav class="p3-crumbs" aria-label="Breadcrumb">
+        {items.map((item, idx) => {
+          const isLast = idx === items.length - 1;
+          return (
+            <>
+              {idx > 0 && <span class="p3-crumb-sep" aria-hidden="true">/</span>}
+              {!isLast && item.href ? (
+                <a href={item.href}>{item.name}</a>
+              ) : (
+                <span class="p3-crumb-cur" aria-current={isLast ? "page" : undefined}>{item.name}</span>
+              )}
+            </>
+          );
+        })}
+      </nav>
+      {backHref && backLabel && (
+        <a class="p3-crumb-back" href={backHref}>
+          <span aria-hidden="true">←</span> {backLabel}
+        </a>
+      )}
+    </div>
+  </div>
+) : (
+  <nav class="p3-crumbs" aria-label="Breadcrumb">
+    {items.map((item, idx) => {
+      const isLast = idx === items.length - 1;
+      return (
+        <>
+          {idx > 0 && <span class="p3-crumb-sep" aria-hidden="true">/</span>}
+          {!isLast && item.href ? (
+            <a href={item.href}>{item.name}</a>
+          ) : (
+            <span class="p3-crumb-cur" aria-current={isLast ? "page" : undefined}>{item.name}</span>
+          )}
+        </>
+      );
+    })}
+  </nav>
+)}

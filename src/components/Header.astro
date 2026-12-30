@@ -12,9 +12,10 @@ export interface Props {
   settings: SiteSettingsData;
   alternates?: Partial<Record<string, string>>;
   langSwitchFallback?: string;
+  seamlessHeader?: boolean;
 }
 
-const { lang, routePath, activeNav, settings, alternates, langSwitchFallback } = Astro.props;
+const { lang, routePath, activeNav, settings, alternates, langSwitchFallback, seamlessHeader = false } = Astro.props;
 const t = LOCALES[lang];
 const [products, solutions, projectCases, homeCms] = await Promise.all([
   getProducts(lang),
@@ -267,7 +268,7 @@ const navItems = [
 ---
 <a class="skip-link" href="#main-content">{t.nav.skip}</a>
 
-<header class={activeNav === "home" ? "site lufu-header lufu-header--home" : "site lufu-header"} id="siteHeader">
+<header class={activeNav === "home" || seamlessHeader ? "site lufu-header lufu-header--home" : "site lufu-header"} id="siteHeader">
   <div class="lufu-header-in">
     <a class="lufu-logo" href={localePath(lang, "/")} aria-label="LUFU — home">
       <img
@@ -299,8 +300,8 @@ const navItems = [
               >
                 <span>{item.label}</span>
                 {hasDrop && (
-                  <svg class="nav-chev" width="10" height="10" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-                    <path d="M3 4.5 6 7.5 9 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+                  <svg class="nav-chev" width="8.5" height="8.5" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                    <path d="M3 4.5 6 7.5 9 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
                   </svg>
                 )}
               </a>
@@ -479,10 +480,14 @@ const navItems = [
     <div class="lufu-header-actions">
       <div class="lang-switch lufu-lang" id="langSwitch">
         <button class="lang-btn lufu-lang-btn" id="langBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Select language">
-          <Fragment set:html={curLangMeta.flagSvg} />
+          <svg class="lufu-globe-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9.5"></circle>
+            <path d="M2.5 12h19"></path>
+            <path d="M12 2.5a14.5 14.5 0 0 1 0 19 14.5 14.5 0 0 1 0-19Z"></path>
+          </svg>
           <span>{curLangMeta.shortLabel}</span>
-          <svg width="10" height="10" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-            <path d="M3 4.5 6 7.5 9 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+          <svg class="lufu-lang-chev" width="9" height="9" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+            <path d="M3 4.5 6 7.5 9 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
           </svg>
         </button>
         <div class="lang-menu" role="menu" aria-label="Language options">
@@ -501,54 +506,6 @@ const navItems = [
             </a>
           ))}
         </div>
-      </div>
-
-      <div class="lufu-header-socials" aria-label="Official social media accounts">
-        {getSocialUrl("facebook") ? (
-          <a class="h-soc" href={getSocialUrl("facebook")} target="_blank" rel="noopener noreferrer" aria-label="LUFU Facebook" title="Facebook">
-            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5z"/></svg>
-          </a>
-        ) : (
-          <span class="h-soc is-reserved" aria-label="Facebook (Coming soon)" title="Facebook — Coming soon">
-            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5z"/></svg>
-          </span>
-        )}
-        {getSocialUrl("youtube") ? (
-          <a class="h-soc" href={getSocialUrl("youtube")} target="_blank" rel="noopener noreferrer" aria-label="LUFU YouTube" title="YouTube">
-            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3.02 3.02 0 0 0-2.12-2.14C19.5 3.55 12 3.55 12 3.55s-7.5 0-9.38.51A3.02 3.02 0 0 0 .5 6.2 31.6 31.6 0 0 0 0 12a31.6 31.6 0 0 0 .5 5.8 3.02 3.02 0 0 0 2.12 2.14c1.88.51 9.38.51 9.38.51s7.5 0 9.38-.51a3.02 3.02 0 0 0 2.12-2.14A31.6 31.6 0 0 0 24 12a31.6 31.6 0 0 0-.5-5.8zM9.6 15.57V8.43L15.82 12 9.6 15.57z"/></svg>
-          </a>
-        ) : (
-          <span class="h-soc is-reserved" aria-label="YouTube (Coming soon)" title="YouTube — Coming soon">
-            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3.02 3.02 0 0 0-2.12-2.14C19.5 3.55 12 3.55 12 3.55s-7.5 0-9.38.51A3.02 3.02 0 0 0 .5 6.2 31.6 31.6 0 0 0 0 12a31.6 31.6 0 0 0 .5 5.8 3.02 3.02 0 0 0 2.12 2.14c1.88.51 9.38.51 9.38.51s7.5 0 9.38-.51a3.02 3.02 0 0 0 2.12-2.14A31.6 31.6 0 0 0 24 12a31.6 31.6 0 0 0-.5-5.8zM9.6 15.57V8.43L15.82 12 9.6 15.57z"/></svg>
-          </span>
-        )}
-        {getSocialUrl("instagram") ? (
-          <a class="h-soc" href={getSocialUrl("instagram")} target="_blank" rel="noopener noreferrer" aria-label="LUFU Instagram" title="Instagram">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5"></rect><circle cx="12" cy="12" r="4.2"></circle><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"></circle></svg>
-          </a>
-        ) : (
-          <span class="h-soc is-reserved" aria-label="Instagram (Coming soon)" title="Instagram — Coming soon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5"></rect><circle cx="12" cy="12" r="4.2"></circle><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"></circle></svg>
-          </span>
-        )}
-        {getSocialUrl("linkedin") ? (
-          <a class="h-soc" href={getSocialUrl("linkedin")} target="_blank" rel="noopener noreferrer" aria-label="LUFU LinkedIn" title="LinkedIn">
-            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.48 2.48 0 1 1 0 4.96 2.48 2.48 0 0 1 0-4.96zM3 9h4v12H3V9zm7 0h3.8v1.64h.05c.53-1 1.83-2.06 3.77-2.06 4.03 0 4.78 2.65 4.78 6.1V21h-4v-5.58c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94V21h-4V9z"/></svg>
-          </a>
-        ) : (
-          <span class="h-soc is-reserved" aria-label="LinkedIn (Coming soon)" title="LinkedIn — Coming soon">
-            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.48 2.48 0 1 1 0 4.96 2.48 2.48 0 0 1 0-4.96zM3 9h4v12H3V9zm7 0h3.8v1.64h.05c.53-1 1.83-2.06 3.77-2.06 4.03 0 4.78 2.65 4.78 6.1V21h-4v-5.58c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94V21h-4V9z"/></svg>
-          </span>
-        )}
-        {getSocialUrl("tiktok") ? (
-          <a class="h-soc" href={getSocialUrl("tiktok")} target="_blank" rel="noopener noreferrer" aria-label="LUFU TikTok" title="TikTok">
-            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64c.298 0 .593.048.87.14V9.4a6.33 6.33 0 0 0-.87-.06A6.34 6.34 0 0 0 3.13 15.7a6.34 6.34 0 0 0 10.86 4.43A6.28 6.28 0 0 0 15.82 15.7V8.77a8.16 8.16 0 0 0 4.77 1.52V6.84c-.34 0-.67-.05-1-.15z"/></svg>
-          </a>
-        ) : (
-          <span class="h-soc is-reserved" aria-label="TikTok (Coming soon)" title="TikTok — Coming soon">
-            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64c.298 0 .593.048.87.14V9.4a6.33 6.33 0 0 0-.87-.06A6.34 6.34 0 0 0 3.13 15.7a6.34 6.34 0 0 0 10.86 4.43A6.28 6.28 0 0 0 15.82 15.7V8.77a8.16 8.16 0 0 0 4.77 1.52V6.84c-.34 0-.67-.05-1-.15z"/></svg>
-          </span>
-        )}
       </div>
 
       <button class="burger lufu-burger" id="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobileNav">
@@ -666,6 +623,7 @@ const navItems = [
     </div>
   </nav>
 </header>
+<div class="lufu-mega-backdrop" id="megaBackdrop" aria-hidden="true"></div>
 
 <script is:inline>
   (function () {
@@ -676,6 +634,7 @@ const navItems = [
     var activeItem = null;
 
     var headerEl = document.getElementById("siteHeader");
+    var backdropEl = document.getElementById("megaBackdrop");
     function closeAll(restoreFocus) {
       if (closeTimer) {
         clearTimeout(closeTimer);
@@ -689,6 +648,7 @@ const navItems = [
       });
       nav.classList.remove("has-open-mega");
       if (headerEl) headerEl.classList.remove("has-open-mega");
+      if (backdropEl) backdropEl.classList.remove("is-active");
       activeItem = null;
       if (restoreFocus && prevTrigger) prevTrigger.focus();
     }
@@ -711,7 +671,13 @@ const navItems = [
       if (trig) trig.setAttribute("aria-expanded", "true");
       nav.classList.add("has-open-mega");
       if (headerEl) headerEl.classList.add("has-open-mega");
+      if (backdropEl) backdropEl.classList.add("is-active");
       activeItem = li;
+    }
+
+    if (backdropEl) {
+      backdropEl.addEventListener("click", function () { closeAll(false); });
+      backdropEl.addEventListener("mouseenter", scheduleClose);
     }
 
     function scheduleClose() {
@@ -799,7 +765,7 @@ const navItems = [
     border-bottom-color: var(--lufu-border) !important;
   }
   .lufu-header.scrolled {
-    box-shadow: var(--lufu-shadow-header) !important;
+    box-shadow: 0 2px 12px rgba(24, 63, 54, 0.04) !important;
   }
 
   .lufu-header-in {
@@ -827,13 +793,13 @@ const navItems = [
     display: block;
   }
 
-  /* Primary Navigation — follows directly to the right of Logo like Satake, leaving airy whitespace before right actions */
+  /* Primary Navigation — sits on the luminous white left canvas with Language Switcher right beside Contact */
   .lufu-nav {
     display: flex !important;
     align-items: stretch;
     height: 100%;
     margin-left: clamp(24px, 2.8vw, 44px);
-    margin-right: auto;
+    margin-right: 0;
     background: transparent !important;
     border: none !important;
     box-shadow: none !important;
@@ -911,91 +877,85 @@ const navItems = [
   }
   .nav-chev {
     flex: none;
-    opacity: 0.55;
+    opacity: 0.36;
     transition: transform var(--lufu-dur-fast) var(--lufu-ease), opacity var(--lufu-dur-fast) var(--lufu-ease);
   }
   .lufu-nav > ul > li.is-open .nav-chev {
     transform: rotate(180deg);
-    opacity: 1;
+    opacity: 0.85;
   }
 
-  /* Right Utility Actions: Language + Get a Quote */
+  /* Utility Actions: Minimal Language Switcher placed on the clean white side right after Contact */
   .lufu-header-actions {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
     flex: none;
+    margin-left: 10px;
+    padding-left: 14px;
+    border-left: 1px solid var(--lufu-border);
+    margin-right: auto;
+  }
+  .lufu-lang {
+    display: block !important;
   }
   .lufu-lang-btn {
-    height: 40px !important;
-    padding: 0 12px !important;
-    border-radius: var(--lufu-radius-btn) !important;
-    border: 1px solid var(--lufu-border) !important;
-    background: var(--lufu-white) !important;
+    height: 36px !important;
+    padding: 0 10px !important;
+    gap: 6px !important;
+    border-radius: 4px !important;
+    border: 1px solid transparent !important;
+    background: transparent !important;
     color: var(--lufu-graphite) !important;
     font-size: 13.5px !important;
-    font-weight: 600 !important;
+    font-weight: 500 !important;
+    letter-spacing: 0.04em;
+    box-shadow: none !important;
+    transition: color var(--lufu-dur-fast) var(--lufu-ease), background-color var(--lufu-dur-fast) var(--lufu-ease);
   }
-  .lufu-lang-btn:hover {
-    border-color: var(--lufu-forest) !important;
-    background: var(--lufu-warm-white) !important;
+  .lufu-globe-ico {
+    flex: none;
+    opacity: 0.85;
   }
-  .lufu-header-cta {
-    min-height: 42px;
-    padding: 0 18px;
-    font-size: 14px;
-    white-space: nowrap;
+  .lufu-lang-chev {
+    flex: none;
+    opacity: 0.6;
   }
-  .lufu-header-socials {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    padding-left: 14px;
-    margin-left: 4px;
-    border-left: 1px solid rgba(36, 86, 75, 0.22);
-    transition: background var(--lufu-dur-fast) var(--lufu-ease), border-color var(--lufu-dur-fast) var(--lufu-ease), padding var(--lufu-dur-fast) var(--lufu-ease);
+  .lufu-lang-btn:hover,
+  .lufu-lang-btn:focus-visible {
+    background: rgba(36, 86, 75, 0.06) !important;
+    border-color: transparent !important;
+    color: var(--lufu-forest) !important;
   }
-  /* Crisp high-contrast frosted-white backing over top-right Hero photography */
-  @media (min-width: 981px) {
-    .lufu-header.lufu-header--home:not(.scrolled):not(.has-open-mega) .lufu-header-socials {
-      background: rgba(255, 255, 255, 0.92);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      border: 1px solid rgba(36, 86, 75, 0.16);
-      border-radius: var(--lufu-radius-btn);
-      padding: 0 12px;
-      height: 42px;
-      margin-left: 0;
+  @media (max-width: 1120px) {
+    .lufu-header-actions {
+      margin-left: auto;
+      margin-right: 0;
+      padding-left: 0;
+      border-left: none;
     }
   }
-  .h-soc {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 24px;
-    height: 24px;
-    color: var(--lufu-forest-dark);
-    text-decoration: none;
-    transition: color var(--lufu-dur-fast) var(--lufu-ease), opacity var(--lufu-dur-fast) var(--lufu-ease), transform var(--lufu-dur-fast) var(--lufu-ease);
+
+  /* Satake-style Frosted Glass Backdrop below open Mega-Menu */
+  .lufu-mega-backdrop {
+    position: fixed;
+    top: var(--lufu-header-h);
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 90;
+    background: rgba(24, 38, 32, 0.22);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 220ms var(--lufu-ease), visibility 220ms var(--lufu-ease);
   }
-  .h-soc svg {
-    width: 15.5px;
-    height: 15.5px;
-    display: block;
-  }
-  .h-soc:hover {
-    color: var(--lufu-forest);
-    transform: translateY(-1px);
-  }
-  .h-soc.is-reserved {
-    color: var(--lufu-forest-dark);
-    opacity: 0.92;
-    cursor: default;
-  }
-  .h-soc.is-reserved:hover {
-    color: var(--lufu-forest);
+  .lufu-mega-backdrop.is-active {
     opacity: 1;
-    transform: none;
+    visibility: visible;
+    pointer-events: auto;
   }
 
   /* =========================================================================

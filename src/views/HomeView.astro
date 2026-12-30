@@ -255,13 +255,9 @@ const faqSchema = {
     <div class="lufu-hero-canvas" aria-hidden="true"></div>
 
     <div class="lufu-hero-grid">
-      <!-- Left 46%: Warm White Editorial Copy & B2B Conversion Paths -->
+      <!-- Left Editorial Copy & B2B Conversion Paths (5-7% left margin, generous breathing room) -->
       <div class="lufu-hero-content">
         <div class="lufu-hero-copy">
-          <p class="lufu-hero-eyebrow">
-            <span class="lufu-hero-eyebrow-rule" aria-hidden="true"></span>
-            <span>{homeCms?.heroEyebrow || t.hero.eyebrow}</span>
-          </p>
           <h1>
             <span class="lufu-hero-h1-strong">{homeCms?.heroTitlePart1 || t.hero.h1Part1}</span>
             {" "}<span class="lufu-hero-amp">&amp;</span>{" "}
@@ -269,11 +265,11 @@ const faqSchema = {
           </h1>
           <p class="lufu-hero-sub">{homeCms?.heroSubtitle || t.hero.sub}</p>
           <div class="lufu-hero-ctas">
-            <a class="lufu-btn-primary" href={localePath(lang, "/products/")}>
+            <a class="lufu-hero-btn-primary" href={localePath(lang, "/products/")}>
               <span>{t.hero.ctaPrimary}</span>
               <span class="lufu-btn-arrow" aria-hidden="true">→</span>
             </a>
-            <a class="lufu-btn-secondary" href={`${localePath(lang, "/contact/")}?type=Turnkey`}>
+            <a class="lufu-hero-btn-secondary" href={`${localePath(lang, "/contact/")}?type=Turnkey`}>
               <span>{t.hero.ctaSecondary}</span>
               <span class="lufu-btn-arrow" aria-hidden="true">→</span>
             </a>
@@ -911,86 +907,78 @@ const faqSchema = {
       border-top: 1px solid var(--lufu-border);
     }
   }
-  /* Ethereal, layered atmospheric botanical-mist wash (Satake luminosity in LUFU green atmosphere) */
+  /* Ethereal, layered atmospheric botanical-mist wash (LUFU custom mint-white luminosity) */
   .lufu-hero-canvas {
     position: absolute;
     inset: 0;
     pointer-events: none;
-    background:
-      radial-gradient(ellipse 46% 52% at 6% 4%, rgba(168, 200, 181, 0.28) 0%, rgba(232, 240, 234, 0.14) 44%, rgba(255, 255, 255, 0) 74%),
-      radial-gradient(ellipse 44% 56% at 34% 96%, rgba(168, 200, 181, 0.26) 0%, rgba(232, 240, 234, 0.14) 46%, rgba(255, 255, 255, 0) 76%),
-      radial-gradient(ellipse 36% 44% at 64% 48%, rgba(212, 232, 220, 0.34) 0%, rgba(255, 255, 255, 0) 72%),
-      linear-gradient(125deg, #ffffff 0%, #fbfdfc 54%, #f2f7f4 100%);
+    background-color: #ffffff;
+    background-image:
+      radial-gradient(
+        ellipse 36% 52% at 18% 38%,
+        rgba(224, 244, 234, 0.65) 0%,
+        rgba(238, 249, 243, 0.35) 48%,
+        transparent 100%
+      ),
+      radial-gradient(
+        ellipse 32% 42% at 43% 0%,
+        rgba(228, 246, 237, 0.55) 0%,
+        transparent 100%
+      ),
+      radial-gradient(
+        ellipse 26% 48% at 17% 95%,
+        rgba(231, 246, 238, 0.65) 0%,
+        transparent 100%
+      ),
+      radial-gradient(
+        ellipse 26% 30% at 68% 22%,
+        rgba(235, 248, 241, 0.55) 0%,
+        transparent 100%
+      );
     z-index: 0;
   }
-  /* Delicate ethereal diagonal light-ray ribs echoing the sweeping cut */
-  .lufu-hero-canvas::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: repeating-linear-gradient(
-      128deg,
-      rgba(168, 200, 181, 0.08) 0px,
-      rgba(168, 200, 181, 0.08) 14px,
-      rgba(255, 255, 255, 0) 14px,
-      rgba(255, 255, 255, 0) 34px
-    );
-    mask-image: radial-gradient(ellipse 52% 76% at 54% 62%, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0) 70%);
-    -webkit-mask-image: radial-gradient(ellipse 52% 76% at 54% 62%, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0) 70%);
-  }
+  /* Pure luminous ambient lighting — zero visible stripes, textures, or patterns */
   .lufu-hero-grid {
     position: relative;
     z-index: 1;
     display: block;
-    min-height: clamp(640px, 90vh, 840px);
+    min-height: clamp(640px, 90vh, 860px);
     width: 100%;
   }
 
-  /* Left Content Column — generous open white space, seamlessly below transparent Header */
+  /* Left Content Column — Full-Width Hero Container with 5-7% Desktop Left Margin */
   .lufu-hero-content {
     position: relative;
     z-index: 3;
-    min-height: clamp(640px, 90vh, 840px);
-    max-width: var(--lufu-container-max);
-    margin: 0 auto;
-    padding: calc(var(--lufu-header-h) + clamp(36px, 4.5vw, 68px)) var(--lufu-gutter-desktop) clamp(52px, 6vw, 84px);
+    min-height: clamp(640px, 90vh, 860px);
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    padding-top: calc(var(--lufu-header-h) + clamp(28px, 3.8vw, 56px));
+    padding-bottom: clamp(48px, 5.5vw, 76px);
+    padding-inline-start: clamp(24px, 6vw, 130px);
+    padding-inline-end: clamp(24px, 4vw, 64px);
     display: flex;
     align-items: center;
+    pointer-events: none;
   }
   .lufu-hero-copy {
     width: 100%;
-    max-width: min(620px, 50%);
-  }
-  .lufu-hero-eyebrow {
-    margin: 0 0 22px;
-    display: inline-flex;
-    align-items: center;
-    gap: 12px;
-    font-family: var(--lufu-font-sans);
-    font-size: 11.5px;
-    font-weight: 600;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--lufu-natural);
-  }
-  .lufu-hero-eyebrow-rule {
-    width: 28px;
-    height: 1.5px;
-    background: var(--lufu-natural);
-    flex: none;
+    max-width: min(720px, 52%);
+    pointer-events: auto;
   }
   .lufu-hero-copy h1 {
     margin: 0;
     font-family: var(--lufu-font-sans);
-    font-size: clamp(2.35rem, 3.9vw, 4.15rem);
-    font-weight: 700;
+    font-size: clamp(2.5rem, 4.45vw, 5.25rem);
+    font-weight: 600;
     line-height: 1.12;
-    letter-spacing: -0.026em;
+    letter-spacing: -0.028em;
     color: var(--lufu-forest);
-    max-width: 18ch;
+    max-width: 17ch;
   }
   .lufu-hero-h1-strong {
-    font-weight: 700;
+    font-weight: 600;
     color: var(--lufu-forest);
   }
   .lufu-hero-amp {
@@ -1001,33 +989,84 @@ const faqSchema = {
   .lufu-hero-h1-light {
     font-weight: 300;
     color: var(--lufu-forest);
-    letter-spacing: -0.014em;
+    letter-spacing: -0.018em;
   }
   .lufu-hero-sub {
-    margin: 24px 0 0;
+    margin: 26px 0 0;
     font-family: var(--lufu-font-sans);
-    font-size: clamp(16.5px, 1.28vw, 18.5px);
+    font-size: clamp(16px, 1.2vw, 18.5px);
     font-weight: 400;
-    line-height: 1.75;
-    letter-spacing: 0.005em;
-    color: var(--lufu-graphite);
+    line-height: 1.72;
+    letter-spacing: 0.004em;
+    color: #36403b;
     max-width: 44ch;
   }
   .lufu-hero-ctas {
-    margin-top: 34px;
+    margin-top: 38px;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 14px;
+    gap: 18px 32px;
+  }
+  .lufu-hero-btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 52px;
+    padding: 0 28px;
+    border-radius: 4px;
+    background: var(--lufu-moss);
+    border: 1px solid var(--lufu-moss);
+    color: var(--lufu-white);
+    font-family: var(--lufu-font-sans);
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    text-decoration: none;
+    box-shadow: none;
+    transition: background-color var(--lufu-dur-fast) var(--lufu-ease), border-color var(--lufu-dur-fast) var(--lufu-ease);
+  }
+  .lufu-hero-btn-primary:hover,
+  .lufu-hero-btn-primary:focus-visible {
+    background: var(--lufu-forest-dark);
+    border-color: var(--lufu-forest-dark);
+    color: var(--lufu-white);
+  }
+  .lufu-hero-btn-primary:hover .lufu-btn-arrow {
+    transform: translateX(3px);
+  }
+  .lufu-hero-btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 2px;
+    border: none;
+    border-bottom: 1px solid rgba(70, 89, 71, 0.34);
+    background: transparent;
+    color: var(--lufu-forest);
+    font-family: var(--lufu-font-sans);
+    font-size: 15px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: color var(--lufu-dur-fast) var(--lufu-ease), border-color var(--lufu-dur-fast) var(--lufu-ease);
+  }
+  .lufu-hero-btn-secondary:hover,
+  .lufu-hero-btn-secondary:focus-visible {
+    color: var(--lufu-forest-dark);
+    border-bottom-color: var(--lufu-forest-dark);
+  }
+  .lufu-hero-btn-secondary:hover .lufu-btn-arrow {
+    transform: translateX(4px);
   }
 
-  /* Right Sweeping Media Stage — Bold ~40deg Architectural Diagonal + Soft Ethereal Edge */
+  /* Right Sweeping Media Stage — Top 88-90% / Bottom 51-53% Viewport Intersection + Whisper-Thin Translucent Light Edge */
   .lufu-hero-media {
     position: absolute;
     top: 0;
     right: 0;
     bottom: 0;
-    width: 60%;
+    width: 56%;
     z-index: 1;
     overflow: hidden;
   }
@@ -1035,21 +1074,28 @@ const faqSchema = {
     position: absolute;
     inset: 0;
     background: linear-gradient(
-      142deg,
-      rgba(168, 200, 181, 0.24) 0%,
-      rgba(232, 240, 234, 0.46) 52%,
-      rgba(255, 255, 255, 0) 100%
+      152deg,
+      rgba(255, 255, 255, 0.84) 0%,
+      rgba(245, 251, 248, 0.56) 55%,
+      rgba(232, 245, 239, 0.32) 100%
     );
-    clip-path: polygon(68% 0%, 100% 0%, 100% 100%, 4% 100%);
-    z-index: 1;
+    clip-path: polygon(78.2% 0%, 80.4% 0%, 14.4% 100%, 12.2% 100%);
+    z-index: 3;
     pointer-events: none;
+  }
+  .lufu-hero-plane-mist::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(255, 255, 255, 0.42);
+    clip-path: polygon(76.4% 0%, 77.6% 0%, 11.6% 100%, 10.4% 100%);
   }
   .lufu-hero-frame {
     position: absolute;
     inset: 0;
-    clip-path: polygon(72% 0%, 100% 0%, 100% 100%, 9% 100%);
+    clip-path: polygon(80% 0%, 100% 0%, 100% 100%, 14% 100%);
     z-index: 2;
-    background: var(--lufu-mist);
+    background: var(--lufu-warm-white);
     overflow: hidden;
   }
   .lufu-hero-slides {
@@ -1058,6 +1104,7 @@ const faqSchema = {
     height: 100%;
   }
   .lufu-hero-photo {
+    filter: saturate(0.88) contrast(1.04) brightness(0.98);
     position: absolute;
     inset: 0;
     width: 100%;
@@ -1187,7 +1234,7 @@ const faqSchema = {
     }
     .lufu-hero-ctas {
       margin-top: 24px;
-      gap: 10px;
+      gap: 14px 22px;
     }
     .lufu-hero-media {
       position: relative;
@@ -1198,11 +1245,9 @@ const faqSchema = {
       aspect-ratio: 16 / 10;
       min-height: 240px;
     }
-    /* Simplified soft mist trim above mobile photography */
-    .lufu-hero-plane-mist {
-      clip-path: none;
-      height: 6px;
-      bottom: auto;
+    .lufu-hero-plane-mist,
+    .lufu-hero-frame::after {
+      display: none;
     }
     .lufu-hero-frame {
       clip-path: none;

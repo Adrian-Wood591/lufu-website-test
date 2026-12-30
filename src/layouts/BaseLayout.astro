@@ -2,6 +2,7 @@
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import "../styles/design-tokens.css";
+import "../styles/inner-pages.css";
 import { ACTIVE_LANGS, getLangMeta, localePath, type LangCode } from "../lib/i18n";
 import { LOCALES } from "../lib/content";
 import { getSiteSettings } from "../lib/sanity";
@@ -19,6 +20,7 @@ export interface Props {
   alternates?: Partial<Record<string, string>>;
   langSwitchFallback?: string;
   canonicalUrlOverride?: string;
+  seamlessHeader?: boolean;
 }
 
 const {
@@ -34,6 +36,7 @@ const {
   alternates,
   langSwitchFallback,
   canonicalUrlOverride,
+  seamlessHeader = false,
 } = Astro.props;
 
 const langMeta = getLangMeta(lang);
@@ -192,6 +195,7 @@ const jsonLd = JSON.stringify({ "@context": "https://schema.org", "@graph": orgG
     settings={settings}
     alternates={alternates}
     langSwitchFallback={langSwitchFallback}
+    seamlessHeader={seamlessHeader}
   />
 
   <main id="main-content" tabindex="-1">

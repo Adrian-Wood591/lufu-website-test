@@ -1,5 +1,7 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import InnerPageHero from "../components/InnerPageHero.astro";
+import InnerCtaBand from "../components/InnerCtaBand.astro";
 import ProductSvg from "../components/ProductSvg.astro";
 import { localePath, type LangCode } from "../lib/i18n";
 import { LOCALES } from "../lib/content";
@@ -35,69 +37,71 @@ if (solution.equipmentStages && solution.equipmentStages.length > 0) {
   ogImage={solution.ogImageUrl || solution.imageUrl}
   noindex={solution.noindex}
   activeNav="solutions"
+  seamlessHeader={true}
   breadcrumbs={[
     { name: t.nav.home, path: "/" },
     { name: t.nav.solutions, path: "/solutions/" },
     { name: solution.name, path: `/solutions/${solution.slug}/` },
   ]}
 >
-  <!-- Compact Industrial Breadcrumb Strip -->
-  <div class="ind-crumb-bar">
-    <div class="wrap ind-crumb-in">
-      <nav class="ind-crumbs" aria-label="Breadcrumb">
-        <a href={localePath(lang, "/")}>{t.nav.home}</a>
-        <span class="sep" aria-hidden="true">/</span>
-        <a href={localePath(lang, "/solutions/")}>{t.nav.solutions}</a>
-        <span class="sep" aria-hidden="true">/</span>
-        <span class="cur" aria-current="page">{solution.name}</span>
-      </nav>
-      <a class="ind-back" href={localePath(lang, "/solutions/")}>← {t.solutionsUi.backToSolutions}</a>
-    </div>
-  </div>
+  <InnerPageHero
+    variant="compact"
+    tone="mist"
+    title={solution.name}
+    lead={solution.latin ? `${solution.latin} · ${solution.method}` : solution.method}
+    heroImage={solution.imageUrl}
+    heroImageAlt={solution.imageAlt || solution.name}
+    photoIndex={1}
+    breadcrumbs={[
+      { name: t.nav.home, href: localePath(lang, "/") },
+      { name: t.nav.solutions, href: localePath(lang, "/solutions/") },
+      { name: solution.name },
+    ]}
+  />
 
-  <!-- Above-the-Fold Industrial Solution Overview -->
-  <section class="ind-hero">
-    <div class="wrap">
-      <div class="ind-hero-grid">
-        <!-- Left: Engineering Process Flow Blueprint Panel -->
-        <div class="sol-flow-card">
-          <div class="sol-flow-head">
+  <!-- Detail Introduction: Editorial Split -->
+  <section class="p3-sec p3-sec--compact sd-intro">
+    <div class="p3-wrap">
+      <div class="sd-grid">
+        <!-- Left: Botanical Photo + Process Flow Blueprint -->
+        <div class="sd-blueprint">
+          <div class="sd-bp-head">
             {solution.imageUrl ? (
-              <div class="sol-thumb">
+              <div class="sd-thumb">
                 <img
-                  src={`${solution.imageUrl}?auto=format&w=200&h=200&fit=crop&q=85`}
+                  src={`${solution.imageUrl}?auto=format&w=320&h=240&fit=crop&q=85`}
                   alt={solution.imageAlt || solution.name}
                   loading="eager"
                 />
               </div>
             ) : (
-              <div class="sol-thumb sol-thumb-svg">
+              <div class="sd-thumb sd-thumb-svg">
                 <ProductSvg kind={solution.svgKey} />
               </div>
             )}
-            <div>
-              <span class="sol-flow-kicker">{t.solutionsUi.flowHeading}</span>
-              <strong class="sol-flow-method">{solution.method}</strong>
+            <div class="sd-bp-meta">
+              <span class="sd-bp-kicker">{t.solutionsUi.flowHeading}</span>
+              <strong class="sd-bp-method">{solution.method}</strong>
             </div>
           </div>
 
-          <ol class="sol-step-grid">
+          <ol class="sd-step-list">
             {solution.steps.map((st, idx) => (
               <li>
-                <span class="sol-step-num">{String(idx + 1).padStart(2, "0")}</span>
-                <span class="sol-step-name">{st}</span>
+                <span class="sd-step-num">{String(idx + 1).padStart(2, "0")}</span>
+                <span class="sd-step-name">{st}</span>
               </li>
             ))}
           </ol>
         </div>
 
-        <!-- Right: Variety Identification, Key Engineering Specs & Immediate Quote CTA -->
-        <div class="ind-info">
-          {solution.latin && <span class="ind-eyebrow">{solution.latin}</span>}
-          <h1>{solution.name}</h1>
-          <p class="ind-summary">{solution.summary}</p>
+        <!-- Right: Solution Overview & Inquiry CTA -->
+        <div class="sd-info">
+          {solution.latin && <span class="sd-latin">{solution.latin}</span>}
+          <h2 class="sd-overview-title">{solution.name}</h2>
+          <p class="sd-summary">{solution.summary}</p>
 
-          <dl class="ind-key-specs">
+          <dl class="sd-facts">
             <div>
               <dt>{t.solutionsUi.methodLabel}</dt>
               <dd>{solution.method}</dd>
@@ -108,12 +112,16 @@ if (solution.equipmentStages && solution.equipmentStages.length > 0) {
             </div>
           </dl>
 
-          <div class="ind-ctas">
-            <a class="btn btn-amber ind-cta-primary" href={`${localePath(lang, "/contact/")}?variety=${encodeURIComponent(solution.name)}&type=Turnkey`}>
-              {t.finalCta.btn} <span class="arr" aria-hidden="true">→</span>
+          <div class="sd-actions">
+            <a
+              class="lufu-btn-primary sd-cta-main"
+              href={`${localePath(lang, "/contact/")}?variety=${encodeURIComponent(solution.name)}&type=Turnkey`}
+            >
+              <span>{t.finalCta.btn}</span>
+              <span class="lufu-btn-arrow" aria-hidden="true">→</span>
             </a>
             {stageGroups.length > 0 && (
-              <a class="btn btn-outline" href="#line-equipment">
+              <a class="lufu-btn-secondary" href="#line-equipment">
                 {t.nav.products}
               </a>
             )}
@@ -122,10 +130,11 @@ if (solution.equipmentStages && solution.equipmentStages.length > 0) {
       </div>
 
       {stageGroups.length > 0 && (
-        <nav class="ind-tabs-bar" aria-label="Production stages">
+        <nav class="sd-anchors" aria-label="Production stages">
           {stageGroups.map((grp, gIdx) => (
             <a href={`#stage-${gIdx + 1}`}>
-              <span class="tab-idx">{String(gIdx + 1).padStart(2, "0")}</span> {grp.stage}
+              <span class="sd-a-idx">{String(gIdx + 1).padStart(2, "0")}</span>
+              <span>{grp.stage}</span>
             </a>
           ))}
         </nav>
@@ -133,422 +142,364 @@ if (solution.equipmentStages && solution.equipmentStages.length > 0) {
     </div>
   </section>
 
-  <!-- Process Stages & Matched Equipment -->
-  <section class="alt sol-stages-sec" id="line-equipment">
-    <div class="wrap">
-      {stageGroups.length > 0 && (
-        <div class="line-stages">
-          {stageGroups.map((grp, gIdx) => (
-            <article class="line-stage-block" id={`stage-${gIdx + 1}`}>
-              <div class="ls-head">
-                <span class="ls-num">{String(gIdx + 1).padStart(2, "0")}</span>
-                <h2>{grp.stage}</h2>
+  <!-- Process Stages & Compatible Equipment (each stage title hugs top-left architectural rail like Homepage) -->
+  {stageGroups.length > 0 && (
+    <div id="line-equipment">
+      {stageGroups.map((grp, gIdx) => (
+        <section
+          class={gIdx % 2 === 0 ? "p3-sec p3-sec--warm" : "p3-sec"}
+          id={`stage-${gIdx + 1}`}
+        >
+          <div class="p3-title-bar">
+            <h2>
+              <span class="sd-stage-num">{String(gIdx + 1).padStart(2, "0")}</span>{" "}
+              {grp.stage}
+            </h2>
+            {grp.desc && <p>{grp.desc}</p>}
+          </div>
+          {grp.items.length > 0 && (
+            <div class="p3-wrap">
+              <div class="sd-eq-grid">
+                {grp.items.map((p) => (
+                  <a class="sd-eq-card" href={localePath(lang, `/products/${p.slug}/`)}>
+                    <div class="sd-eq-media">
+                      {p.imageUrl ? (
+                        <img
+                          src={`${p.imageUrl}?auto=format&w=800&q=84`}
+                          alt={p.imageAlt || p.name}
+                          loading="lazy"
+                        />
+                      ) : (
+                        <div class="sd-eq-svg">
+                          <ProductSvg kind={p.svgKey} />
+                        </div>
+                      )}
+                    </div>
+                    <div class="sd-eq-caption">
+                      <span>{p.name}</span>
+                      <span class="p3-arr" aria-hidden="true">→</span>
+                    </div>
+                  </a>
+                ))}
               </div>
-              {grp.desc && <p class="ls-desc">{grp.desc}</p>}
-              {grp.items.length > 0 && (
-                <div class="ls-grid">
-                  {grp.items.map((p) => (
-                    <a class="ls-card" href={localePath(lang, `/products/${p.slug}/`)}>
-                      <div class="ls-thumb">
-                        {p.imageUrl ? (
-                          <img
-                            src={`${p.imageUrl}?auto=format&w=800&q=84`}
-                            alt={p.imageAlt || p.name}
-                            loading="lazy"
-                          />
-                        ) : (
-                          <div class="ls-svg">
-                            <ProductSvg kind={p.svgKey} />
-                          </div>
-                        )}
-                      </div>
-                      <div class="ls-caption">
-                        <span class="ls-name">{p.name}</span>
-                        <span class="ls-arrow" aria-hidden="true">→</span>
-                      </div>
-                    </a>
-                  ))}
-                </div>
-              )}
-            </article>
-          ))}
-        </div>
-      )}
-
-      <div class="cta-band" style="margin-top:44px">
-        <div>
-          <h2>{t.solutionsUi.discussVariety}</h2>
-          <p>{t.finalCta.p}</p>
-        </div>
-        <div class="cb-btns">
-          <a class="btn btn-amber" href={`${localePath(lang, "/contact/")}?variety=${encodeURIComponent(solution.name)}&type=Turnkey`}>
-            {t.finalCta.btn} <span class="arr" aria-hidden="true">→</span>
-          </a>
-        </div>
-      </div>
+            </div>
+          )}
+        </section>
+      ))}
     </div>
-  </section>
+  )}
+
+  <InnerCtaBand
+    eyebrow={solution.latin || t.nav.solutions}
+    title={t.solutionsUi.discussVariety}
+    description={t.finalCta.p}
+    primaryLabel={t.finalCta.btn}
+    primaryHref={`${localePath(lang, "/contact/")}?variety=${encodeURIComponent(solution.name)}&type=Turnkey`}
+    secondaryLabel={t.solutionsUi.backToSolutions}
+    secondaryHref={localePath(lang, "/solutions/")}
+  />
 </BaseLayout>
 
 <style>
-  .ind-crumb-bar {
-    padding: 18px 0 10px;
-    border-bottom: 1px solid rgba(49, 104, 89, 0.1);
-    background: #ffffff;
+  .sd-intro {
+    padding-bottom: 0 !important;
   }
-  .ind-crumb-in {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    flex-wrap: wrap;
-  }
-  .ind-crumbs {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-    font-size: 13px;
-    color: var(--muted);
-  }
-  .ind-crumbs a {
-    color: var(--green-800);
-    text-decoration: none;
-    font-weight: 600;
-  }
-  .ind-crumbs a:hover {
-    text-decoration: underline;
-  }
-  .ind-crumbs .cur {
-    color: var(--ink);
-    font-weight: 600;
-  }
-  .ind-back {
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--green-800);
-    text-decoration: none;
-  }
-  .ind-back:hover {
-    text-decoration: underline;
-  }
-
-  .ind-hero {
-    padding: 28px 0 22px !important;
-    background: #ffffff;
-  }
-  .ind-hero-grid {
+  .sd-grid {
     display: grid;
     grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
-    gap: 38px;
+    gap: clamp(28px, 4vw, 56px);
     align-items: start;
   }
 
-  .sol-flow-card {
-    background: linear-gradient(155deg, #1b4336 0%, #2b5d4e 100%);
-    color: #eef7f1;
-    border-radius: 14px;
-    padding: 24px;
-    border: 1px solid rgba(49, 104, 89, 0.25);
+  .sd-blueprint {
+    background: var(--lufu-forest);
+    color: var(--lufu-white);
+    border-radius: var(--lufu-radius-md);
+    padding: clamp(22px, 2.5vw, 30px);
   }
-  .sol-flow-head {
+  .sd-bp-head {
     display: flex;
     align-items: center;
-    gap: 14px;
-    padding-bottom: 18px;
+    gap: 16px;
+    padding-bottom: 20px;
     border-bottom: 1px solid rgba(255, 255, 255, 0.16);
   }
-  .sol-thumb {
-    width: 54px;
+  .sd-thumb {
+    width: 72px;
     height: 54px;
-    border-radius: 10px;
+    border-radius: var(--lufu-radius-sm);
     overflow: hidden;
     flex: none;
-    background: rgba(255, 255, 255, 0.12);
-    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.1);
   }
-  .sol-thumb img {
+  .sd-thumb img {
     width: 100%;
     height: 100%;
     object-fit: cover;
     display: block;
   }
-  .sol-thumb-svg {
+  .sd-thumb-svg {
     display: grid;
     place-items: center;
     padding: 6px;
   }
-  .sol-flow-kicker {
+  .sd-bp-kicker {
     display: block;
-    font-family: "IBM Plex Mono", monospace;
+    font-family: var(--lufu-font-mono);
     font-size: 11px;
-    font-weight: 700;
+    font-weight: 600;
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: #9be5ba;
+    color: var(--lufu-botanical);
   }
-  .sol-flow-method {
+  .sd-bp-method {
     display: block;
-    margin-top: 3px;
-    font-size: 16px;
-    font-weight: 700;
-    color: #ffffff;
-    line-height: 1.3;
+    margin-top: 4px;
+    font-size: 16.5px;
+    font-weight: 600;
+    color: var(--lufu-white);
+    line-height: 1.32;
   }
-  .sol-step-grid {
+  .sd-step-list {
     list-style: none;
-    margin: 18px 0 0;
+    margin: 20px 0 0;
     padding: 0;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
   }
-  .sol-step-grid li {
+  .sd-step-list li {
     display: flex;
     align-items: flex-start;
     gap: 10px;
-    padding: 11px 12px;
-    border-radius: 10px;
-    background: rgba(255, 255, 255, 0.08);
+    padding: 12px 14px;
+    border-radius: var(--lufu-radius-sm);
+    background: rgba(255, 255, 255, 0.07);
     border: 1px solid rgba(255, 255, 255, 0.14);
   }
-  .sol-step-num {
-    font-family: "IBM Plex Mono", monospace;
+  .sd-step-num {
+    font-family: var(--lufu-font-mono);
     font-size: 11px;
-    font-weight: 700;
-    color: #9be5ba;
+    font-weight: 600;
+    color: var(--lufu-botanical);
     padding-top: 2px;
     flex: none;
   }
-  .sol-step-name {
+  .sd-step-name {
     font-size: 13.5px;
-    font-weight: 600;
-    color: #f3fbf6;
-    line-height: 1.35;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.94);
+    line-height: 1.4;
   }
 
-  .ind-eyebrow {
+  .sd-latin {
     display: inline-block;
-    font-family: "IBM Plex Mono", monospace;
+    font-family: var(--lufu-font-mono);
     font-size: 12px;
-    font-weight: 700;
     font-style: italic;
-    letter-spacing: 0.05em;
-    color: var(--green-700);
+    color: var(--lufu-natural);
   }
-  .ind-info h1 {
-    margin-top: 6px;
-    font-size: clamp(26px, 2.8vw, 36px);
-    line-height: 1.15;
-    font-weight: 800;
-    color: var(--green-950);
+  .sd-info .sd-overview-title {
+    margin: 8px 0 0;
+    font-size: clamp(24px, 2.4vw, 32px);
+    font-weight: 700;
+    line-height: 1.18;
+    letter-spacing: -0.02em;
+    color: var(--lufu-forest);
   }
-  .ind-summary {
-    margin-top: 12px;
-    color: var(--muted);
-    font-size: 15px;
-    line-height: 1.65;
+  .sd-summary {
+    margin: 14px 0 0;
+    font-size: 16px;
+    line-height: 1.7;
+    color: var(--lufu-secondary);
   }
-  .ind-key-specs {
+  .sd-facts {
     display: grid;
     grid-template-columns: 1.6fr 0.7fr;
-    gap: 10px;
-    margin: 20px 0 0;
+    gap: 12px;
+    margin: 24px 0 0;
   }
-  .ind-key-specs > div {
-    padding: 12px 14px;
-    border-radius: 10px;
-    background: #f6faf7;
-    border: 1px solid rgba(49, 104, 89, 0.12);
+  .sd-facts > div {
+    padding: 14px 16px;
+    border-radius: var(--lufu-radius-btn);
+    background: var(--lufu-warm-white);
+    border: 1px solid var(--lufu-border);
   }
-  .ind-key-specs dt {
+  .sd-facts dt {
+    font-family: var(--lufu-font-mono);
     font-size: 11px;
-    font-weight: 700;
+    font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.06em;
-    color: var(--green-700);
+    color: var(--lufu-natural);
   }
-  .ind-key-specs dd {
-    margin: 4px 0 0;
-    font-size: 14px;
-    font-weight: 700;
-    color: var(--green-950);
+  .sd-facts dd {
+    margin: 5px 0 0;
+    font-size: 14.5px;
+    font-weight: 600;
+    color: var(--lufu-graphite);
     line-height: 1.35;
   }
-  .ind-ctas {
+  .sd-actions {
+    margin-top: 26px;
     display: flex;
     flex-wrap: wrap;
-    gap: 10px;
-    margin-top: 22px;
+    gap: 12px;
   }
-  .ind-ctas .btn {
-    border-radius: 10px;
-    min-height: 46px;
-    padding: 10px 22px;
-    font-size: 14px;
-  }
-  .ind-cta-primary {
-    flex: 1 1 210px;
+  .sd-cta-main {
+    flex: 1 1 220px;
   }
 
-  .ind-tabs-bar {
+  .sd-anchors {
+    margin-top: 36px;
+    padding: 14px 0;
+    border-top: 1px solid var(--lufu-border);
     display: flex;
     flex-wrap: wrap;
-    gap: 8px 22px;
-    margin-top: 28px;
-    padding-top: 14px;
-    border-top: 1px solid rgba(49, 104, 89, 0.14);
+    gap: 8px 26px;
   }
-  .ind-tabs-bar a {
-    font-size: 13px;
-    font-weight: 700;
-    color: var(--green-800);
+  .sd-anchors a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--lufu-graphite);
     text-decoration: none;
-    padding: 4px 0;
+    padding: 6px 0;
     border-bottom: 2px solid transparent;
+    transition: color 180ms var(--lufu-ease), border-color 180ms var(--lufu-ease);
   }
-  .ind-tabs-bar a:hover {
-    border-bottom-color: #316859;
+  .sd-anchors a:hover,
+  .sd-anchors a:focus-visible {
+    color: var(--lufu-forest);
+    border-bottom-color: var(--lufu-forest);
   }
-  .tab-idx {
-    font-family: "IBM Plex Mono", monospace;
+  .sd-a-idx {
+    font-family: var(--lufu-font-mono);
     font-size: 11.5px;
-    color: #45a472;
-    margin-right: 3px;
+    color: var(--lufu-natural);
   }
 
-  .sol-stages-sec {
-    padding: 44px 0 64px !important;
-  }
-  .line-stages {
+  .sd-stages {
     display: grid;
-    gap: 40px;
+    gap: 44px;
   }
-  .line-stage-block {
-    display: block;
-  }
-  .ls-head {
+  .sd-stage-head {
     display: flex;
     align-items: baseline;
     gap: 12px;
     padding-bottom: 12px;
-    margin-bottom: 22px;
-    border-bottom: 2px solid #316859;
+    margin-bottom: 20px;
+    border-bottom: 1.5px solid var(--lufu-forest);
   }
-  .ls-num {
-    font-family: "IBM Plex Mono", monospace;
+  .sd-stage-num {
+    font-family: var(--lufu-font-mono);
     font-size: 13px;
-    font-weight: 700;
-    color: #45a472;
+    font-weight: 600;
+    color: var(--lufu-natural);
     letter-spacing: 0.08em;
   }
-  .ls-head h2 {
+  .sd-stage-head h2 {
     margin: 0;
-    font-size: clamp(20px, 2.2vw, 24px);
+    font-size: clamp(20px, 2vw, 26px);
     font-weight: 700;
-    color: #1c3a30;
-    letter-spacing: -0.01em;
+    color: var(--lufu-graphite);
+    letter-spacing: -0.015em;
   }
-  .ls-desc {
-    margin: -10px 0 20px;
-    color: #4c645a;
+  .sd-stage-desc {
+    margin: -8px 0 22px;
+    max-width: 72ch;
     font-size: 15px;
-    line-height: 1.65;
+    line-height: 1.68;
+    color: var(--lufu-secondary);
   }
-  .ls-grid {
+  .sd-eq-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 22px;
+    gap: 24px;
   }
-  .ls-card {
+  .sd-eq-card {
     display: flex;
     flex-direction: column;
-    text-decoration: none;
-    color: #1c3a30;
-    background: #ffffff;
-    border: 1px solid rgba(49, 104, 89, 0.12);
-    border-radius: 14px;
+    background: var(--lufu-white);
+    border: 1px solid var(--lufu-border);
+    border-radius: var(--lufu-radius-md);
     overflow: hidden;
-    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    text-decoration: none;
+    color: var(--lufu-graphite);
+    transition: border-color 200ms var(--lufu-ease), transform 200ms var(--lufu-ease);
   }
-  .ls-card:hover {
-    transform: translateY(-3px);
-    border-color: rgba(49, 104, 89, 0.32);
-    box-shadow: 0 12px 28px rgba(24, 58, 46, 0.1);
+  .sd-eq-card:hover,
+  .sd-eq-card:focus-visible {
+    border-color: var(--lufu-forest);
+    transform: translateY(-2px);
   }
-  .ls-thumb {
-    width: 100%;
-    height: 210px;
-    background: #f8fbf9;
+  .sd-eq-media {
+    aspect-ratio: 4 / 3;
+    padding: 18px;
+    background: var(--lufu-warm-white);
     display: flex;
     align-items: center;
     justify-content: center;
     overflow: hidden;
   }
-  .ls-thumb img {
+  .sd-eq-media img {
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: contain;
     display: block;
-    transition: transform 0.28s ease;
+    transition: transform 300ms var(--lufu-ease);
   }
-  .ls-card:hover .ls-thumb img {
+  .sd-eq-card:hover .sd-eq-media img {
     transform: scale(1.03);
   }
-  .ls-svg {
-    padding: 20px;
+  .sd-eq-svg {
+    padding: 16px;
     display: grid;
     place-items: center;
   }
-  .ls-caption {
+  .sd-eq-caption {
     display: flex;
     align-items: center;
-    justify-content: center;
-    gap: 8px;
-    padding: 14px 16px;
-    border-top: 1px solid rgba(49, 104, 89, 0.08);
+    justify-content: space-between;
+    gap: 10px;
+    padding: 16px 18px;
+    border-top: 1px solid var(--lufu-border);
     font-size: 15px;
     font-weight: 600;
-    text-align: center;
+    color: var(--lufu-graphite);
   }
-  .ls-arrow {
-    color: #316859;
-    transition: transform 0.18s ease;
-  }
-  .ls-card:hover .ls-arrow {
+  .sd-eq-card:hover .p3-arr {
     transform: translateX(4px);
+    color: var(--lufu-forest);
   }
 
-  @media (max-width: 900px) {
-    .ind-crumb-bar {
-      padding: 12px 0 8px;
-    }
-    .ind-back {
-      display: none;
-    }
-    .ind-hero {
-      padding: 16px 0 20px !important;
-    }
-    .ind-hero-grid {
-      grid-template-columns: 1fr;
-      gap: 20px;
-    }
-    .sol-flow-card {
-      padding: 18px 16px;
-    }
-    .sol-step-grid {
-      grid-template-columns: 1fr;
-      gap: 8px;
-    }
-    .ind-key-specs {
+  @media (max-width: 960px) {
+    .sd-grid {
       grid-template-columns: 1fr;
     }
-    .ind-ctas {
-      display: grid;
+    .sd-eq-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 680px) {
+    .sd-step-list,
+    .sd-facts,
+    .sd-eq-grid {
       grid-template-columns: 1fr;
     }
-    .ls-grid {
-      grid-template-columns: 1fr;
+    .sd-actions {
+      flex-direction: column;
+    }
+    .sd-actions a {
+      width: 100%;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sd-eq-card,
+    .sd-eq-media img {
+      transition: none !important;
     }
   }
 </style>

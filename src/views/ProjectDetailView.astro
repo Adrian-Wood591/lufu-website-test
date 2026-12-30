@@ -1,5 +1,7 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import InnerPageHero from "../components/InnerPageHero.astro";
+import InnerCtaBand from "../components/InnerCtaBand.astro";
 import { localePath, type LangCode } from "../lib/i18n";
 import { LOCALES } from "../lib/content";
 import type { ProjectCaseItem } from "../lib/types";
@@ -16,51 +18,47 @@ const t = LOCALES[lang];
   ogImage={project.ogImageUrl || project.imageUrl}
   noindex={project.noindex}
   activeNav="turnkey"
+  seamlessHeader={true}
   breadcrumbs={[
     { name: t.nav.home, path: "/" },
     { name: t.footer.projectsLink, path: "/projects/" },
     { name: project.title, path: `/projects/${project.slug}/` },
   ]}
 >
-  <div class="pj-crumb-bar">
-    <div class="wrap pj-crumb-in">
-      <nav class="pj-crumbs" aria-label="Breadcrumb">
-        <a href={localePath(lang, "/")}>{t.nav.home}</a>
-        <span class="sep" aria-hidden="true">/</span>
-        <a href={localePath(lang, "/projects/")}>{t.footer.projectsLink}</a>
-        <span class="sep" aria-hidden="true">/</span>
-        <span class="cur" aria-current="page">{project.title}</span>
-      </nav>
-      <a class="pj-back" href={localePath(lang, "/projects/")}>← {t.footer.projectsLink}</a>
-    </div>
-  </div>
+  <InnerPageHero
+    variant="compact"
+    title={project.title}
+    lead={[project.country, project.year].filter(Boolean).join(" · ") || undefined}
+    heroImage={project.imageUrl}
+    heroImageAlt={project.imageAlt || project.title}
+    photoIndex={2}
+    breadcrumbs={[
+      { name: t.nav.home, href: localePath(lang, "/") },
+      { name: t.footer.projectsLink, href: localePath(lang, "/projects/") },
+      { name: project.title },
+    ]}
+  />
 
-  <section class="pj-hero">
-    <div class="wrap">
-      <div class="pj-hero-grid">
-        <div class="pj-media">
-          <div class="pj-frame">
-            {project.country && <span class="pj-badge-left">{project.country}</span>}
-            {project.year && <span class="pj-badge-right">{project.year}</span>}
-            {project.imageUrl ? (
-              <img
-                src={`${project.imageUrl}?auto=format&w=1200&q=84`}
-                alt={project.imageAlt || project.title}
-                loading="eager"
-              />
-            ) : (
-              <span class="ph-chip">{t.productsUi.photoPlaceholder}</span>
-            )}
+  <section class="p3-sec p3-sec--compact">
+    <div class="p3-wrap">
+      <div class="pjd-grid">
+        {project.imageUrl && (
+          <div class="pjd-frame">
+            <img
+              src={`${project.imageUrl}?auto=format&w=1200&q=84`}
+              alt={project.imageAlt || project.title}
+              loading="eager"
+            />
           </div>
-        </div>
+        )}
 
-        <div class="pj-info">
-          <span class="pj-eyebrow">{[project.country, project.year].filter(Boolean).join(" · ") || t.appsUi.tag}</span>
-          <h1>{project.title}</h1>
-          <p class="pj-summary">{project.summary}</p>
+        <div class="pjd-info">
+          <span class="p3-eyebrow">{[project.country, project.year].filter(Boolean).join(" · ") || t.appsUi.tag}</span>
+          <h2 class="pjd-overview-title">{project.title}</h2>
+          <p class="pjd-summary">{project.summary}</p>
 
           {(project.capacityScale || project.country) && (
-            <dl class="pj-key-specs">
+            <dl class="pjd-specs">
               {project.capacityScale && (
                 <div><dt>{t.productsUi.capacity}</dt><dd>{project.capacityScale}</dd></div>
               )}
@@ -70,9 +68,10 @@ const t = LOCALES[lang];
             </dl>
           )}
 
-          <div class="pj-ctas">
-            <a class="btn btn-amber pj-cta-primary" href={`${localePath(lang, "/contact/")}?type=Turnkey`}>
-              {t.nav.getQuote} <span class="arr" aria-hidden="true">→</span>
+          <div class="pjd-ctas">
+            <a class="lufu-btn-primary" href={`${localePath(lang, "/contact/")}?type=Turnkey`}>
+              <span>{t.nav.getQuote}</span>
+              <span class="lufu-btn-arrow" aria-hidden="true">→</span>
             </a>
           </div>
         </div>
@@ -80,69 +79,167 @@ const t = LOCALES[lang];
     </div>
   </section>
 
-  <section class="alt pj-details">
-    <div class="wrap pj-panels">
-      {project.highlights.length > 0 && (
-        <article class="pj-panel">
-          <h2>{t.productsUi.keyFunctions}</h2>
-          <ul>
-            {project.highlights.map((h) => <li>{h}</li>)}
-          </ul>
-        </article>
-      )}
-      {project.productsUsed && project.productsUsed.length > 0 && (
-        <article class="pj-panel">
-          <h2>{t.nav.products}</h2>
-          <div class="pj-chips">
-            {project.productsUsed.map((p) => (
-              <a class="pj-chip" href={localePath(lang, `/products/${p.slug}/`)}>{p.name} →</a>
-            ))}
-          </div>
-        </article>
-      )}
-      {project.solutions && project.solutions.length > 0 && (
-        <article class="pj-panel">
-          <h2>{t.nav.solutions}</h2>
-          <div class="pj-chips">
-            {project.solutions.map((s) => (
-              <a class="pj-chip" href={localePath(lang, `/solutions/${s.slug}/`)}>{s.name} →</a>
-            ))}
-          </div>
-        </article>
-      )}
-    </div>
-  </section>
+  {(project.highlights.length > 0 || (project.productsUsed && project.productsUsed.length > 0) || (project.solutions && project.solutions.length > 0)) && (
+    <section class="p3-sec p3-sec--warm">
+      <div class="p3-wrap pjd-panels">
+        {project.highlights.length > 0 && (
+          <article class="pjd-panel">
+            <h2>{t.productsUi.keyFunctions}</h2>
+            <ul>
+              {project.highlights.map((h) => <li>{h}</li>)}
+            </ul>
+          </article>
+        )}
+        {project.productsUsed && project.productsUsed.length > 0 && (
+          <article class="pjd-panel">
+            <h2>{t.nav.products}</h2>
+            <div class="pjd-chips">
+              {project.productsUsed.map((p) => (
+                <a class="pjd-chip" href={localePath(lang, `/products/${p.slug}/`)}>{p.name} →</a>
+              ))}
+            </div>
+          </article>
+        )}
+        {project.solutions && project.solutions.length > 0 && (
+          <article class="pjd-panel">
+            <h2>{t.nav.solutions}</h2>
+            <div class="pjd-chips">
+              {project.solutions.map((s) => (
+                <a class="pjd-chip" href={localePath(lang, `/solutions/${s.slug}/`)}>{s.name} →</a>
+              ))}
+            </div>
+          </article>
+        )}
+      </div>
+    </section>
+  )}
+
+  <InnerCtaBand
+    eyebrow={t.footer.projectsLink}
+    title={t.finalCta.h2}
+    description={t.finalCta.p}
+    primaryLabel={t.finalCta.btn}
+    primaryHref={`${localePath(lang, "/contact/")}?type=Turnkey`}
+    secondaryLabel={t.footer.projectsLink}
+    secondaryHref={localePath(lang, "/projects/")}
+  />
 </BaseLayout>
 
 <style>
-  .pj-crumb-bar { padding: 18px 0 10px; border-bottom: 1px solid rgba(49, 104, 89, 0.1); background: #fff; }
-  .pj-crumb-in { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
-  .pj-crumbs { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
-  .pj-crumbs a, .pj-back { color: var(--green-800); text-decoration: none; font-weight: 600; font-size: 13px; }
-  .pj-crumbs .cur { color: var(--ink); font-weight: 600; }
-  .pj-hero { padding: 28px 0 32px !important; background: #fff; }
-  .pj-hero-grid { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr); gap: 38px; align-items: start; }
-  .pj-frame { position: relative; border-radius: 14px; border: 1px solid rgba(49, 104, 89, 0.14); background: #f5faf6; overflow: hidden; aspect-ratio: 4 / 3; display: flex; align-items: center; justify-content: center; }
-  .pj-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .pj-badge-left { position: absolute; top: 14px; left: 14px; padding: 5px 11px; border-radius: 6px; background: rgba(255, 255, 255, 0.94); color: var(--green-800); font-size: 11px; font-weight: 700; }
-  .pj-badge-right { position: absolute; top: 0; right: 16px; padding: 6px 11px; border-radius: 0 0 8px 8px; background: #316859; color: #fff; font-family: "IBM Plex Mono", monospace; font-size: 11px; font-weight: 700; }
-  .pj-eyebrow { font-family: "IBM Plex Mono", monospace; font-size: 12px; font-weight: 700; color: var(--green-700); text-transform: uppercase; letter-spacing: 0.06em; }
-  .pj-info h1 { margin-top: 8px; font-size: clamp(26px, 2.8vw, 36px); line-height: 1.15; font-weight: 800; color: var(--green-950); }
-  .pj-summary { margin-top: 12px; color: var(--muted); font-size: 15px; line-height: 1.65; }
-  .pj-key-specs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 20px 0 0; }
-  .pj-key-specs > div { padding: 12px 14px; border-radius: 10px; background: #f6faf7; border: 1px solid rgba(49, 104, 89, 0.12); }
-  .pj-key-specs dt { font-size: 11px; font-weight: 700; color: var(--green-700); text-transform: uppercase; }
-  .pj-key-specs dd { margin: 4px 0 0; font-size: 14px; font-weight: 700; color: var(--green-950); }
-  .pj-ctas { margin-top: 22px; }
-  .pj-ctas .btn { border-radius: 10px; min-height: 46px; }
-  .pj-details { padding: 44px 0 64px !important; }
-  .pj-panels { display: grid; gap: 20px; }
-  .pj-panel { background: #fff; border: 1px solid rgba(49, 104, 89, 0.12); border-radius: 14px; padding: 24px; }
-  .pj-panel h2 { font-size: 19px; font-weight: 800; margin: 0 0 14px; }
-  .pj-chips { display: flex; flex-wrap: wrap; gap: 10px; }
-  .pj-chip { padding: 8px 14px; border-radius: 8px; background: #f4faf6; border: 1px solid rgba(49, 104, 89, 0.18); color: var(--green-800); font-size: 13.5px; font-weight: 600; text-decoration: none; }
+  .pjd-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    gap: clamp(28px, 4vw, 52px);
+    align-items: start;
+  }
+  .pjd-frame {
+    border-radius: var(--lufu-radius-md);
+    border: 1px solid var(--lufu-border);
+    background: var(--lufu-warm-white);
+    overflow: hidden;
+    aspect-ratio: 4 / 3;
+  }
+  .pjd-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .pjd-info .pjd-overview-title {
+    margin: 12px 0 0;
+    font-size: clamp(24px, 2.5vw, 32px);
+    font-weight: 700;
+    line-height: 1.18;
+    letter-spacing: -0.02em;
+    color: var(--lufu-forest);
+  }
+  .pjd-summary {
+    margin: 14px 0 0;
+    font-size: 16px;
+    line-height: 1.7;
+    color: var(--lufu-secondary);
+  }
+  .pjd-specs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin: 22px 0 0;
+  }
+  .pjd-specs > div {
+    padding: 14px 16px;
+    border-radius: var(--lufu-radius-btn);
+    background: var(--lufu-warm-white);
+    border: 1px solid var(--lufu-border);
+  }
+  .pjd-specs dt {
+    font-family: var(--lufu-font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--lufu-natural);
+    text-transform: uppercase;
+  }
+  .pjd-specs dd {
+    margin: 5px 0 0;
+    font-size: 14.5px;
+    font-weight: 600;
+    color: var(--lufu-graphite);
+  }
+  .pjd-ctas {
+    margin-top: 26px;
+  }
+
+  .pjd-panels {
+    display: grid;
+    gap: 24px;
+  }
+  .pjd-panel {
+    background: var(--lufu-white);
+    border: 1px solid var(--lufu-border);
+    border-radius: var(--lufu-radius-md);
+    padding: clamp(22px, 3vw, 32px);
+  }
+  .pjd-panel h2 {
+    margin: 0 0 16px;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--lufu-graphite);
+  }
+  .pjd-panel ul {
+    margin: 0;
+    padding-left: 20px;
+    display: grid;
+    gap: 10px;
+    font-size: 15px;
+    line-height: 1.65;
+    color: var(--lufu-secondary);
+  }
+  .pjd-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .pjd-chip {
+    padding: 9px 15px;
+    border-radius: var(--lufu-radius-btn);
+    background: var(--lufu-warm-white);
+    border: 1px solid var(--lufu-border);
+    color: var(--lufu-forest);
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: border-color 180ms var(--lufu-ease), background-color 180ms var(--lufu-ease);
+  }
+  .pjd-chip:hover {
+    border-color: var(--lufu-forest);
+    background: var(--lufu-mist);
+  }
+
   @media (max-width: 900px) {
-    .pj-back { display: none; }
-    .pj-hero-grid { grid-template-columns: 1fr; gap: 20px; }
+    .pjd-grid {
+      grid-template-columns: 1fr;
+    }
+    .pjd-specs {
+      grid-template-columns: 1fr;
+    }
   }
 </style>

@@ -1,15 +1,20 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import InnerPageHero from "../components/InnerPageHero.astro";
+import InnerCtaBand from "../components/InnerCtaBand.astro";
 import ProductSvg from "../components/ProductSvg.astro";
 import { localePath, type LangCode } from "../lib/i18n";
 import { LOCALES } from "../lib/content";
+import { getPublicModel, isInternalCode, isPublicValue } from "../lib/format";
 import type { ProductItem } from "../lib/types";
 
 export interface Props { lang: LangCode; product: ProductItem; }
 const { lang, product } = Astro.props;
 const t = LOCALES[lang];
 
-const isVerified = (v?: string) => Boolean(v && v.trim() && !/to be confirmed|\[to be added\]/i.test(v));
+const isVerified = isPublicValue;
+const showCode = Boolean(product.code && !isInternalCode(product.code));
+const cleanProcessLabel = (v?: string) => (v ? v.replace(/\s*\((?:EQ|EQUIPMENT)[-\s_]*0*\d+\)/gi, "").trim() : "");
 
 // Localized section labels (concise, objective industrial terminology)
 const SEC_LABELS: Record<LangCode, {
@@ -148,7 +153,7 @@ const allPhotos = [
 ];
 
 // Clean verified model string
-const cleanModel = isVerified(product.modelLabel) ? product.modelLabel : "";
+const cleanModel = getPublicModel(product.modelLabel);
 
 // Build verified Technical Specification rows (never fabricate specs)
 const specRows: { label: string; value: string; highlight?: boolean }[] = [];
@@ -241,6 +246,7 @@ const productSchema: Record<string, any> = {
   ogImage={product.ogImageUrl || product.imageUrl}
   noindex={product.noindex}
   activeNav="products"
+  seamlessHeader={true}
   breadcrumbs={[
     { name: t.nav.home, path: "/" },
     { name: t.nav.products, path: "/products/" },
@@ -248,23 +254,23 @@ const productSchema: Record<string, any> = {
   ]}
   extraSchemas={[productSchema]}
 >
-  <!-- Compact Breadcrumb Strip -->
-  <div class="pdp-crumb-bar">
-    <div class="wrap pdp-crumb-in">
-      <nav class="pdp-crumbs" aria-label="Breadcrumb">
-        <a href={localePath(lang, "/")}>{t.nav.home}</a>
-        <span aria-hidden="true">/</span>
-        <a href={localePath(lang, "/products/")}>{t.nav.products}</a>
-        <span aria-hidden="true">/</span>
-        <span class="cur" aria-current="page">{product.name}</span>
-      </nav>
-      <a class="pdp-back" href={localePath(lang, "/products/")}>← {t.productsUi.backToProducts}</a>
-    </div>
-  </div>
+  <InnerPageHero
+    variant="compact"
+    title={product.name}
+    lead={product.categoryName || product.stage || undefined}
+    heroImage={product.imageUrl}
+    heroImageAlt={product.imageAlt || product.name}
+    photoIndex={0}
+    breadcrumbs={[
+      { name: t.nav.home, href: localePath(lang, "/") },
+      { name: t.nav.products, href: localePath(lang, "/products/") },
+      { name: product.name },
+    ]}
+  />
 
   <!-- SECTION 1: Product Overview -->
   <section class="pdp-overview">
-    <div class="wrap">
+    <div class="p3-wrap">
       <div class="pdp-hero-grid">
         <div class="pdp-media">
           <div class="pdp-stage">
@@ -322,9 +328,9 @@ const productSchema: Record<string, any> = {
         <div class="pdp-summary-col">
           <div class="pdp-kicker">
             <span>{product.categoryName || product.stage || t.nav.products}</span>
-            {product.code && <span class="pdp-code">{product.code}</span>}
+            {showCode && <span class="pdp-code">{product.code}</span>}
           </div>
-          <h1>{product.name}</h1>
+          <h2 class="pdp-overview-title">{product.name}</h2>
           {cleanModel && <p class="pdp-model">{cleanModel}</p>}
           <p class="pdp-desc">{product.summary}</p>
 
@@ -368,10 +374,10 @@ const productSchema: Record<string, any> = {
   <!-- SECTION 2: Key Features -->
   {showFeatures && (
     <section class="pdp-sec pdp-sec-alt" id="features">
-      <div class="wrap">
-        <div class="pdp-sec-head">
-          <h2>{ui.features}</h2>
-        </div>
+      <div class="p3-title-bar">
+        <h2>{ui.features}</h2>
+      </div>
+      <div class="p3-wrap">
 
         {hasDetailedFeatures ? (
           <div class="pdp-feat-grid">
@@ -411,10 +417,10 @@ const productSchema: Record<string, any> = {
   <!-- SECTION 3: Technical Specifications (+ optional Available Configurations) -->
   {showSpecs && (
     <section class="pdp-sec" id="specifications">
-      <div class="wrap">
-        <div class="pdp-sec-head">
-          <h2>{ui.specs}</h2>
-        </div>
+      <div class="p3-title-bar">
+        <h2>{ui.specs}</h2>
+      </div>
+      <div class="p3-wrap">
 
         {specRows.length > 0 && (
           <div class="pdp-table-wrap">
@@ -458,10 +464,10 @@ const productSchema: Record<string, any> = {
   <!-- SECTION 4: Machine in Action (Conditionally rendered only if published content exists) -->
   {showAction && (
     <section class="pdp-sec pdp-sec-alt" id="in-action">
-      <div class="wrap">
-        <div class="pdp-sec-head">
-          <h2>{ui.action}</h2>
-        </div>
+      <div class="p3-title-bar">
+        <h2>{ui.action}</h2>
+      </div>
+      <div class="p3-wrap">
 
         {actionData?.workingPrinciple && (
           <div class="pdp-principle">
@@ -523,11 +529,11 @@ const productSchema: Record<string, any> = {
   <!-- SECTION 5: Production Line Integration (Conditionally rendered) -->
   {showLineIntegration && (
     <section class="pdp-sec" id="line-integration">
-      <div class="wrap">
-        <div class="pdp-sec-head">
-          <h2>{ui.line}</h2>
-          {lineData?.integrationSummary && <p>{lineData.integrationSummary}</p>}
-        </div>
+      <div class="p3-title-bar">
+        <h2>{ui.line}</h2>
+        {lineData?.integrationSummary && <p>{lineData.integrationSummary}</p>}
+      </div>
+      <div class="p3-wrap">
 
         {hasLineFlow && (
           <div class="pdp-flow-bar" role="list" aria-label={ui.line}>
@@ -540,7 +546,7 @@ const productSchema: Record<string, any> = {
             {lineData?.upstreamProcess && <span class="pdp-flow-arrow" aria-hidden="true">→</span>}
             <div class="pdp-flow-node is-current" role="listitem">
               <span class="pdp-flow-label">{ui.current}</span>
-              <strong>{lineData?.currentProcess || product.name}</strong>
+              <strong>{cleanProcessLabel(lineData?.currentProcess) || product.name}</strong>
             </div>
             {lineData?.downstreamProcess && <span class="pdp-flow-arrow" aria-hidden="true">→</span>}
             {lineData?.downstreamProcess && (
@@ -590,14 +596,14 @@ const productSchema: Record<string, any> = {
     </section>
   )}
 
-  <!-- SECTION 6: Support & Resources (Conditionally rendered) + Final Inquiry CTA -->
-  <section class="pdp-sec pdp-sec-alt" id={showSupport ? "support" : undefined}>
-    <div class="wrap">
-      {showSupport && (
+  <!-- SECTION 6: Support & Resources (Conditionally rendered) -->
+  {showSupport && (
+    <section class="pdp-sec pdp-sec-alt" id="support">
+      <div class="p3-title-bar">
+        <h2>{ui.support}</h2>
+      </div>
+      <div class="p3-wrap">
         <div class="pdp-support-block">
-          <div class="pdp-sec-head">
-            <h2>{ui.support}</h2>
-          </div>
           <div class="pdp-support-grid">
             {hasSupportList && (
               <div class="pdp-support-col">
@@ -629,22 +635,19 @@ const productSchema: Record<string, any> = {
             )}
           </div>
         </div>
-      )}
-
-      <div class="pdp-bottom-cta">
-        <div>
-          <h2>{t.productsUi.discussMachine}</h2>
-          <p>{ui.quotePrompt}</p>
-        </div>
-        <a
-          class="pdp-btn-primary"
-          href={`${localePath(lang, "/contact/")}?product=${encodeURIComponent(product.name)}&type=Equipment`}
-        >
-          {t.productsUi.requestQuote} <span aria-hidden="true">→</span>
-        </a>
       </div>
-    </div>
-  </section>
+    </section>
+  )}
+
+  <InnerCtaBand
+    eyebrow={product.categoryName || t.nav.products}
+    title={t.productsUi.discussMachine}
+    description={ui.quotePrompt}
+    primaryLabel={t.productsUi.requestQuote}
+    primaryHref={`${localePath(lang, "/contact/")}?product=${encodeURIComponent(product.name)}&type=Equipment`}
+    secondaryLabel={t.productsUi.backToProducts}
+    secondaryHref={localePath(lang, "/products/")}
+  />
 
   <!-- Native Accessible Image Lightbox Dialog -->
   {allPhotos.length > 0 && (
@@ -711,66 +714,29 @@ const productSchema: Record<string, any> = {
 </BaseLayout>
 
 <style>
-  :root {
-    --lufu-ind: #465947;
-    --lufu-ind-hover: #384939;
-    --lufu-border: #e1e6e1;
-    --lufu-surface: #f7f9f7;
-    --lufu-text: #1c241d;
-    --lufu-muted: #566357;
-  }
-
-  /* Breadcrumb strip */
-  .pdp-crumb-bar {
-    padding: 16px 0 12px;
-    border-bottom: 1px solid var(--lufu-border);
-    background: #ffffff;
-  }
-  .pdp-crumb-in {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    flex-wrap: wrap;
-  }
-  .pdp-crumbs {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-    font-size: 13px;
-    color: var(--lufu-muted);
-  }
-  .pdp-crumbs a,
-  .pdp-back {
-    color: var(--lufu-ind);
-    text-decoration: none;
-    font-weight: 600;
-    font-size: 13px;
-  }
-  .pdp-crumbs a:hover,
-  .pdp-back:hover {
-    text-decoration: underline;
-  }
-  .pdp-crumbs .cur {
-    color: var(--lufu-text);
-    font-weight: 600;
+  .pdp-overview,
+  .pdp-sec {
+    --lufu-ind: var(--lufu-forest);
+    --lufu-ind-hover: var(--lufu-forest-dark);
+    --lufu-surface: var(--lufu-warm-white);
+    --lufu-text: var(--lufu-graphite);
+    --lufu-muted: var(--lufu-secondary);
   }
 
   /* Section 1: Product Overview */
   .pdp-overview {
-    padding: 32px 0 0 !important;
-    background: #ffffff;
+    padding: 36px 0 0 !important;
+    background: var(--lufu-white);
   }
   .pdp-hero-grid {
     display: grid;
-    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
-    gap: 48px;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: clamp(28px, 4vw, 56px);
     align-items: start;
   }
   .pdp-stage {
     border: 1px solid var(--lufu-border);
-    border-radius: 8px;
+    border-radius: var(--lufu-radius-md);
     background: var(--lufu-surface);
     overflow: hidden;
     aspect-ratio: 4 / 3;
@@ -780,10 +746,12 @@ const productSchema: Record<string, any> = {
   }
   .pdp-zoom-trigger {
     position: relative;
-    display: block;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     width: 100%;
     height: 100%;
-    padding: 0;
+    padding: 20px;
     border: none;
     background: transparent;
     cursor: zoom-in;
@@ -791,17 +759,17 @@ const productSchema: Record<string, any> = {
   .pdp-main-img {
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: contain;
     display: block;
   }
   .pdp-zoom-hint {
     position: absolute;
     right: 12px;
     bottom: 12px;
-    width: 32px;
-    height: 32px;
+    width: 34px;
+    height: 34px;
     border-radius: 6px;
-    background: rgba(28, 36, 29, 0.68);
+    background: rgba(24, 63, 54, 0.78);
     color: #ffffff;
     display: grid;
     place-items: center;
@@ -817,7 +785,7 @@ const productSchema: Record<string, any> = {
     margin-top: 12px;
   }
   .pdp-thumb {
-    padding: 0;
+    padding: 4px;
     border: 1.5px solid var(--lufu-border);
     border-radius: 6px;
     overflow: hidden;
@@ -831,7 +799,7 @@ const productSchema: Record<string, any> = {
   .pdp-thumb img {
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: contain;
     display: block;
   }
 
@@ -853,12 +821,12 @@ const productSchema: Record<string, any> = {
     background: var(--lufu-surface);
     color: var(--lufu-text);
   }
-  .pdp-summary-col h1 {
+  .pdp-summary-col .pdp-overview-title {
     margin: 10px 0 0;
-    font-size: clamp(26px, 2.6vw, 34px);
-    line-height: 1.18;
+    font-size: clamp(24px, 2.3vw, 30px);
+    line-height: 1.2;
     font-weight: 700;
-    color: var(--lufu-text);
+    color: var(--lufu-forest);
     letter-spacing: -0.015em;
   }
   .pdp-model {

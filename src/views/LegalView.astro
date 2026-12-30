@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import InnerPageHero from "../components/InnerPageHero.astro";
 import { localePath, type LangCode } from "../lib/i18n";
 import { LOCALES } from "../lib/content";
 import { getLegalPage } from "../lib/sanity";
@@ -27,19 +28,39 @@ const paragraphs = cms && cms.paragraphs.length > 0 ? cms.paragraphs : fallbackM
   title={fallbackMap.seoTitle}
   description={paragraphs[0] || title}
   activeNav=""
+  seamlessHeader={true}
   breadcrumbs={[{ name: t.nav.home, path: "/" }, { name: title, path: fallbackMap.path }]}
 >
-  <section class="page-hero">
-    <div class="wrap">
-      <nav class="crumbs" aria-label="Breadcrumb">
-        <a href={localePath(lang, "/")}>{t.nav.home}</a><span class="sep">/</span><span class="cur" aria-current="page">{title}</span>
-      </nav>
-      <h1>{title}</h1>
-    </div>
-  </section>
-  <section>
-    <div class="wrap legal-body">
-      {paragraphs.map((p) => <p style="margin-bottom:18px">{p}</p>)}
+  <InnerPageHero
+    variant="compact"
+    title={title}
+    photoIndex={0}
+    breadcrumbs={[
+      { name: t.nav.home, href: localePath(lang, "/") },
+      { name: title },
+    ]}
+  />
+
+  <section class="p3-sec">
+    <div class="p3-wrap p3-wrap--legal lg-prose">
+      {paragraphs.map((p) => (
+        <p>{p}</p>
+      ))}
     </div>
   </section>
 </BaseLayout>
+
+<style>
+  .lg-prose {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .lg-prose p {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.78;
+    color: var(--lufu-graphite);
+    max-width: 74ch;
+  }
+</style>

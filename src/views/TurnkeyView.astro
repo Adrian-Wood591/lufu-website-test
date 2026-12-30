@@ -1,5 +1,7 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import InnerPageHero from "../components/InnerPageHero.astro";
+import InnerCtaBand from "../components/InnerCtaBand.astro";
 import { localePath, type LangCode } from "../lib/i18n";
 import { LOCALES } from "../lib/content";
 import { getListingPage, getTurnkeySolutions } from "../lib/sanity";
@@ -20,355 +22,312 @@ const [cms, turnkeySystems] = await Promise.all([
   ogImage={cms?.ogImageUrl}
   noindex={cms?.noindex}
   activeNav="turnkey"
+  seamlessHeader={true}
   breadcrumbs={[{ name: t.nav.home, path: "/" }, { name: t.nav.turnkey, path: "/turnkey-projects/" }]}
 >
-  <!-- Compact Industrial Breadcrumb Strip -->
-  <div class="tk-crumb-bar">
-    <div class="wrap tk-crumb-in">
-      <nav class="tk-crumbs" aria-label="Breadcrumb">
-        <a href={localePath(lang, "/")}>{t.nav.home}</a>
-        <span class="sep" aria-hidden="true">/</span>
-        <span class="cur" aria-current="page">{t.nav.turnkey}</span>
-      </nav>
-      <a class="tk-back" href={localePath(lang, "/projects/")}>{t.footer.projectsLink} →</a>
+  <InnerPageHero
+    variant="corporate"
+    title={cms?.heading || t.paths.b.title}
+    lead={cms?.lead || t.processUi.lead}
+    photoIndex={1}
+    breadcrumbs={[
+      { name: t.nav.home, href: localePath(lang, "/") },
+      { name: t.nav.turnkey },
+    ]}
+  >
+    <div slot="actions" class="tk-hero-btns">
+      <a class="lufu-btn-primary" href={`${localePath(lang, "/contact/")}?type=Turnkey`}>
+        <span>{t.finalCta.btn}</span>
+        <span class="lufu-btn-arrow" aria-hidden="true">→</span>
+      </a>
+      <a class="lufu-btn-secondary" href={localePath(lang, "/projects/")}>
+        <span>{t.footer.projectsLink}</span>
+      </a>
     </div>
-  </div>
+  </InnerPageHero>
 
-  <!-- Above-the-Fold Industrial Turnkey Overview -->
-  <section class="tk-hero">
-    <div class="wrap">
-      <div class="tk-hero-grid">
-        <!-- Left: Compact 6-Stage Engineering Execution Matrix -->
-        <div class="tk-blueprint-card" id="delivery-steps">
-          <div class="tk-bp-head">
-            <span class="tk-bp-tag">{cms?.tag || t.processUi.tag}</span>
-            <span class="tk-bp-code">TURNKEY · 01–{String(t.processUi.steps.length).padStart(2, "0")}</span>
-          </div>
-          <ol class="tk-bp-grid">
-            {t.processUi.steps.map((st, idx) => (
-              <li>
-                <span class="tk-bp-num">{String(idx + 1).padStart(2, "0")}</span>
-                <div>
-                  <strong>{st.title}</strong>
-                  <span>{st.desc}</span>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </div>
-
-        <!-- Right: Turnkey Value Prop, Scope Overview & Immediate Quote CTA -->
-        <div class="tk-info">
-          <span class="tk-eyebrow">{cms?.tag || t.processUi.tag}</span>
-          <h1>{cms?.heading || t.paths.b.title}</h1>
-          <p class="tk-lead">{cms?.lead || t.processUi.lead}</p>
-
-          <dl class="tk-key-cards">
-            <div>
-              <dt>{t.processUi.scopeATitle}</dt>
-              <dd>{t.processUi.scopeAItems.length} · {t.paths.b.num}</dd>
-            </div>
-            <div>
-              <dt>{t.processUi.scopeBTitle}</dt>
-              <dd>{t.processUi.scopeBItems.length}</dd>
-            </div>
-          </dl>
-
-          <div class="tk-ctas">
-            <a class="btn btn-amber tk-cta-primary" href={`${localePath(lang, "/contact/")}?type=Turnkey`}>
-              {t.finalCta.btn} <span class="arr" aria-hidden="true">→</span>
-            </a>
-            <a class="btn btn-outline" href="#scope-matrix">
-              {t.processUi.scopeATitle}
-            </a>
-          </div>
-        </div>
-      </div>
-
-      <nav class="tk-tabs-bar" aria-label="Turnkey sections">
-        <a href="#delivery-steps">{cms?.tag || t.processUi.tag}</a>
-        <a href="#scope-matrix">{t.processUi.scopeATitle}</a>
-        {turnkeySystems.length > 0 && <a href="#production-systems">{t.nav.solutions}</a>}
-      </nav>
+  <!-- 6-Stage Engineering Execution Workflow (Deep Forest Band) -->
+  <section class="p3-sec p3-sec--forest" id="delivery-steps">
+    <div class="p3-title-bar">
+      <h2>{t.processUi.h2}</h2>
+    </div>
+    <div class="p3-wrap">
+      <ol class="tk-wf-grid">
+        {t.processUi.steps.map((st, idx) => (
+          <li class="tk-wf-item">
+            <span class="tk-wf-num">{String(idx + 1).padStart(2, "0")}</span>
+            <h3>{st.title}</h3>
+            <p>{st.desc}</p>
+          </li>
+        ))}
+      </ol>
     </div>
   </section>
 
-  <!-- Scope of Supply & Production Systems -->
-  <section class="alt tk-details">
-    <div class="wrap">
-      <div class="scope" id="scope-matrix">
-        <div class="scope-box scope-a">
+  <!-- Scope of Supply Matrix -->
+  <section class="p3-sec" id="scope-matrix">
+    <div class="p3-wrap">
+      <div class="tk-scope-grid">
+        <div class="tk-scope-card tk-scope-card--primary">
           <h3>{t.processUi.scopeATitle}</h3>
           <ul>
             {t.processUi.scopeAItems.map((it) => (
-              <li><svg width="17" height="17" viewBox="0 0 18 18" fill="none"><path d="M3 9.5 7 13 15 4.5" stroke="#9be5ba" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg>{it}</li>
+              <li>
+                <svg width="16" height="16" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                  <path d="M3 9.5 7 13 15 4.5" stroke="#A8C8B5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <span>{it}</span>
+              </li>
             ))}
           </ul>
-          <p class="sc-note">{t.processUi.scopeANote}</p>
+          <p class="tk-scope-note">{t.processUi.scopeANote}</p>
         </div>
-        <div class="scope-box scope-b">
+
+        <div class="tk-scope-card">
           <h3>{t.processUi.scopeBTitle}</h3>
           <ul>
             {t.processUi.scopeBItems.map((it) => (
-              <li><svg width="17" height="17" viewBox="0 0 18 18" fill="none"><path d="M3 9.5 7 13 15 4.5" stroke="#45a472" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg>{it}</li>
+              <li>
+                <svg width="16" height="16" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                  <path d="M3 9.5 7 13 15 4.5" stroke="#24564B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <span>{it}</span>
+              </li>
             ))}
           </ul>
-          <p class="sc-note">{t.processUi.scopeBNote}</p>
+          <p class="tk-scope-note">{t.processUi.scopeBNote}</p>
         </div>
       </div>
+    </div>
+  </section>
 
-      {turnkeySystems.length > 0 && (
-        <div class="applications" id="production-systems" style="margin-top:40px">
+  <!-- Turnkey Production Systems -->
+  {turnkeySystems.length > 0 && (
+    <section class="p3-sec p3-sec--warm" id="production-systems">
+      <div class="p3-title-bar">
+        <h2>{t.paths.b.title}</h2>
+      </div>
+      <div class="p3-wrap">
+        <div class="tk-sys-grid">
           {turnkeySystems.map((sys) => (
-            <article class="application">
-              <span class="a-num">{sys.num}</span>
+            <article class="tk-sys-card">
+              <span class="tk-sys-num">{sys.num}</span>
               <h3>{sys.title}</h3>
               <p>{sys.desc}</p>
               {sys.steps.length > 0 && (
-                <div class="flow" style="margin-top:14px">
+                <div class="tk-sys-flow">
                   {sys.steps.map((st, sIdx) => (
                     <>
-                      <span class="step">{st}</span>
-                      {sIdx < sys.steps.length - 1 && <span class="f-arr" aria-hidden="true">→</span>}
+                      <span class="tk-sys-step">{st}</span>
+                      {sIdx < sys.steps.length - 1 && <span class="tk-sys-arr" aria-hidden="true">→</span>}
                     </>
                   ))}
                 </div>
               )}
-              {sys.note && <span class="a-kind" style="margin-top:14px;display:inline-block">{sys.note}</span>}
+              {sys.note && <span class="tk-sys-note">{sys.note}</span>}
             </article>
           ))}
         </div>
-      )}
-
-      <div class="cta-band" style="margin-top:44px">
-        <div>
-          <h2>{t.finalCta.h2}</h2>
-          <p>{t.finalCta.p}</p>
-        </div>
-        <div class="cb-btns">
-          <a class="btn btn-amber" href={`${localePath(lang, "/contact/")}?type=Turnkey`}>{t.finalCta.btn} <span class="arr" aria-hidden="true">→</span></a>
-        </div>
       </div>
-    </div>
-  </section>
+    </section>
+  )}
+
+  <InnerCtaBand
+    eyebrow={t.nav.turnkey}
+    title={t.finalCta.h2}
+    description={t.finalCta.p}
+    primaryLabel={t.finalCta.btn}
+    primaryHref={`${localePath(lang, "/contact/")}?type=Turnkey`}
+    secondaryLabel={t.footer.projectsLink}
+    secondaryHref={localePath(lang, "/projects/")}
+  />
 </BaseLayout>
 
 <style>
-  .tk-crumb-bar {
-    padding: 18px 0 10px;
-    border-bottom: 1px solid rgba(49, 104, 89, 0.1);
-    background: #ffffff;
-  }
-  .tk-crumb-in {
+  .tk-hero-btns {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
     flex-wrap: wrap;
-  }
-  .tk-crumbs {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 13px;
-    color: var(--muted);
-  }
-  .tk-crumbs a {
-    color: var(--green-800);
-    text-decoration: none;
-    font-weight: 600;
-  }
-  .tk-crumbs .cur {
-    color: var(--ink);
-    font-weight: 600;
-  }
-  .tk-back {
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--green-800);
-    text-decoration: none;
-  }
-
-  .tk-hero {
-    padding: 28px 0 22px !important;
-    background: #ffffff;
-  }
-  .tk-hero-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-    gap: 38px;
-    align-items: start;
-  }
-
-  .tk-blueprint-card {
-    background: linear-gradient(155deg, #1b4336 0%, #2a5b4c 100%);
-    color: #eef7f1;
-    border-radius: 14px;
-    padding: 22px 24px;
-    border: 1px solid rgba(49, 104, 89, 0.25);
-  }
-  .tk-bp-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
     gap: 12px;
-    padding-bottom: 14px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.16);
-    font-family: "IBM Plex Mono", monospace;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: #9be5ba;
   }
-  .tk-bp-code {
-    opacity: 0.8;
-  }
-  .tk-bp-grid {
+
+  .tk-wf-grid {
     list-style: none;
-    margin: 16px 0 0;
+    margin: 0;
     padding: 0;
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 28px 36px;
   }
-  .tk-bp-grid li {
+  .tk-wf-item {
+    padding-top: 20px;
+    border-top: 1px solid rgba(255, 255, 255, 0.2);
+  }
+  .tk-wf-num {
+    display: inline-block;
+    font-family: var(--lufu-font-mono);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    color: var(--lufu-botanical);
+  }
+  .tk-wf-item h3 {
+    margin: 10px 0 0;
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--lufu-white);
+  }
+  .tk-wf-item p {
+    margin: 10px 0 0;
+    font-size: 14.5px;
+    line-height: 1.65;
+    color: rgba(255, 255, 255, 0.78);
+  }
+
+  .tk-scope-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px;
+  }
+  .tk-scope-card {
+    padding: clamp(26px, 3vw, 38px);
+    border-radius: var(--lufu-radius-md);
+    background: var(--lufu-warm-white);
+    border: 1px solid var(--lufu-border);
+    display: flex;
+    flex-direction: column;
+  }
+  .tk-scope-card--primary {
+    background: var(--lufu-forest);
+    border-color: var(--lufu-forest);
+    color: var(--lufu-white);
+  }
+  .tk-scope-card h3 {
+    margin: 0 0 20px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--lufu-border);
+    font-size: clamp(19px, 1.8vw, 22px);
+    font-weight: 700;
+    color: var(--lufu-graphite);
+  }
+  .tk-scope-card--primary h3 {
+    border-bottom-color: rgba(255, 255, 255, 0.18);
+    color: var(--lufu-white);
+  }
+  .tk-scope-card ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 12px;
+    flex: 1;
+  }
+  .tk-scope-card li {
     display: flex;
     align-items: flex-start;
     gap: 10px;
-    padding: 11px 12px;
-    border-radius: 10px;
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-  }
-  .tk-bp-num {
-    font-family: "IBM Plex Mono", monospace;
-    font-size: 11px;
-    font-weight: 700;
-    color: #9be5ba;
-    padding-top: 2px;
-    flex: none;
-  }
-  .tk-bp-grid strong {
-    display: block;
-    font-size: 13.5px;
-    font-weight: 700;
-    color: #ffffff;
-    line-height: 1.3;
-  }
-  .tk-bp-grid li div span {
-    display: block;
-    margin-top: 4px;
-    font-size: 12px;
-    color: rgba(238, 247, 241, 0.78);
-    line-height: 1.45;
-  }
-
-  .tk-eyebrow {
-    display: inline-block;
-    font-family: "IBM Plex Mono", monospace;
-    font-size: 11.5px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--green-700);
-  }
-  .tk-info h1 {
-    margin-top: 8px;
-    font-size: clamp(26px, 2.8vw, 36px);
-    line-height: 1.15;
-    font-weight: 800;
-    color: var(--green-950);
-  }
-  .tk-lead {
-    margin-top: 12px;
-    color: var(--muted);
     font-size: 15px;
-    line-height: 1.65;
+    line-height: 1.55;
+    color: var(--lufu-graphite);
   }
-  .tk-key-cards {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-    margin: 20px 0 0;
+  .tk-scope-card--primary li {
+    color: rgba(255, 255, 255, 0.92);
   }
-  .tk-key-cards > div {
-    padding: 12px 14px;
-    border-radius: 10px;
-    background: #f6faf7;
-    border: 1px solid rgba(49, 104, 89, 0.12);
+  .tk-scope-card li svg {
+    flex: none;
+    margin-top: 3px;
   }
-  .tk-key-cards dt {
-    font-size: 11px;
-    font-weight: 700;
-    color: var(--green-700);
-  }
-  .tk-key-cards dd {
-    margin: 4px 0 0;
-    font-size: 14px;
-    font-weight: 700;
-    color: var(--green-950);
-  }
-  .tk-ctas {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-top: 22px;
-  }
-  .tk-ctas .btn {
-    border-radius: 10px;
-    min-height: 46px;
-    padding: 10px 22px;
-    font-size: 14px;
-  }
-  .tk-cta-primary {
-    flex: 1 1 200px;
-  }
-
-  .tk-tabs-bar {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px 24px;
-    margin-top: 28px;
-    padding-top: 14px;
-    border-top: 1px solid rgba(49, 104, 89, 0.14);
-  }
-  .tk-tabs-bar a {
+  .tk-scope-note {
+    margin: 22px 0 0;
+    padding-top: 16px;
+    border-top: 1px solid var(--lufu-border);
     font-size: 13.5px;
+    line-height: 1.6;
+    color: var(--lufu-secondary);
+  }
+  .tk-scope-card--primary .tk-scope-note {
+    border-top-color: rgba(255, 255, 255, 0.16);
+    color: rgba(255, 255, 255, 0.76);
+  }
+
+  .tk-sys-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+  }
+  .tk-sys-card {
+    padding: clamp(24px, 2.8vw, 32px);
+    border-radius: var(--lufu-radius-md);
+    background: var(--lufu-white);
+    border: 1px solid var(--lufu-border);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .tk-sys-num {
+    font-family: var(--lufu-font-mono);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--lufu-natural);
+  }
+  .tk-sys-card h3 {
+    margin: 0;
+    font-size: 20px;
     font-weight: 700;
-    color: var(--green-800);
-    text-decoration: none;
-    padding: 4px 0;
-    border-bottom: 2px solid transparent;
+    color: var(--lufu-graphite);
   }
-  .tk-tabs-bar a:hover {
-    border-bottom-color: #316859;
+  .tk-sys-card p {
+    margin: 0;
+    font-size: 14.5px;
+    line-height: 1.68;
+    color: var(--lufu-secondary);
+  }
+  .tk-sys-flow {
+    margin-top: 6px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .tk-sys-step {
+    padding: 5px 10px;
+    border-radius: var(--lufu-radius-sm);
+    background: var(--lufu-mist);
+    color: var(--lufu-forest);
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+  .tk-sys-arr {
+    color: var(--lufu-natural);
+    font-size: 13px;
+  }
+  .tk-sys-note {
+    margin-top: auto;
+    padding-top: 12px;
+    border-top: 1px solid var(--lufu-border);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--lufu-forest);
   }
 
-  .tk-details {
-    padding: 44px 0 64px !important;
+  @media (max-width: 960px) {
+    .tk-wf-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .tk-scope-grid,
+    .tk-sys-grid {
+      grid-template-columns: 1fr;
+    }
   }
-
-  @media (max-width: 900px) {
-    .tk-crumb-bar {
-      padding: 12px 0 8px;
-    }
-    .tk-back {
-      display: none;
-    }
-    .tk-hero {
-      padding: 16px 0 20px !important;
-    }
-    .tk-hero-grid {
-      grid-template-columns: 1fr;
-      gap: 20px;
-    }
-    .tk-bp-grid {
+  @media (max-width: 640px) {
+    .tk-wf-grid {
       grid-template-columns: 1fr;
     }
-    .tk-ctas {
-      display: grid;
-      grid-template-columns: 1fr;
+    .tk-hero-btns {
+      width: 100%;
+    }
+    .tk-hero-btns a {
+      width: 100%;
     }
   }
 </style>

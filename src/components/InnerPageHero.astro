@@ -1,0 +1,118 @@
+---
+import Breadcrumbs, { type BreadcrumbItem } from "./Breadcrumbs.astro";
+import { getHomePage } from "../lib/sanity";
+
+export interface Props {
+  variant?: "corporate" | "compact";
+  title: string;
+  lead?: string;
+  breadcrumbs: BreadcrumbItem[];
+  tone?: "light" | "mist";
+  heroImage?: string;
+  heroImageAlt?: string;
+  photoIndex?: number;
+}
+
+const {
+  variant = "corporate",
+  title,
+  lead,
+  breadcrumbs,
+  tone = "light",
+  heroImage,
+  heroImageAlt,
+  photoIndex = 0,
+} = Astro.props;
+
+let resolvedImg = heroImage || "";
+let resolvedAlt = heroImageAlt || title;
+
+if (!resolvedImg) {
+  const homeCms = await getHomePage("en");
+  const slides = (homeCms?.heroSlides || []).filter((s) => Boolean(s.url));
+  if (slides.length > 0) {
+    const picked = slides[photoIndex % slides.length];
+    resolvedImg = `${picked.url}?auto=format&w=1400&q=82`;
+    resolvedAlt = picked.alt || title;
+  } else if (homeCms?.heroImageUrl) {
+    resolvedImg = `${homeCms.heroImageUrl}?auto=format&w=1400&q=82`;
+  } else {
+    resolvedImg = "/assets/hero-stage.webp";
+  }
+} else if (resolvedImg.startsWith("http") && !resolvedImg.includes("?")) {
+  resolvedImg = `${resolvedImg}?auto=format&w=1400&q=82`;
+}
+---
+
+<section class={`p3-hero p3-hero--${variant} p3-hero--${tone}`} data-p3-sticky-hero>
+  <!-- Ethereal layered botanical-mist canvas matching Homepage Hero seamlessly -->
+  <div class="p3-hero-canvas" aria-hidden="true"></div>
+
+  <div class="p3-hero-stage" data-p3-hero-stage>
+    <!-- Right Sweeping Diagonal Photography Stage (matching Homepage Hero angle) -->
+    <div class="p3-hero-media" aria-hidden="true">
+      <div class="p3-hero-plane-mist"></div>
+      <div class="p3-hero-frame">
+        <img
+          src={resolvedImg}
+          alt={resolvedAlt}
+          loading="eager"
+          fetchpriority="high"
+        />
+      </div>
+    </div>
+
+    <!-- Left Top-Aligned Title & Bottom-Left Breadcrumbs (Satake-style seamless layout) -->
+    <div class="p3-hero-in">
+      <div class="p3-hero-body">
+        <div class="p3-hero-copy">
+          <h1 class="p3-hero-title">{title}</h1>
+          {lead && <p class="p3-hero-lead">{lead}</p>}
+        </div>
+        {Astro.slots.has("actions") && (
+          <div class="p3-hero-actions">
+            <slot name="actions" />
+          </div>
+        )}
+      </div>
+
+      <div class="p3-hero-crumbs">
+        <svg class="p3-crumb-home-ico" width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 3.2 2.8 10.9a1 1 0 0 0 .64 1.77H5.5v7.13a1 1 0 0 0 1 1h4v-5.5h3v5.5h4a1 1 0 0 0 1-1v-7.13h2.06a1 1 0 0 0 .64-1.77L12 3.2Z"/>
+        </svg>
+        <Breadcrumbs items={breadcrumbs} variant="inline" />
+      </div>
+    </div>
+  </div>
+</section>
+
+<script is:inline>
+  (function () {
+    var hero = document.querySelector("[data-p3-sticky-hero]");
+    var stage = hero && hero.querySelector("[data-p3-hero-stage]");
+    if (!hero || !stage) return;
+    var mq = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (mq && mq.matches) return;
+
+    var ticking = false;
+    function updateDepth() {
+      ticking = false;
+      if (window.innerWidth <= 980) {
+        stage.style.transform = "";
+        stage.style.opacity = "";
+        return;
+      }
+      var h = hero.offsetHeight || 380;
+      var p = Math.min(Math.max(window.scrollY / h, 0), 1);
+      stage.style.transform = "scale(" + (1 - p * 0.025).toFixed(4) + ") translate3d(0," + (p * 16).toFixed(1) + "px,0)";
+      stage.style.opacity = (1 - p * 0.42).toFixed(3);
+    }
+
+    window.addEventListener("scroll", function () {
+      if (!ticking) {
+        ticking = true;
+        window.requestAnimationFrame(updateDepth);
+      }
+    }, { passive: true });
+  })();
+</script>

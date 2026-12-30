@@ -1,0 +1,795 @@
+/* ============================================================================
+   LUFU Phase 3 — Inner Page Visual Unification & Responsive Design System
+   Uses Phase 1/2 tokens strictly. Scoped via .p3-* classes so Homepage,
+   Header, and Footer remain untouched.
+   ============================================================================ */
+
+/* Container & Section Rhythm */
+.p3-wrap {
+  width: 100%;
+  max-width: var(--lufu-container-max, 1360px);
+  margin: 0 auto;
+  padding: 0 var(--lufu-gutter-desktop, clamp(28px, 5vw, 72px));
+}
+
+.p3-wrap--reading {
+  max-width: 840px;
+}
+
+.p3-wrap--legal {
+  max-width: 900px;
+}
+
+.p3-sec {
+  position: relative;
+  padding: clamp(56px, 6.5vw, 96px) 0 !important;
+  background: var(--lufu-white);
+  color: var(--lufu-graphite);
+  opacity: 1 !important;
+  visibility: visible !important;
+  border-top: 1px solid var(--lufu-border);
+}
+
+/* Far-Left Viewport Architectural Rail + Diamond Seam Nodes (100% consistent with Homepage Phase 2) */
+@media (min-width: 1025px) {
+  .p3-crumb-bar::before,
+  .p3-sec::before,
+  .p3-cta-sec::before,
+  .pdp-overview::before,
+  .pdp-sec::before {
+    content: "";
+    position: absolute;
+    left: clamp(16px, 1.5vw, 26px);
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: var(--lufu-border);
+    pointer-events: none;
+    z-index: 3;
+  }
+  .p3-sec--forest::before {
+    background: rgba(255, 255, 255, 0.16);
+  }
+  .p3-sec::after,
+  .p3-cta-sec::after,
+  .pdp-sec::after {
+    content: "";
+    position: absolute;
+    left: calc(clamp(16px, 1.5vw, 26px) - 5px);
+    top: -6px;
+    width: 11px;
+    height: 11px;
+    background: var(--lufu-forest);
+    transform: rotate(45deg);
+    pointer-events: none;
+    z-index: 4;
+  }
+  .p3-sec--forest::after {
+    background: var(--lufu-botanical);
+  }
+}
+
+.pdp-overview,
+.pdp-sec {
+  position: relative;
+}
+
+.p3-sec--warm {
+  background: var(--lufu-warm-white);
+  border-top: 1px solid var(--lufu-border);
+  border-bottom: 1px solid var(--lufu-border);
+}
+
+.p3-sec--mist {
+  background: var(--lufu-mist);
+  border-top: 1px solid rgba(36, 86, 75, 0.1);
+  border-bottom: 1px solid rgba(36, 86, 75, 0.1);
+}
+
+.p3-sec--forest {
+  background: var(--lufu-forest);
+  color: var(--lufu-white);
+}
+
+.p3-sec--compact {
+  padding: clamp(40px, 4.5vw, 68px) 0 !important;
+}
+
+/* Reusable Eyebrow & Section Heading */
+.p3-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--lufu-font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--lufu-natural);
+}
+
+.p3-eyebrow::before {
+  content: "";
+  display: inline-block;
+  width: 22px;
+  height: 1.5px;
+  background: var(--lufu-natural);
+  flex: none;
+}
+
+.p3-eyebrow--light {
+  color: var(--lufu-botanical);
+}
+
+.p3-eyebrow--light::before {
+  background: var(--lufu-botanical);
+}
+
+/* Satake-style Top-Left Architectural Section Title Bar (hugs far-left rail while content below stays centered at 1360px) */
+.p3-title-bar {
+  max-width: 100%;
+  padding: 0 clamp(36px, 4.2vw, 72px);
+  margin-bottom: clamp(22px, 2.5vw, 34px);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  position: relative;
+  z-index: 2;
+}
+
+.p3-title-bar h2 {
+  margin: 0;
+  font-family: var(--lufu-font-sans);
+  font-size: var(--lufu-text-h2);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.022em;
+  color: var(--lufu-forest);
+}
+
+.p3-title-bar p {
+  margin: 0;
+  max-width: 68ch;
+  font-size: var(--lufu-text-body);
+  line-height: 1.68;
+  color: var(--lufu-secondary);
+}
+
+.p3-sec--forest .p3-title-bar h2 {
+  color: var(--lufu-white);
+}
+
+.p3-sec--forest .p3-title-bar p {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.p3-sec-head {
+  margin-bottom: clamp(28px, 3.2vw, 44px);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.p3-sec-head--row {
+  flex-direction: row;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px 32px;
+}
+
+.p3-sec-head h2 {
+  margin: 0;
+  font-family: var(--lufu-font-sans);
+  font-size: clamp(26px, 2.5vw, 38px);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+  color: var(--lufu-forest);
+}
+
+.p3-sec-head p {
+  margin: 0;
+  max-width: 66ch;
+  font-size: var(--lufu-text-body);
+  line-height: 1.68;
+  color: var(--lufu-secondary);
+}
+
+.p3-sec--forest .p3-sec-head h2 {
+  color: var(--lufu-white);
+}
+
+.p3-sec--forest .p3-sec-head p {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+/* ============================================================================
+   Breadcrumbs (Inline & Detail Bar)
+   ============================================================================ */
+.p3-crumbs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--lufu-secondary);
+}
+
+.p3-crumbs a {
+  color: var(--lufu-forest);
+  text-decoration: none;
+  font-weight: 600;
+  transition: color var(--lufu-dur-fast) var(--lufu-ease);
+}
+
+.p3-crumbs a:hover,
+.p3-crumbs a:focus-visible {
+  color: var(--lufu-forest-dark);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.p3-crumb-sep {
+  color: rgba(88, 102, 95, 0.55);
+  user-select: none;
+}
+
+.p3-crumb-cur {
+  color: var(--lufu-graphite);
+  font-weight: 600;
+}
+
+.p3-crumb-bar {
+  position: relative;
+  background: var(--lufu-warm-white);
+  border-top: 1px solid var(--lufu-border);
+  border-bottom: 1px solid var(--lufu-border);
+  padding: 13px 0;
+}
+
+.p3-crumb-bar-in {
+  max-width: 100%;
+  padding: 0 clamp(36px, 4.2vw, 72px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  flex-wrap: wrap;
+}
+
+.p3-crumb-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--lufu-forest);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.p3-crumb-back:hover,
+.p3-crumb-back:focus-visible {
+  color: var(--lufu-forest-dark);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ============================================================================
+   Inner Page Hero System — Seamless Satake-Style Hero matching Homepage
+   (Transparent Header blends directly into ethereal mist-white canvas + sweeping
+    right diagonal real photography + single top-left H1 + bottom-left breadcrumbs)
+   ============================================================================ */
+.p3-hero {
+  position: relative;
+  width: 100%;
+  margin: 0;
+  padding: 0 !important;
+  border-top: none;
+  border-bottom: 1px solid var(--lufu-border);
+  background: var(--lufu-white);
+  color: var(--lufu-graphite);
+  overflow: hidden;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+@media (min-width: 901px) {
+  .p3-hero {
+    margin-top: calc(var(--lufu-header-h) * -1) !important;
+  }
+}
+
+/* Satake-style Sticky Curtain Reveal on desktop (100% identical to Homepage Hero) */
+@media (min-width: 981px) {
+  .p3-hero {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+  }
+  .p3-hero ~ section,
+  .p3-hero ~ div {
+    position: relative;
+    z-index: 2;
+  }
+  .p3-hero + section {
+    box-shadow: 0 -20px 52px rgba(24, 63, 54, 0.08);
+  }
+}
+
+.p3-hero-stage {
+  position: relative;
+  width: 100%;
+  will-change: transform, opacity;
+}
+
+.p3-hero-canvas,
+.p3-hero--mist .p3-hero-canvas {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-color: #ffffff;
+  background-image:
+    radial-gradient(
+      ellipse 36% 52% at 18% 38%,
+      rgba(224, 244, 234, 0.65) 0%,
+      rgba(238, 249, 243, 0.35) 48%,
+      transparent 100%
+    ),
+    radial-gradient(
+      ellipse 32% 42% at 43% 0%,
+      rgba(228, 246, 237, 0.55) 0%,
+      transparent 100%
+    ),
+    radial-gradient(
+      ellipse 26% 48% at 17% 95%,
+      rgba(231, 246, 238, 0.65) 0%,
+      transparent 100%
+    ),
+    radial-gradient(
+      ellipse 26% 30% at 68% 22%,
+      rgba(235, 248, 241, 0.55) 0%,
+      transparent 100%
+    );
+  z-index: 0;
+}
+
+/* Right Sweeping Diagonal Real Photography — Unified with Homepage Refined Light Edge & Color Harmony */
+.p3-hero-media {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 54%;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.p3-hero-plane-mist {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    152deg,
+    rgba(255, 255, 255, 0.84) 0%,
+    rgba(245, 251, 248, 0.56) 55%,
+    rgba(232, 245, 239, 0.32) 100%
+  );
+  clip-path: polygon(46.2% 0%, 48.4% 0%, 10.4% 100%, 8.2% 100%);
+  z-index: 3;
+  pointer-events: none;
+}
+
+.p3-hero-plane-mist::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 255, 255, 0.42);
+  clip-path: polygon(44.4% 0%, 45.6% 0%, 7.6% 100%, 6.4% 100%);
+}
+
+.p3-hero-frame {
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(48% 0%, 100% 0%, 100% 100%, 10% 100%);
+  background: var(--lufu-warm-white);
+  z-index: 2;
+  overflow: hidden;
+}
+
+.p3-hero-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  filter: saturate(0.88) contrast(1.04) brightness(0.98);
+}
+
+/* Left Content Column: Unified 5-7% Left Margin + Top-Left Title + Bottom-Left Breadcrumbs */
+.p3-hero-in {
+  position: relative;
+  z-index: 3;
+  max-width: 100%;
+  margin: 0;
+  min-height: clamp(320px, 34vw, 410px);
+  padding-top: calc(var(--lufu-header-h) + clamp(32px, 4vw, 54px));
+  padding-bottom: 18px;
+  padding-inline-start: clamp(24px, 6vw, 130px);
+  padding-inline-end: clamp(24px, 4vw, 64px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 28px;
+}
+
+.p3-hero--compact .p3-hero-in {
+  min-height: clamp(270px, 28vw, 340px);
+  padding-top: calc(var(--lufu-header-h) + clamp(26px, 3.2vw, 44px));
+}
+
+.p3-hero-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 18px;
+  max-width: min(54%, 660px);
+}
+
+.p3-hero-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.p3-hero-title {
+  margin: 0;
+  font-family: var(--lufu-font-sans);
+  font-size: clamp(32px, 3.4vw, 50px);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  color: var(--lufu-forest);
+  text-wrap: balance;
+}
+
+.p3-hero--compact .p3-hero-title {
+  font-size: clamp(28px, 3vw, 44px);
+}
+
+.p3-hero-lead {
+  margin: 0;
+  max-width: 56ch;
+  font-size: clamp(15px, 1.1vw, 17px);
+  line-height: 1.66;
+  color: var(--lufu-secondary);
+}
+
+.p3-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
+.p3-hero-crumbs {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--lufu-secondary);
+  padding-top: 6px;
+}
+
+.p3-crumb-home-ico {
+  color: var(--lufu-secondary);
+  flex: none;
+  opacity: 0.85;
+}
+
+/* ============================================================================
+   Filter Bar (Products, Projects, Resources, FAQs)
+   ============================================================================ */
+.p3-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 32px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--lufu-border);
+}
+
+.p3-filter-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 15px;
+  border-radius: var(--lufu-radius-btn);
+  border: 1px solid var(--lufu-border);
+  background: var(--lufu-white);
+  color: var(--lufu-graphite);
+  font-family: var(--lufu-font-sans);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  cursor: pointer;
+  transition: background-color 180ms var(--lufu-ease), border-color 180ms var(--lufu-ease), color 180ms var(--lufu-ease);
+}
+
+.p3-filter-btn:hover,
+.p3-filter-btn:focus-visible {
+  border-color: var(--lufu-forest);
+  background: var(--lufu-warm-white);
+  color: var(--lufu-forest);
+}
+
+.p3-filter-btn.is-active {
+  background: var(--lufu-forest);
+  border-color: var(--lufu-forest);
+  color: var(--lufu-white);
+}
+
+.p3-filter-cnt {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: var(--lufu-radius-sm);
+  font-family: var(--lufu-font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  background: var(--lufu-mist);
+  color: var(--lufu-forest);
+}
+
+.p3-filter-btn.is-active .p3-filter-cnt {
+  background: rgba(255, 255, 255, 0.2);
+  color: var(--lufu-white);
+}
+
+/* ============================================================================
+   Reusable Deep Forest Bottom CTA Band
+   ============================================================================ */
+.p3-cta-sec {
+  position: relative;
+  padding: clamp(48px, 5.5vw, 80px) 0 !important;
+  background: var(--lufu-warm-white);
+  border-top: 1px solid var(--lufu-border);
+}
+
+.p3-cta-box {
+  background: var(--lufu-forest);
+  color: var(--lufu-white);
+  border-radius: var(--lufu-radius-md);
+  padding: clamp(32px, 4.5vw, 56px) clamp(24px, 4.5vw, 56px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px 40px;
+  flex-wrap: wrap;
+}
+
+.p3-cta-copy {
+  max-width: 640px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.p3-cta-eyebrow {
+  font-family: var(--lufu-font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--lufu-botanical);
+}
+
+.p3-cta-box h2 {
+  margin: 0;
+  font-size: clamp(22px, 2.3vw, 32px);
+  font-weight: 700;
+  line-height: 1.22;
+  letter-spacing: -0.02em;
+  color: var(--lufu-white);
+}
+
+.p3-cta-box p {
+  margin: 0;
+  font-size: 15.5px;
+  line-height: 1.65;
+  color: rgba(255, 255, 255, 0.84);
+}
+
+.p3-cta-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
+.p3-btn-white,
+.p3-btn-ghost-white {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 24px;
+  border-radius: var(--lufu-radius-btn);
+  font-family: var(--lufu-font-sans);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 180ms var(--lufu-ease), border-color 180ms var(--lufu-ease), color 180ms var(--lufu-ease);
+}
+
+.p3-btn-white {
+  background: var(--lufu-white);
+  border: 1px solid var(--lufu-white);
+  color: var(--lufu-forest);
+}
+
+.p3-btn-white:hover,
+.p3-btn-white:focus-visible {
+  background: var(--lufu-mist);
+  border-color: var(--lufu-mist);
+  color: var(--lufu-forest-dark);
+}
+
+.p3-btn-ghost-white {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.36);
+  color: var(--lufu-white);
+}
+
+.p3-btn-ghost-white:hover,
+.p3-btn-ghost-white:focus-visible {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: var(--lufu-white);
+  color: var(--lufu-white);
+}
+
+/* Text Link Primitive */
+.p3-text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--lufu-forest);
+  text-decoration: none;
+  transition: color 180ms var(--lufu-ease);
+}
+
+.p3-text-link:hover,
+.p3-text-link:focus-visible {
+  color: var(--lufu-forest-dark);
+}
+
+.p3-text-link .p3-arr {
+  display: inline-block;
+  transition: transform 180ms var(--lufu-ease);
+}
+
+.p3-text-link:hover .p3-arr {
+  transform: translateX(4px);
+}
+
+/* Subtle Info Note Strip */
+.p3-note {
+  margin-top: 32px;
+  padding: 16px 20px;
+  border-radius: var(--lufu-radius-btn);
+  background: var(--lufu-warm-white);
+  border: 1px solid var(--lufu-border);
+  border-left: 3px solid var(--lufu-forest);
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--lufu-secondary);
+}
+
+/* Sticky anchor offset for all inner targets */
+[id] {
+  scroll-margin-top: 102px;
+}
+
+/* Mobile Sticky Bottom Bar — Phase 3 Token Alignment */
+@media (max-width: 900px) {
+  .p3-wrap,
+  .p3-hero-in,
+  .p3-title-bar {
+    padding: 0 var(--lufu-gutter-mobile, 20px);
+  }
+  .p3-hero--corporate,
+  .p3-hero--compact {
+    display: flex;
+    flex-direction: column;
+    padding: 0 !important;
+  }
+  .p3-hero-media {
+    position: relative;
+    width: 100%;
+    height: 185px;
+    order: 2;
+  }
+  .p3-hero-plane-mist {
+    display: none;
+  }
+  .p3-hero-frame {
+    clip-path: none;
+  }
+  .p3-hero-in {
+    min-height: auto !important;
+    padding: 24px var(--lufu-gutter-mobile, 20px) 18px !important;
+    gap: 18px;
+  }
+  .p3-hero-body {
+    max-width: 100%;
+  }
+  .p3-sec {
+    padding: 44px 0 !important;
+  }
+  .p3-crumb-back {
+    display: none;
+  }
+  .p3-cta-actions {
+    width: 100%;
+  }
+  .p3-btn-white,
+  .p3-btn-ghost-white {
+    width: 100%;
+    white-space: normal;
+    text-align: center;
+    padding: 12px 18px;
+  }
+  .mobile-bar .btn {
+    border-radius: var(--lufu-radius-btn) !important;
+  }
+  .mobile-bar .btn-outline {
+    border-color: rgba(36, 86, 75, 0.32) !important;
+    color: var(--lufu-forest) !important;
+    background: var(--lufu-white) !important;
+  }
+  .mobile-bar .btn-amber {
+    background: var(--lufu-forest) !important;
+    border-color: var(--lufu-forest) !important;
+    color: var(--lufu-white) !important;
+  }
+}
+
+@media (max-width: 380px) {
+  .p3-wrap,
+  .p3-hero-in {
+    padding: 0 14px;
+  }
+  header.site .wrap.head-in,
+  .lufu-header-in {
+    padding: 0 10px !important;
+    gap: 6px !important;
+  }
+  header.site .logo-img,
+  .lufu-logo-img {
+    height: 25px !important;
+  }
+  .lufu-header-actions {
+    gap: 6px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .p3-filter-btn,
+  .p3-btn-white,
+  .p3-btn-ghost-white,
+  .p3-text-link,
+  .p3-text-link .p3-arr {
+    transition: none !important;
+  }
+}

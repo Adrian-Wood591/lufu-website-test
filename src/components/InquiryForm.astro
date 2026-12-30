@@ -2,6 +2,7 @@
 import { localePath, type LangCode } from "../lib/i18n";
 import { LOCALES } from "../lib/content";
 import { getProducts } from "../lib/sanity";
+import { isInternalCode, isPublicValue } from "../lib/format";
 import type { SiteSettingsData } from "../lib/types";
 
 export interface Props {
@@ -618,26 +619,44 @@ const FEEDBACK_BY_LANG = {
 
 const ui = UI_BY_LANG[lang] || UI_BY_LANG.en;
 const feedback = FEEDBACK_BY_LANG[lang] || FEEDBACK_BY_LANG.en;
+
+const verifiedContactRows = [
+  isPublicValue(settings.businessEmail) ? { label: t.nav.emailLabel, value: settings.businessEmail } : null,
+  isPublicValue(settings.whatsappNumber) ? { label: t.nav.whatsappLabel, value: settings.whatsappNumber } : null,
+  isPublicValue(settings.companyAddress) ? { label: t.nav.addressLabel, value: settings.companyAddress } : null,
+  isPublicValue(settings.workingHours) ? { label: t.nav.hoursLabel, value: settings.workingHours } : null,
+].filter(Boolean) as { label: string; value: string }[];
 ---
 <div class="iq-grid">
   <aside class="iq-sidebar">
-    <div class="contact-card">
-      <h3>{c.cardTitle}</h3>
-      <dl class="contact-rows">
-        <div class="row"><dt>{t.nav.emailLabel}</dt><dd>{settings.businessEmail}</dd></div>
-        <div class="row"><dt>{t.nav.whatsappLabel}</dt><dd>{settings.whatsappNumber}</dd></div>
-        <div class="row"><dt>{t.nav.addressLabel}</dt><dd>{settings.companyAddress}</dd></div>
-        <div class="row"><dt>{t.nav.hoursLabel}</dt><dd>{settings.workingHours}</dd></div>
-      </dl>
-      <div class="proto-note">
-        <svg width="19" height="19" viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="8" stroke="#465947" stroke-width="1.6" /><path d="M9 8v4.5M9 5.2v.3" stroke="#465947" stroke-width="1.9" stroke-linecap="round" /></svg>
-        <span><strong>{c.protoNoteStrong}</strong> {c.protoNoteText}</span>
+    <div class="iq-info-card">
+      <h2>{c.cardTitle}</h2>
+      {verifiedContactRows.length > 0 && (
+        <dl class="iq-contact-rows">
+          {verifiedContactRows.map((row) => (
+            <div class="iq-row">
+              <dt>{row.label}</dt>
+              <dd>{row.value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      <p class="iq-helpful">{c.helpfulNote}</p>
+      <div class="iq-side-links">
+        <a class="p3-text-link" href={localePath(lang, "/products/")}>
+          <span>{t.nav.products}</span>
+          <span class="p3-arr" aria-hidden="true">→</span>
+        </a>
+        <a class="p3-text-link" href={localePath(lang, "/solutions/")}>
+          <span>{t.nav.solutions}</span>
+          <span class="p3-arr" aria-hidden="true">→</span>
+        </a>
+        <a class="p3-text-link" href={localePath(lang, "/faqs/")}>
+          <span>FAQs</span>
+          <span class="p3-arr" aria-hidden="true">→</span>
+        </a>
       </div>
     </div>
-    <p class="note-line" style="margin-top:20px">
-      <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="8" stroke="#465947" stroke-width="1.6" /><path d="M5.5 9.5 8 12l4.5-6" stroke="#465947" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
-      <span>{c.helpfulNote}</span>
-    </p>
   </aside>
 
   <form class="inquiry iq-form" id="inquiryForm" novalidate data-lang={lang}>
@@ -715,7 +734,7 @@ const feedback = FEEDBACK_BY_LANG[lang] || FEEDBACK_BY_LANG.en;
             <option value="">{ui.eqPlaceholder}</option>
             {products.map((p) => (
               <option value={p.name} data-slug={p.slug}>
-                {p.code ? `${p.code} — ` : ""}{p.name}
+                {p.code && !isInternalCode(p.code) ? `${p.code} — ` : ""}{p.name}
               </option>
             ))}
             <option value="Other Equipment / Not Sure Yet">{ui.eqOther}</option>
@@ -854,9 +873,9 @@ const feedback = FEEDBACK_BY_LANG[lang] || FEEDBACK_BY_LANG.en;
     <div class="form-status" id="formStatus" role="status" aria-live="polite"></div>
 
     <div class="form-submit">
-      <button class="btn btn-amber iq-submit-btn" type="submit" id="submitBtn">
+      <button class="lufu-btn-primary iq-submit-btn" type="submit" id="submitBtn">
         <span id="submitBtnText">{ui.submitEquipment}</span>
-        <span class="arr" aria-hidden="true">→</span>
+        <span class="lufu-btn-arrow" aria-hidden="true">→</span>
       </button>
       <span class="fs-note">{f.submitNote}</span>
     </div>
@@ -864,8 +883,8 @@ const feedback = FEEDBACK_BY_LANG[lang] || FEEDBACK_BY_LANG.en;
     <div class="form-result" id="formResult" aria-live="polite">
       <pre id="resultText"></pre>
       <div class="fr-btns">
-        <button class="btn btn-green" type="button" id="copyBtn">{f.copyBtn}</button>
-        <button class="btn btn-outline" type="button" id="downloadBtn">{f.downloadBtn}</button>
+        <button class="lufu-btn-primary" type="button" id="copyBtn">{f.copyBtn}</button>
+        <button class="lufu-btn-secondary" type="button" id="downloadBtn">{f.downloadBtn}</button>
       </div>
     </div>
   </form>
@@ -874,22 +893,119 @@ const feedback = FEEDBACK_BY_LANG[lang] || FEEDBACK_BY_LANG.en;
 <style>
   .iq-grid {
     display: grid;
-    grid-template-columns: 0.82fr 1.35fr;
-    gap: 32px;
+    grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
+    gap: clamp(28px, 3.6vw, 48px);
     align-items: start;
   }
+  .iq-sidebar,
+  .iq-info-card,
+  .iq-form {
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+  .iq-info-card {
+    padding: clamp(24px, 3vw, 34px);
+    border-radius: var(--lufu-radius-md);
+    background: var(--lufu-warm-white);
+    border: 1px solid var(--lufu-border);
+  }
+  .iq-info-card h2 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--lufu-graphite);
+  }
+  .iq-contact-rows {
+    margin: 20px 0 0;
+    padding: 0;
+    border-top: 1px solid var(--lufu-border);
+  }
+  .iq-row {
+    padding: 13px 0;
+    border-bottom: 1px solid var(--lufu-border);
+  }
+  .iq-row dt {
+    font-family: var(--lufu-font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--lufu-natural);
+  }
+  .iq-row dd {
+    margin: 4px 0 0;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--lufu-graphite);
+    word-break: break-word;
+  }
+  .iq-helpful {
+    margin: 18px 0 0;
+    font-size: 14.5px;
+    line-height: 1.68;
+    color: var(--lufu-secondary);
+  }
+  .iq-side-links {
+    margin-top: 22px;
+    padding-top: 18px;
+    border-top: 1px solid var(--lufu-border);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .iq-form {
+    background: var(--lufu-white) !important;
+    border: 1px solid var(--lufu-border) !important;
+    border-radius: var(--lufu-radius-md) !important;
+    padding: clamp(24px, 3.2vw, 40px) !important;
+    box-shadow: none !important;
+  }
+  .iq-form .field label {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--lufu-graphite);
+  }
+  .iq-form .field input,
+  .iq-form .field select {
+    min-height: 48px;
+    border-radius: var(--lufu-radius-btn);
+    border: 1px solid var(--lufu-border);
+    background: var(--lufu-white);
+    color: var(--lufu-graphite);
+    font-family: var(--lufu-font-sans);
+    font-size: 15px;
+  }
+  .iq-form .field textarea {
+    border-radius: var(--lufu-radius-btn);
+    border: 1px solid var(--lufu-border);
+    background: var(--lufu-white);
+    color: var(--lufu-graphite);
+    font-family: var(--lufu-font-sans);
+    font-size: 15px;
+  }
+  .iq-form .field input:focus,
+  .iq-form .field select:focus,
+  .iq-form .field textarea:focus {
+    outline: none;
+    border-color: var(--lufu-forest);
+    box-shadow: 0 0 0 3px rgba(36, 86, 75, 0.12);
+  }
+
   .iq-type-block {
-    margin-bottom: 26px;
-    padding-bottom: 22px;
-    border-bottom: 1px solid rgba(70, 89, 71, 0.14);
+    margin-bottom: 28px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--lufu-border);
   }
   .iq-sec-lbl {
     display: block;
-    font-size: 13px;
-    font-weight: 700;
-    letter-spacing: 0.06em;
+    font-family: var(--lufu-font-mono);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: #465947;
+    color: var(--lufu-forest);
     margin-bottom: 14px;
     padding: 0;
   }
@@ -901,21 +1017,21 @@ const feedback = FEEDBACK_BY_LANG[lang] || FEEDBACK_BY_LANG.en;
   .iq-type-card {
     text-align: left;
     padding: 18px 20px;
-    border-radius: 10px;
-    border: 1.5px solid rgba(70, 89, 71, 0.22);
-    background: #ffffff;
+    border-radius: var(--lufu-radius-md);
+    border: 1.5px solid var(--lufu-border);
+    background: var(--lufu-white);
     cursor: pointer;
-    font-family: inherit;
-    transition: border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+    font-family: var(--lufu-font-sans);
+    transition: border-color 180ms var(--lufu-ease), background-color 180ms var(--lufu-ease), box-shadow 180ms var(--lufu-ease);
   }
   .iq-type-card:hover {
-    border-color: #465947;
-    background: #f7faf7;
+    border-color: var(--lufu-forest);
+    background: var(--lufu-warm-white);
   }
   .iq-type-card.is-active {
-    border-color: #465947;
-    background: #f2f7f2;
-    box-shadow: 0 0 0 1px #465947;
+    border-color: var(--lufu-forest);
+    background: var(--lufu-mist);
+    box-shadow: 0 0 0 1px var(--lufu-forest);
   }
   .iq-tc-head {
     display: flex;
@@ -926,33 +1042,34 @@ const feedback = FEEDBACK_BY_LANG[lang] || FEEDBACK_BY_LANG.en;
   }
   .iq-tc-head strong {
     font-size: 15.5px;
-    color: #1c241d;
+    font-weight: 700;
+    color: var(--lufu-graphite);
   }
   .iq-tc-dot {
     width: 18px;
     height: 18px;
     border-radius: 999px;
-    border: 2px solid rgba(70, 89, 71, 0.35);
+    border: 2px solid rgba(36, 86, 75, 0.35);
     flex: none;
     position: relative;
   }
   .iq-type-card.is-active .iq-tc-dot {
-    border-color: #465947;
-    background: #465947;
+    border-color: var(--lufu-forest);
+    background: var(--lufu-forest);
     box-shadow: inset 0 0 0 3px #ffffff;
   }
   .iq-type-card p {
     margin: 0;
-    font-size: 13px;
-    line-height: 1.5;
-    color: #4a594c;
+    font-size: 13.5px;
+    line-height: 1.52;
+    color: var(--lufu-secondary);
   }
 
   .iq-fieldset {
     border: none;
     margin: 0 0 24px;
     padding: 0 0 22px;
-    border-bottom: 1px solid rgba(70, 89, 71, 0.12);
+    border-bottom: 1px solid var(--lufu-border);
   }
   .iq-fieldset[hidden] {
     display: none !important;
@@ -960,14 +1077,14 @@ const feedback = FEEDBACK_BY_LANG[lang] || FEEDBACK_BY_LANG.en;
   .iq-opt {
     font-size: 11.5px;
     font-weight: 500;
-    color: #6b7b6e;
+    color: var(--lufu-secondary);
     margin-left: 4px;
   }
   .iq-field-label {
     display: block;
     font-size: 13.5px;
     font-weight: 600;
-    color: var(--green-950);
+    color: var(--lufu-graphite);
     margin-bottom: 10px;
   }
   .iq-chips {
@@ -979,35 +1096,37 @@ const feedback = FEEDBACK_BY_LANG[lang] || FEEDBACK_BY_LANG.en;
     display: inline-flex;
     align-items: center;
     gap: 7px;
-    padding: 7px 12px;
-    border-radius: 8px;
-    border: 1px solid rgba(70, 89, 71, 0.22);
-    background: #ffffff;
-    font-size: 13px;
+    min-height: 38px;
+    padding: 6px 12px;
+    border-radius: var(--lufu-radius-btn);
+    border: 1px solid var(--lufu-border);
+    background: var(--lufu-white);
+    font-size: 13.5px;
     font-weight: 500;
-    color: #243326;
+    color: var(--lufu-graphite);
     cursor: pointer;
     user-select: none;
-    transition: border-color 0.14s ease, background 0.14s ease;
+    transition: border-color 150ms var(--lufu-ease), background-color 150ms var(--lufu-ease);
   }
   .iq-chip:hover {
-    border-color: #465947;
-    background: #f5f9f5;
+    border-color: var(--lufu-forest);
+    background: var(--lufu-warm-white);
   }
   .iq-chip input {
-    accent-color: #465947;
+    accent-color: var(--lufu-forest);
     width: 15px;
     height: 15px;
     margin: 0;
   }
   .iq-chip:has(input:checked) {
-    border-color: #465947;
-    background: #edf4ed;
-    color: #1c241d;
+    border-color: var(--lufu-forest);
+    background: var(--lufu-mist);
+    color: var(--lufu-forest-dark);
     font-weight: 600;
   }
   .iq-submit-btn {
     min-width: 240px;
+    min-height: 52px;
     justify-content: center;
   }
 
@@ -1019,6 +1138,10 @@ const feedback = FEEDBACK_BY_LANG[lang] || FEEDBACK_BY_LANG.en;
   @media (max-width: 640px) {
     .iq-type-cards {
       grid-template-columns: 1fr;
+    }
+    .iq-submit-btn {
+      min-width: 0;
+      width: 100%;
     }
   }
 </style>
