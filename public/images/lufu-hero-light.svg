@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="none">
+  <title>LUFU | Hero background</title>
+  <style>
+    .portrait {display:none}
+    @media (max-aspect-ratio: 11/10) {
+      .wide {display:none}
+      .portrait {display:inline}
+    }
+  </style>
+  <defs>
+    <filter id="soft" filterUnits="userSpaceOnUse" x="-220" y="-220" width="2040" height="1340" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="43"/>
+    </filter>
+    <filter id="narrow" filterUnits="userSpaceOnUse" x="-300" y="-220" width="2200" height="1340" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="90 36"/>
+    </filter>
+  </defs>
+  <rect width="1600" height="900" fill="#fff"/>
+  <g class="wide" filter="url(#soft)">
+    <path fill="#e9f7f4" d="M290 -125H1050C980 55 833 68 740 75S537 126 421 93Q318 64 290 -125Z"/>
+    <path fill="#e7f6f2" d="M-129 113C80 150 231 91 395 143C501 177 488 265 555 328C600 370 567 456 477 478C341 512 272 447 202 397C117 335 -25 402 -129 321Z"/>
+    <path fill="#eaf8f6" d="M938 157C1005 79 1253 57 1292 201C1313 279 1168 310 1101 360C1056 394 983 347 978 291S910 198 938 157Z"/>
+    <path fill="#e9f7f3" d="M20 1040C88 936 127 685 222 632C282 598 449 590 420 706C394 808 423 901 326 1040Z"/>
+  </g>
+  <g class="portrait" filter="url(#narrow)">
+    <path fill="#edf9f6" d="M700 -110H1850V221C1640 181 1436 146 1211 136S876 88 700 -110Z"/>
+    <path fill="#e6f6f1" d="M-285 103C86 153 397 94 697 185C909 248 863 411 543 408C322 405 79 321 -285 343Z"/>
+    <path fill="#eaf8f6" d="M1134 306Q1297 236 1803 248V606C1643 550 1491 521 1447 456S1046 391 1134 306Z"/>
+    <path fill="#edf9f5" d="M-257 654C114 675 372 547 666 576S901 751 667 795S22 842 -257 987Z"/>
+  </g>
+</svg>

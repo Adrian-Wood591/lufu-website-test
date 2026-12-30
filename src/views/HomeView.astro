@@ -907,34 +907,16 @@ const faqSchema = {
       border-top: 1px solid var(--lufu-border);
     }
   }
-  /* Ethereal, layered atmospheric botanical-mist wash (LUFU custom mint-white luminosity) */
+  /* Static SVG ambient daylight background (desktop + portrait compositions) */
   .lufu-hero-canvas {
     position: absolute;
     inset: 0;
     pointer-events: none;
-    background-color: #ffffff;
-    background-image:
-      radial-gradient(
-        ellipse 36% 52% at 18% 38%,
-        rgba(224, 244, 234, 0.65) 0%,
-        rgba(238, 249, 243, 0.35) 48%,
-        transparent 100%
-      ),
-      radial-gradient(
-        ellipse 32% 42% at 43% 0%,
-        rgba(228, 246, 237, 0.55) 0%,
-        transparent 100%
-      ),
-      radial-gradient(
-        ellipse 26% 48% at 17% 95%,
-        rgba(231, 246, 238, 0.65) 0%,
-        transparent 100%
-      ),
-      radial-gradient(
-        ellipse 26% 30% at 68% 22%,
-        rgba(235, 248, 241, 0.55) 0%,
-        transparent 100%
-      );
+    background-color: #fff;
+    background-image: url('/images/lufu-hero-light.svg');
+    background-size: 100% 100%;
+    background-position: center;
+    background-repeat: no-repeat;
     z-index: 0;
   }
   /* Pure luminous ambient lighting — zero visible stripes, textures, or patterns */
