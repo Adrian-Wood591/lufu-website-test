@@ -146,18 +146,17 @@ const labels = PROJECT_TYPE_LABELS[lang];
 
   <!-- Application Scenarios & Turnkey Overview -->
   <section class={cases.length > 0 ? "p3-sec p3-sec--warm" : "p3-sec"}>
-    <div class="p3-wrap">
-      <div class="pj-turnkey-bar">
-        <div>
-          <h2>{t.paths.b.title}</h2>
-          <p>{t.processUi.lead}</p>
-        </div>
-        <a class="lufu-btn-primary" href={localePath(lang, "/turnkey-projects/")}>
-          <span>{labels.turnkey}</span>
-          <span class="lufu-btn-arrow" aria-hidden="true">→</span>
-        </a>
+    <div class="p3-title-bar pj-sec-head">
+      <div class="pj-sec-head-copy">
+        <h2>{t.paths.b.title}</h2>
+        <p>{t.processUi.lead}</p>
       </div>
-
+      <a class="lufu-btn-secondary pj-turnkey-link" href={localePath(lang, "/turnkey-projects/")}>
+        <span>{labels.turnkey}</span>
+        <span class="lufu-btn-arrow" aria-hidden="true">→</span>
+      </a>
+    </div>
+    <div class="p3-wrap">
       <div class="pj-apps-grid">
         {t.appsUi.items.map((a) => (
           <article class="pj-app-card">
@@ -278,30 +277,20 @@ const labels = PROJECT_TYPE_LABELS[lang];
     font-size: 13px;
   }
 
-  .pj-turnkey-bar {
-    padding: clamp(24px, 3vw, 36px);
-    margin-bottom: 32px;
-    border-radius: var(--lufu-radius-md);
-    background: var(--lufu-mist);
-    border: 1px solid rgba(36, 86, 75, 0.14);
-    display: flex;
-    align-items: center;
+  .pj-sec-head {
+    flex-direction: row;
+    align-items: flex-end;
     justify-content: space-between;
-    gap: 24px 36px;
     flex-wrap: wrap;
+    gap: 18px 32px;
   }
-  .pj-turnkey-bar h2 {
-    margin: 10px 0 8px;
-    font-size: clamp(22px, 2.2vw, 28px);
-    font-weight: 700;
-    color: var(--lufu-graphite);
+  .pj-sec-head-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
   }
-  .pj-turnkey-bar p {
-    margin: 0;
-    max-width: 64ch;
-    font-size: 15px;
-    line-height: 1.65;
-    color: var(--lufu-secondary);
+  .pj-turnkey-link {
+    flex: none;
   }
 
   .pj-apps-grid {
@@ -310,12 +299,16 @@ const labels = PROJECT_TYPE_LABELS[lang];
     gap: 24px;
   }
   .pj-app-card {
-    padding: 26px 24px;
+    padding: 28px 26px;
     border-radius: var(--lufu-radius-md);
     background: var(--lufu-white);
     border: 1px solid var(--lufu-border);
     display: flex;
     flex-direction: column;
+    transition: border-color 180ms var(--lufu-ease);
+  }
+  .pj-app-card:hover {
+    border-color: rgba(36, 86, 75, 0.34);
   }
   .pj-app-num {
     font-family: var(--lufu-font-mono);
@@ -358,7 +351,7 @@ const labels = PROJECT_TYPE_LABELS[lang];
     .pj-apps-grid {
       grid-template-columns: 1fr;
     }
-    .pj-turnkey-bar .lufu-btn-primary {
+    .pj-turnkey-link {
       width: 100%;
     }
   }

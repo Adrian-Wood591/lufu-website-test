@@ -46,8 +46,8 @@ const [cms, turnkeySystems] = await Promise.all([
     </div>
   </InnerPageHero>
 
-  <!-- 6-Stage Engineering Execution Workflow (Deep Forest Band) -->
-  <section class="p3-sec p3-sec--forest" id="delivery-steps">
+  <!-- 6-Stage Engineering Execution Workflow (Warm Architectural Band) -->
+  <section class="p3-sec p3-sec--warm" id="delivery-steps">
     <div class="p3-title-bar">
       <h2>{t.processUi.h2}</h2>
     </div>
@@ -74,7 +74,7 @@ const [cms, turnkeySystems] = await Promise.all([
             {t.processUi.scopeAItems.map((it) => (
               <li>
                 <svg width="16" height="16" viewBox="0 0 18 18" fill="none" aria-hidden="true">
-                  <path d="M3 9.5 7 13 15 4.5" stroke="#A8C8B5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                  <path d="M3 9.5 7 13 15 4.5" stroke="#24564B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
                 </svg>
                 <span>{it}</span>
               </li>
@@ -160,7 +160,7 @@ const [cms, turnkeySystems] = await Promise.all([
   }
   .tk-wf-item {
     padding-top: 20px;
-    border-top: 1px solid rgba(255, 255, 255, 0.2);
+    border-top: 1px solid var(--lufu-border);
   }
   .tk-wf-num {
     display: inline-block;
@@ -168,20 +168,20 @@ const [cms, turnkeySystems] = await Promise.all([
     font-size: 12px;
     font-weight: 600;
     letter-spacing: 0.1em;
-    color: var(--lufu-botanical);
+    color: var(--lufu-natural);
   }
   .tk-wf-item h3 {
     margin: 10px 0 0;
     font-size: 18px;
-    font-weight: 600;
+    font-weight: 700;
     line-height: 1.3;
-    color: var(--lufu-white);
+    color: var(--lufu-graphite);
   }
   .tk-wf-item p {
     margin: 10px 0 0;
     font-size: 14.5px;
     line-height: 1.65;
-    color: rgba(255, 255, 255, 0.78);
+    color: var(--lufu-secondary);
   }
 
   .tk-scope-grid {
@@ -194,13 +194,15 @@ const [cms, turnkeySystems] = await Promise.all([
     border-radius: var(--lufu-radius-md);
     background: var(--lufu-warm-white);
     border: 1px solid var(--lufu-border);
+    border-top: 3px solid var(--lufu-botanical);
     display: flex;
     flex-direction: column;
   }
   .tk-scope-card--primary {
-    background: var(--lufu-forest);
-    border-color: var(--lufu-forest);
-    color: var(--lufu-white);
+    background: #F8FBF9;
+    border-color: rgba(36, 86, 75, 0.2);
+    border-top: 3px solid var(--lufu-forest);
+    color: var(--lufu-graphite);
   }
   .tk-scope-card h3 {
     margin: 0 0 20px;
@@ -211,8 +213,8 @@ const [cms, turnkeySystems] = await Promise.all([
     color: var(--lufu-graphite);
   }
   .tk-scope-card--primary h3 {
-    border-bottom-color: rgba(255, 255, 255, 0.18);
-    color: var(--lufu-white);
+    border-bottom-color: rgba(36, 86, 75, 0.14);
+    color: var(--lufu-forest);
   }
   .tk-scope-card ul {
     list-style: none;
@@ -231,7 +233,7 @@ const [cms, turnkeySystems] = await Promise.all([
     color: var(--lufu-graphite);
   }
   .tk-scope-card--primary li {
-    color: rgba(255, 255, 255, 0.92);
+    color: var(--lufu-graphite);
   }
   .tk-scope-card li svg {
     flex: none;
@@ -246,8 +248,8 @@ const [cms, turnkeySystems] = await Promise.all([
     color: var(--lufu-secondary);
   }
   .tk-scope-card--primary .tk-scope-note {
-    border-top-color: rgba(255, 255, 255, 0.16);
-    color: rgba(255, 255, 255, 0.76);
+    border-top-color: rgba(36, 86, 75, 0.14);
+    color: var(--lufu-secondary);
   }
 
   .tk-sys-grid {
@@ -292,7 +294,8 @@ const [cms, turnkeySystems] = await Promise.all([
   .tk-sys-step {
     padding: 5px 10px;
     border-radius: var(--lufu-radius-sm);
-    background: var(--lufu-mist);
+    background: #F3F8F5;
+    border: 1px solid rgba(36, 86, 75, 0.14);
     color: var(--lufu-forest);
     font-size: 12.5px;
     font-weight: 600;

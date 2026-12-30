@@ -536,20 +536,23 @@
 }
 
 /* ============================================================================
-   Reusable Deep Forest Bottom CTA Band
+   Reusable Architectural Light Bottom CTA Band
+   (Soft mist-white surface so the dark forest Footer remains the sole dark anchor)
    ============================================================================ */
 .p3-cta-sec {
   position: relative;
-  padding: clamp(48px, 5.5vw, 80px) 0 !important;
-  background: var(--lufu-warm-white);
+  padding: clamp(48px, 5.5vw, 76px) 0 !important;
+  background: var(--lufu-white);
   border-top: 1px solid var(--lufu-border);
 }
 
 .p3-cta-box {
-  background: var(--lufu-forest);
-  color: var(--lufu-white);
+  background: linear-gradient(135deg, #F8FBF9 0%, #F2F7F4 100%);
+  color: var(--lufu-graphite);
+  border: 1px solid var(--lufu-border);
+  border-left: 3px solid var(--lufu-forest);
   border-radius: var(--lufu-radius-md);
-  padding: clamp(32px, 4.5vw, 56px) clamp(24px, 4.5vw, 56px);
+  padding: clamp(32px, 4.2vw, 52px) clamp(24px, 4.2vw, 52px);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -570,7 +573,7 @@
   font-weight: 600;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--lufu-botanical);
+  color: var(--lufu-natural);
 }
 
 .p3-cta-box h2 {
@@ -579,14 +582,14 @@
   font-weight: 700;
   line-height: 1.22;
   letter-spacing: -0.02em;
-  color: var(--lufu-white);
+  color: var(--lufu-forest);
 }
 
 .p3-cta-box p {
   margin: 0;
   font-size: 15.5px;
   line-height: 1.65;
-  color: rgba(255, 255, 255, 0.84);
+  color: var(--lufu-secondary);
 }
 
 .p3-cta-actions {
@@ -614,29 +617,29 @@
 }
 
 .p3-btn-white {
-  background: var(--lufu-white);
-  border: 1px solid var(--lufu-white);
-  color: var(--lufu-forest);
+  background: var(--lufu-forest);
+  border: 1px solid var(--lufu-forest);
+  color: var(--lufu-white);
 }
 
 .p3-btn-white:hover,
 .p3-btn-white:focus-visible {
-  background: var(--lufu-mist);
-  border-color: var(--lufu-mist);
-  color: var(--lufu-forest-dark);
+  background: var(--lufu-forest-dark);
+  border-color: var(--lufu-forest-dark);
+  color: var(--lufu-white);
 }
 
 .p3-btn-ghost-white {
-  background: transparent;
-  border: 1px solid rgba(255, 255, 255, 0.36);
-  color: var(--lufu-white);
+  background: var(--lufu-white);
+  border: 1px solid rgba(36, 86, 75, 0.28);
+  color: var(--lufu-forest);
 }
 
 .p3-btn-ghost-white:hover,
 .p3-btn-ghost-white:focus-visible {
-  background: rgba(255, 255, 255, 0.12);
-  border-color: var(--lufu-white);
-  color: var(--lufu-white);
+  background: var(--lufu-mist);
+  border-color: var(--lufu-forest);
+  color: var(--lufu-forest-dark);
 }
 
 /* Text Link Primitive */
@@ -668,11 +671,11 @@
 /* Subtle Info Note Strip */
 .p3-note {
   margin-top: 32px;
-  padding: 16px 20px;
+  padding: 15px 20px;
   border-radius: var(--lufu-radius-btn);
   background: var(--lufu-warm-white);
   border: 1px solid var(--lufu-border);
-  border-left: 3px solid var(--lufu-forest);
+  border-left: 2px solid var(--lufu-natural);
   font-size: 14px;
   line-height: 1.65;
   color: var(--lufu-secondary);
