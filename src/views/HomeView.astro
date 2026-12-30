@@ -25,7 +25,11 @@ const homeProjects = projectCases.slice(0, 3);
 const HOME_MODEL_COPY: Record<
   LangCode,
   {
+    productsTitle: string;
+    solutionsTitle: string;
     title: string;
+    processTitle: string;
+    faqTitle: string;
     lead: string;
     aboutLink: string;
     allProductsLink: string;
@@ -36,7 +40,11 @@ const HOME_MODEL_COPY: Record<
   }
 > = {
   en: {
+    productsTitle: "Core Equipment",
+    solutionsTitle: "Solutions by Variety",
     title: "How LUFU Works",
+    processTitle: "Project Process",
+    faqTitle: "FAQs",
     lead: "Integrating China's specialized mushroom machinery manufacturing, process engineering, and project coordination under one accountable partner.",
     aboutLink: "About LUFU",
     allProductsLink: "View All Equipment",
@@ -63,7 +71,11 @@ const HOME_MODEL_COPY: Record<
     ],
   },
   th: {
+    productsTitle: "เครื่องจักรหลัก",
+    solutionsTitle: "โซลูชันตามสายพันธุ์",
     title: "รูปแบบการทำงานของ LUFU",
+    processTitle: "ขั้นตอนดำเนินโครงการ",
+    faqTitle: "คำถามที่พบบ่อย",
     lead: "ผสานเครือข่ายผู้ผลิตเครื่องจักรเฉพาะทาง วิศวกรรมกระบวนการ และการประสานงานโครงการไว้ในจุดเดียวเพื่อผู้ผลิตเห็ดเชิงพาณิชย์",
     aboutLink: "เกี่ยวกับ LUFU",
     allProductsLink: "ดูเครื่องจักรทั้งหมด",
@@ -90,7 +102,11 @@ const HOME_MODEL_COPY: Record<
     ],
   },
   hi: {
+    productsTitle: "मुख्य उपकरण",
+    solutionsTitle: "प्रजाति के अनुसार समाधान",
     title: "LUFU कैसे काम करता है",
+    processTitle: "प्रोजेक्ट प्रक्रिया",
+    faqTitle: "सामान्य प्रश्न",
     lead: "एक जिम्मेदार भागीदार के तहत विशेष मशीन निर्माण, प्रोसेस इंजीनियरिंग और प्रोजेक्ट समन्वय का एकीकरण।",
     aboutLink: "LUFU के बारे में",
     allProductsLink: "सभी उपकरण देखें",
@@ -117,7 +133,11 @@ const HOME_MODEL_COPY: Record<
     ],
   },
   vi: {
-    title: "Mô hình vận hành của LUFU",
+    productsTitle: "Thiết bị chủ lực",
+    solutionsTitle: "Giải pháp theo giống nấm",
+    title: "Mô hình vận hành",
+    processTitle: "Quy trình dự án",
+    faqTitle: "Câu hỏi thường gặp",
     lead: "Kết nối đối tác chế tạo máy chuyên sâu, tích hợp quy trình và điều phối dự án qua một đầu mối chịu trách nhiệm duy nhất.",
     aboutLink: "Tìm hiểu về LUFU",
     allProductsLink: "Xem tất cả thiết bị",
@@ -144,7 +164,11 @@ const HOME_MODEL_COPY: Record<
     ],
   },
   es: {
+    productsTitle: "Equipos Principales",
+    solutionsTitle: "Soluciones por Variedad",
     title: "Cómo Trabaja LUFU",
+    processTitle: "Proceso del Proyecto",
+    faqTitle: "Preguntas Frecuentes",
     lead: "Integramos socios fabricantes especializados, ingeniería de procesos y coordinación de proyectos bajo un único punto responsable.",
     aboutLink: "Acerca de LUFU",
     allProductsLink: "Ver todos los equipos",
@@ -181,6 +205,29 @@ const heroSlides =
       ? [{ url: `${homeCms.heroImageUrl}?auto=format&w=1600&q=82`, alt: "" }]
       : [{ url: "/assets/hero-stage.webp", alt: "" }];
 const heroVideoUrl = homeCms?.heroVideoUrl || "";
+
+const SPEC_PLACEHOLDER_RE =
+  /to be confirmed|\btbc\b|cms test|placeholder|to be added|待确认|待补充|待添加|待定|\[.*?\]/i;
+const SEQ_LABEL_RE = /^(eq[-\s]?\d+|equipment\s*\d+|model\s*tbc)$/i;
+
+function isConfirmedSpec(val?: string | null): boolean {
+  if (!val) return false;
+  const s = val.trim();
+  if (!s) return false;
+  return !SPEC_PLACEHOLDER_RE.test(s);
+}
+
+function isGenuineModel(val?: string | null): boolean {
+  if (!isConfirmedSpec(val)) return false;
+  return !SEQ_LABEL_RE.test((val || "").trim());
+}
+
+const featuredSolutions = solutions.filter((s) => !s.isWide && s.slug !== "other-mushroom-varieties");
+const otherSolutions = solutions.filter((s) => s.isWide || s.slug === "other-mushroom-varieties");
+
+const rawHeroUrls = (homeCms?.heroSlides || []).map((s) => ({ url: s.url, alt: s.alt })).filter((s) => Boolean(s.url));
+const worksPhoto = rawHeroUrls[1] || rawHeroUrls[2] || rawHeroUrls[0] || null;
+const ctaBgPhoto = rawHeroUrls[2] || rawHeroUrls[1] || rawHeroUrls[0] || null;
 
 const faqSchema = {
   "@type": "FAQPage",
@@ -301,147 +348,266 @@ const faqSchema = {
     </div>
   </section>
 
-  <!-- Module 2: Core Equipment (Luminous White Canvas — Satake / hearts.co.jp rhythm) -->
-  <section class="hm-sec" id="products">
-    <div class="wrap">
-      <div class="hm-head">
-        <div>
-          <h2>{homeCms?.productsHeading || t.productsUi.h2}</h2>
-          <p>{homeCms?.productsLead || t.productsUi.lead}</p>
-        </div>
-        <a class="btn btn-outline hm-head-link" href={localePath(lang, "/products/")}>
-          {hm.allProductsLink} <span aria-hidden="true">→</span>
-        </a>
-      </div>
-      <div class="products">
-        {products.map((p) => (
-          <article class="product hm-product">
-            <div class="p-img" style={p.imageUrl ? "padding:0;height:240px;overflow:hidden;background:#f4faf5;" : undefined}>
-              <span class="p-stage" style="z-index:2">{p.categoryName || p.stage}</span>
-              <span class="p-code-chip" style="z-index:2">{p.code}</span>
-              {p.imageUrl ? (
-                <a href={localePath(lang, `/products/${p.slug}/`)} style="display:block;width:100%;height:100%;" aria-label={p.name}>
-                  <img
-                    src={`${p.imageUrl}?auto=format&w=1000&q=84`}
-                    alt={p.imageAlt || p.name}
-                    loading="lazy"
-                    style="width:100%;height:100%;object-fit:cover;object-position:center;display:block;"
-                  />
+  <!-- Section 01 — Core Equipment (Satake-Inspired Featured + Compact Interactive Showcase) -->
+  <section class="p2-sec p2-sec--white p2-rail-sec" id="products">
+    <span class="p2-rail-node" aria-hidden="true"></span>
+    <div class="p2-title-bar">
+      <h2>{hm.productsTitle}</h2>
+      <a class="p2-pill-btn" href={localePath(lang, "/products/")}>
+        <span>{hm.allProductsLink}</span>
+        <span class="p2-arr" aria-hidden="true">›</span>
+      </a>
+    </div>
+    <div class="p2-wrap p2-sub-wrap">
+      <p class="p2-lead">{homeCms?.productsLead || t.productsUi.lead}</p>
+    </div>
+
+    <div class="p2-wrap">
+      <div class="p2-pickup" data-prod-pickup>
+        <!-- Left Fixed-Height Big Spotlight Stage (0px vertical shift on switch) -->
+        <div class="p2-pickup-big" data-pickup-big>
+          {products.map((p, idx) => {
+            const showModel = isGenuineModel(p.modelLabel);
+            return (
+              <article
+                class={idx === 0 ? "p2-big-card is-active" : "p2-big-card"}
+                data-big-card={idx}
+                aria-hidden={idx === 0 ? "false" : "true"}
+              >
+                <a class="p2-big-media" href={localePath(lang, `/products/${p.slug}/`)} aria-label={p.name}>
+                  {p.imageUrl ? (
+                    <img
+                      src={`${p.imageUrl}?auto=format&w=960&q=84`}
+                      alt={p.imageAlt || p.name}
+                      width="960"
+                      height="720"
+                      loading="lazy"
+                    />
+                  ) : (
+                    <span class="p2-prod-svg" aria-hidden="true"><ProductSvg kind={p.svgKey} /></span>
+                  )}
                 </a>
-              ) : (
-                <ProductSvg kind={p.svgKey} />
-              )}
-            </div>
-            <div class="p-body">
-              <span class="p-code">{p.modelLabel}</span>
-              <h3>{p.name}</h3>
-              <p class="hm-p-sum">{p.summary}</p>
-              <div class="p-spec">
-                <div><span>{t.productsUi.capacity}</span><strong>{p.capacity}</strong></div>
-                <div><span>{t.productsUi.power}</span><strong>{p.power}</strong></div>
-                <div><span>{t.productsUi.dimensions}</span><strong>{p.dimensions}</strong></div>
+                <div class="p2-big-body">
+                  {showModel && <span class="p2-prod-model">{p.modelLabel}</span>}
+                  <h3>
+                    <a href={localePath(lang, `/products/${p.slug}/`)}>{p.name}</a>
+                  </h3>
+                  <p class="p2-big-sum">{p.summary}</p>
+                  <div class="p2-prod-actions">
+                    <a
+                      class="p2-link-quote"
+                      href={`${localePath(lang, "/contact/")}?product=${encodeURIComponent(p.name)}&type=Equipment`}
+                    >
+                      {t.productsUi.requestQuote}
+                    </a>
+                    <a class="p2-link-icon" href={localePath(lang, `/products/${p.slug}/`)}>
+                      <span>{t.productsUi.viewDetails}</span>
+                      <span class="p2-arr" aria-hidden="true">→</span>
+                    </a>
+                  </div>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+
+        <!-- Right Compact Cyclic Queue + Inline Controls aligned with bottom of Big Stage -->
+        <div class="p2-pickup-right">
+          <div class="p2-pickup-queue" data-pickup-queue>
+            {products.map((p, idx) => (
+              <div
+                class={idx === 0 ? "p2-small-card is-hidden" : "p2-small-card"}
+                data-small-card={idx}
+                style={`order: ${idx};`}
+              >
+                <a class="p2-small-media" href={localePath(lang, `/products/${p.slug}/`)} aria-label={p.name}>
+                  {p.imageUrl ? (
+                    <img
+                      src={`${p.imageUrl}?auto=format&w=640&q=82`}
+                      alt={p.imageAlt || p.name}
+                      width="640"
+                      height="400"
+                      loading="lazy"
+                    />
+                  ) : (
+                    <span class="p2-prod-svg" aria-hidden="true"><ProductSvg kind={p.svgKey} /></span>
+                  )}
+                </a>
+                <div class="p2-small-body">
+                  <h3>
+                    <a href={localePath(lang, `/products/${p.slug}/`)}>{p.name}</a>
+                  </h3>
+                  <p>{p.summary}</p>
+                  <div class="p2-small-foot">
+                    <button type="button" class="p2-small-focus" data-pick-select={idx}>
+                      {t.productsUi.viewDetails}
+                    </button>
+                    <a class="p2-small-arr" href={localePath(lang, `/products/${p.slug}/`)} aria-label={p.name}>→</a>
+                  </div>
+                </div>
               </div>
-              <div class="p-actions">
-                <a class="btn btn-outline" href={localePath(lang, `/products/${p.slug}/`)}>{t.productsUi.viewDetails}</a>
-                <a class="btn btn-green" href={`${localePath(lang, "/contact/")}?product=${encodeURIComponent(p.name)}&type=Equipment`}>{t.productsUi.requestQuote}</a>
-              </div>
+            ))}
+          </div>
+
+          <div class="p2-slider-nav" aria-label="Equipment carousel controls">
+            <button type="button" class="p2-slider-btn" data-prod-prev aria-label="Previous equipment">
+              <span aria-hidden="true">‹</span>
+            </button>
+            <button type="button" class="p2-slider-btn" data-prod-next aria-label="Next equipment">
+              <span aria-hidden="true">›</span>
+            </button>
+            <div class="p2-slider-dots" data-prod-dots>
+              {products.map((_, idx) => (
+                <button
+                  type="button"
+                  class={idx === 0 ? "p2-sdot is-active" : "p2-sdot"}
+                  data-prod-dot={idx}
+                  aria-label={`Equipment ${idx + 1}`}
+                  aria-current={idx === 0 ? "true" : undefined}
+                />
+              ))}
             </div>
-          </article>
-        ))}
+          </div>
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- Module 3: Solutions by Variety (soft sage band, fixed spacing, full-card clickable) -->
-  <section class="hm-sec hm-sage" id="solutions">
-    <div class="wrap">
-      <div class="hm-head">
-        <div>
-          <h2>{homeCms?.solutionsHeading || t.solutionsUi.h2}</h2>
-          <p>{t.solutionsUi.lead}</p>
-        </div>
-        <a class="btn btn-outline hm-head-link" href={localePath(lang, "/solutions/")}>
-          {t.nav.solutions} <span aria-hidden="true">→</span>
-        </a>
-      </div>
-      <div class="varieties hm-varieties">
-        {solutions.map((s) => (
-          <a class={s.isWide ? "variety wide hm-variety-card" : "variety hm-variety-card"} href={localePath(lang, `/solutions/${s.slug}/`)}>
-            {s.imageUrl ? (
-              <div class="v-ico hm-v-ico">
+  <!-- Section 02 — Solutions by Variety (Light Botanical Green #E8F0EA, 1-Screen Compact Grid) -->
+  <section class="p2-sec p2-sec--mist p2-rail-sec" id="solutions">
+    <span class="p2-rail-node" aria-hidden="true"></span>
+    <div class="p2-title-bar">
+      <h2>{hm.solutionsTitle}</h2>
+      <a class="p2-pill-btn" href={localePath(lang, "/solutions/")}>
+        <span>{t.nav.solutions}</span>
+        <span class="p2-arr" aria-hidden="true">›</span>
+      </a>
+    </div>
+    <div class="p2-wrap">
+      <p class="p2-lead">{t.solutionsUi.lead}</p>
+
+      <div class="p2-varieties-grid">
+        {featuredSolutions.map((s) => (
+          <a class="p2-variety" href={localePath(lang, `/solutions/${s.slug}/`)}>
+            <div class="p2-var-media">
+              {s.imageUrl ? (
                 <img
-                  src={`${s.imageUrl}?auto=format&w=240&h=240&fit=crop&q=85`}
+                  src={`${s.imageUrl}?auto=format&w=320&h=320&fit=crop&q=85`}
                   alt={s.imageAlt || s.name}
+                  width="104"
+                  height="104"
                   loading="lazy"
                 />
+              ) : (
+                <span class="p2-var-svg" aria-hidden="true"><ProductSvg kind={s.svgKey} /></span>
+              )}
+            </div>
+            <div class="p2-var-body">
+              <div class="p2-var-title-row">
+                <h3>{s.name}</h3>
+                {s.latin && <span class="p2-var-latin">{s.latin}</span>}
               </div>
-            ) : (
-              <ProductSvg kind={s.svgKey} />
-            )}
-            <h3>{s.name}</h3>
-            <span class="v-latin">{s.latin}</span>
-            <p>{s.summary}</p>
-            <span class="v-link hm-v-link">{t.solutionsUi.explore} <span class="hm-v-arr" aria-hidden="true">→</span></span>
+              <p>{s.summary}</p>
+              <span class="p2-var-link">
+                <span>{t.solutionsUi.explore}</span>
+                <span class="p2-arr" aria-hidden="true">→</span>
+              </span>
+            </div>
           </a>
         ))}
+      </div>
+
+      {otherSolutions.length > 0 && (
+        <div class="p2-var-other-list">
+          {otherSolutions.map((other) => (
+            <a class="p2-var-other" href={localePath(lang, `/solutions/${other.slug}/`)}>
+              <div class="p2-var-other-copy">
+                <h3>{other.name}</h3>
+                <p>{other.summary}</p>
+              </div>
+              <span class="lufu-btn-secondary p2-var-other-btn">
+                <span>{t.solutionsUi.explore}</span>
+                <span class="lufu-btn-arrow" aria-hidden="true">→</span>
+              </span>
+            </a>
+          ))}
+        </div>
+      )}
+    </div>
+  </section>
+
+  <!-- Section 03 — How LUFU Works (Deep Forest Green #24564B — Satake Editorial 2x2 Layout) -->
+  <section class="p2-sec p2-sec--forest" id="about">
+    <div class="p2-forest-motif" aria-hidden="true"></div>
+    <div class="p2-title-bar p2-title-bar--light">
+      <h2>{hm.title}</h2>
+      <a class="p2-pill-btn p2-pill-btn--light" href={localePath(lang, "/about/")}>
+        <span>{hm.aboutLink}</span>
+        <span class="p2-arr" aria-hidden="true">›</span>
+      </a>
+    </div>
+    <div class="p2-wrap">
+      <div class={worksPhoto ? "p2-works-grid" : "p2-works-grid p2-works-grid--solo"}>
+        <div class="p2-works-left">
+          <p class="p2-works-manifesto">{hm.lead}</p>
+          {worksPhoto && (
+            <div class="p2-works-media">
+              <img
+                src={`${worksPhoto.url}?auto=format&w=1000&h=625&fit=crop&q=84`}
+                alt={worksPhoto.alt || "Commercial mushroom cultivation equipment and production line integration"}
+                width="1000"
+                height="625"
+                sizes="(max-width: 980px) 100vw, 42vw"
+                loading="lazy"
+              />
+            </div>
+          )}
+        </div>
+
+        <ol class="p2-cap-grid">
+          {hm.pillars.map((pillar, idx) => (
+            <li class="p2-cap-card">
+              <span class="p2-cap-num">0{idx + 1}</span>
+              <h3>{pillar.title}</h3>
+              <p>{pillar.desc}</p>
+            </li>
+          ))}
+        </ol>
       </div>
     </div>
   </section>
 
-  <!-- Module 4: How LUFU Works (Satake Editorial Numbered Grid on Pure White) -->
-  <section class="hm-sec" id="about">
-    <div class="wrap">
-      <div class="hm-head">
-        <div>
-          <h2>{hm.title}</h2>
-          <p>{hm.lead}</p>
-        </div>
-        <a class="hm-text-link" href={localePath(lang, "/about/")}>
-          <span>{hm.aboutLink}</span>
-          <span aria-hidden="true">→</span>
+  <!-- Section 04 — Project Process (Connected Engineering Workflow) -->
+  <section class="p2-sec p2-sec--white p2-rail-sec" id="turnkey">
+    <span class="p2-rail-node" aria-hidden="true"></span>
+    <div class="p2-title-bar">
+      <h2>{hm.processTitle}</h2>
+      <div class="p2-head-actions">
+        <a class="p2-pill-btn" href={localePath(lang, "/turnkey-projects/")}>
+          <span>{hm.turnkeyLink}</span>
+          <span class="p2-arr" aria-hidden="true">›</span>
+        </a>
+        <a class="p2-pill-btn p2-pill-btn--ghost" href={localePath(lang, "/projects/")}>
+          {hm.projectsLink}
         </a>
       </div>
-      <div class="hm-pillars">
-        {hm.pillars.map((pillar, idx) => (
-          <article class="hm-pillar">
-            <span class="hm-pillar-num">0{idx + 1}</span>
-            <h3>{pillar.title}</h3>
-            <p>{pillar.desc}</p>
-          </article>
-        ))}
-      </div>
     </div>
-  </section>
-
-  <!-- Module 5: Turnkey Delivery & Projects (soft sage band + compact 6-step strip) -->
-  <section class="hm-sec hm-sage" id="turnkey">
-    <div class="wrap">
-      <div class="hm-head">
-        <div>
-          <h2>{t.processUi.h2}</h2>
-          <p>{t.processUi.lead}</p>
-        </div>
-        <div class="hm-head-btns">
-          <a class="btn btn-green" href={localePath(lang, "/turnkey-projects/")}>
-            {hm.turnkeyLink} <span aria-hidden="true">→</span>
-          </a>
-          <a class="btn btn-outline" href={localePath(lang, "/projects/")}>
-            {hm.projectsLink}
-          </a>
-        </div>
-      </div>
+    <div class="p2-wrap">
+      <p class="p2-lead">{t.processUi.lead}</p>
 
       {homeProjects.length > 0 && (
-        <div class="hm-cases">
+        <div class="p2-cases">
           {homeProjects.map((c) => (
-            <a class="hm-case-card" href={localePath(lang, `/projects/${c.slug}/`)}>
+            <a class="p2-case-card" href={localePath(lang, `/projects/${c.slug}/`)}>
               {c.imageUrl && (
-                <div class="hm-case-img">
-                  <img src={`${c.imageUrl}?auto=format&w=800&q=82`} alt={c.imageAlt || c.title} loading="lazy" />
+                <div class="p2-case-img">
+                  <img src={`${c.imageUrl}?auto=format&w=800&h=500&fit=crop&q=82`} alt={c.imageAlt || c.title} width="800" height="500" loading="lazy" />
                 </div>
               )}
-              <div class="hm-case-body">
-                <span class="hm-case-meta">{[c.country, c.capacityScale].filter(Boolean).join(" · ")}</span>
+              <div class="p2-case-body">
+                {(c.country || c.capacityScale) && (
+                  <span class="p2-case-meta">{[c.country, c.capacityScale].filter(Boolean).join(" · ")}</span>
+                )}
                 <h3>{c.title}</h3>
               </div>
             </a>
@@ -449,12 +615,17 @@ const faqSchema = {
         </div>
       )}
 
-      <ol class="hm-steps">
+      <ol class="p2-workflow">
         {t.processUi.steps.map((st, idx) => (
-          <li>
-            <span class="hm-step-num">0{idx + 1}</span>
-            <h3>{st.title}</h3>
-            <p>{st.desc}</p>
+          <li class="p2-wf-step">
+            <div class="p2-wf-track" aria-hidden="true">
+              <span class="p2-wf-num">0{idx + 1}</span>
+              <span class="p2-wf-line"></span>
+            </div>
+            <div class="p2-wf-copy">
+              <h3>{st.title}</h3>
+              <p>{st.desc}</p>
+            </div>
           </li>
         ))}
       </ol>
@@ -463,24 +634,28 @@ const faqSchema = {
 
   <!-- Conditional Resources (automatically shown once original articles are published) -->
   {articles.length > 0 && (
-    <section class="hm-sec" id="resources">
-      <div class="wrap">
-        <div class="hm-head">
-          <div>
+    <section class="p2-sec p2-sec--warm" id="resources">
+      <div class="p2-wrap">
+        <header class="p2-head">
+          <div class="p2-head-main">
             <h2>{t.resourcesUi.h2}</h2>
             <p>{t.resourcesUi.lead}</p>
           </div>
-          <a class="btn btn-outline hm-head-link" href={localePath(lang, "/resources/")}>
-            {t.nav.resources} <span aria-hidden="true">→</span>
+          <a class="p2-text-cta" href={localePath(lang, "/resources/")}>
+            <span>{t.nav.resources}</span>
+            <span class="p2-arr" aria-hidden="true">→</span>
           </a>
-        </div>
-        <div class="resources">
+        </header>
+        <div class="p2-resources-grid">
           {articles.slice(0, 3).map((art) => (
-            <article class="resource">
-              {art.category && <span class="r-cat">{art.category}</span>}
-              <h3>{art.title}</h3>
+            <article class="p2-resource-item">
+              {art.category && <span class="p2-res-cat">{art.category}</span>}
+              <h3><a href={localePath(lang, `/resources/${art.slug}/`)}>{art.title}</a></h3>
               <p>{art.summary}</p>
-              <a class="r-link" href={localePath(lang, `/resources/${art.slug}/`)}>{t.resourcesUi.viewOutline} <span aria-hidden="true">→</span></a>
+              <a class="p2-link-primary" href={localePath(lang, `/resources/${art.slug}/`)}>
+                <span>{t.resourcesUi.viewOutline}</span>
+                <span class="p2-arr" aria-hidden="true">→</span>
+              </a>
             </article>
           ))}
         </div>
@@ -488,37 +663,70 @@ const faqSchema = {
     </section>
   )}
 
-  <!-- Module 6: Focused FAQ (top 5) + Final CTA -->
-  <section class="hm-sec" id="faq">
-    <div class="wrap faq-wrap">
-      <div>
-        <h2 style="font-size:clamp(24px,2.8vw,34px);font-weight:800;margin:0">{t.faqUi.h2}</h2>
-        <p style="color:var(--muted);margin-top:12px;font-size:15.5px;line-height:1.65">{t.faqUi.lead}</p>
-        <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:22px">
-          <a class="btn btn-green" href={localePath(lang, "/contact/")}>{t.faqUi.cta} <span class="arr" aria-hidden="true">→</span></a>
-          <a class="btn btn-outline" href={localePath(lang, "/faqs/")}>{hm.allFaqsLink} <span aria-hidden="true">→</span></a>
-        </div>
+  <!-- Section 05 — FAQs (Satake News-Style Top-Left Title + Centered Editorial List) -->
+  <section class="p2-sec p2-sec--warm p2-rail-sec" id="faq">
+    <span class="p2-rail-node" aria-hidden="true"></span>
+    <div class="p2-title-bar">
+      <h2>{hm.faqTitle}</h2>
+      <div class="p2-head-actions">
+        <a class="p2-pill-btn" href={localePath(lang, "/contact/")}>
+          <span>{t.faqUi.cta}</span>
+          <span class="p2-arr" aria-hidden="true">›</span>
+        </a>
+        <a class="p2-pill-btn p2-pill-btn--ghost" href={localePath(lang, "/faqs/")}>
+          {hm.allFaqsLink}
+        </a>
       </div>
-      <div class="faq-list">
-        {homeFaqs.map((f) => (
-          <div class="faq-item">
-            <button class="faq-q" type="button" aria-expanded="false">{f.q}<span class="fq-ico" aria-hidden="true">+</span></button>
-            <div class="faq-a"><p>{f.a}</p></div>
-          </div>
-        ))}
+    </div>
+    <div class="p2-wrap">
+      <div class="p2-faq-centered">
+        <div class="p2-faq-list">
+          {homeFaqs.map((f, idx) => (
+            <div class="faq-item p2-faq-item">
+              <button
+                class="faq-q p2-faq-q"
+                type="button"
+                aria-expanded="false"
+                aria-controls={`home-faq-panel-${idx}`}
+                id={`home-faq-btn-${idx}`}
+              >
+                <span class="p2-faq-tag" aria-hidden="true">Q0{idx + 1}</span>
+                <span class="p2-faq-q-text">{f.q}</span>
+                <span class="p2-faq-ico" aria-hidden="true"></span>
+              </button>
+              <div
+                class="faq-a p2-faq-a"
+                id={`home-faq-panel-${idx}`}
+                role="region"
+                aria-labelledby={`home-faq-btn-${idx}`}
+              >
+                <p>{f.a}</p>
+              </div>
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- Final CTA -->
-  <section class="final-cta">
-    <div class="wrap">
-      <div>
-        <h2>{homeCms?.finalCtaHeading || t.finalCta.h2}</h2>
+  <!-- Section 06 — Bottom Inquiry CTA (Strong Deep Forest Brand Band) -->
+  <section class="p2-cta-band" aria-labelledby="home-bottom-cta-title">
+    {ctaBgPhoto && (
+      <div class="p2-cta-bg" aria-hidden="true">
+        <img src={`${ctaBgPhoto.url}?auto=format&w=1600&q=75`} alt="" width="1600" height="900" loading="lazy" />
+      </div>
+    )}
+    <div class="p2-cta-veil" aria-hidden="true"></div>
+    <div class="p2-wrap p2-cta-in">
+      <div class="p2-cta-copy">
+        <h2 id="home-bottom-cta-title">{homeCms?.finalCtaHeading || t.finalCta.h2}</h2>
         <p>{homeCms?.finalCtaDesc || t.finalCta.p}</p>
       </div>
-      <div class="fc-btns">
-        <a class="btn btn-amber" href={localePath(lang, "/contact/")}>{t.finalCta.btn} <span class="arr" aria-hidden="true">→</span></a>
+      <div class="p2-cta-action">
+        <a class="p2-btn-white" href={localePath(lang, "/contact/")}>
+          <span>{t.finalCta.btn}</span>
+          <span class="p2-arr" aria-hidden="true">→</span>
+        </a>
       </div>
     </div>
   </section>
@@ -623,6 +831,52 @@ const faqSchema = {
             window.requestAnimationFrame(updateStickyDepth);
           }
         }, { passive: true });
+      }
+
+      /* Satake Pick-up Big-Left-Spotlight + Right-Cyclic-Queue Controller (0px vertical shift) */
+      var pickup = document.querySelector("[data-prod-pickup]");
+      if (pickup) {
+        var bigCards = Array.from(pickup.querySelectorAll("[data-big-card]"));
+        var smallCards = Array.from(pickup.querySelectorAll("[data-small-card]"));
+        var prevBtn = pickup.querySelector("[data-prod-prev]");
+        var nextBtn = pickup.querySelector("[data-prod-next]");
+        var pDots = Array.from(pickup.querySelectorAll("[data-prod-dot]"));
+        var total = bigCards.length;
+        if (total > 0) {
+          var activeIdx = 0;
+          function renderPickup(idx) {
+            activeIdx = ((idx % total) + total) % total;
+            bigCards.forEach(function (c, i) {
+              var on = i === activeIdx;
+              c.classList.toggle("is-active", on);
+              c.setAttribute("aria-hidden", on ? "false" : "true");
+            });
+            smallCards.forEach(function (c, i) {
+              var rel = (i - activeIdx + total) % total;
+              c.classList.toggle("is-hidden", rel === 0);
+              c.style.order = String(rel);
+            });
+            pDots.forEach(function (d, i) {
+              var on = i === activeIdx;
+              d.classList.toggle("is-active", on);
+              if (on) d.setAttribute("aria-current", "true");
+              else d.removeAttribute("aria-current");
+            });
+          }
+          if (prevBtn) prevBtn.addEventListener("click", function () { renderPickup(activeIdx - 1); });
+          if (nextBtn) nextBtn.addEventListener("click", function () { renderPickup(activeIdx + 1); });
+          pDots.forEach(function (dot) {
+            dot.addEventListener("click", function () {
+              renderPickup(Number(dot.getAttribute("data-prod-dot") || 0));
+            });
+          });
+          pickup.querySelectorAll("[data-pick-select]").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+              renderPickup(Number(btn.getAttribute("data-pick-select") || 0));
+            });
+          });
+          renderPickup(0);
+        }
       }
     })();
   </script>
@@ -982,275 +1236,1272 @@ const faqSchema = {
     }
   }
 
-  /* Satake / hearts.co.jp Luminous White + Paper Grey Minimalist Rhythm */
-  .hm-sec {
-    padding: clamp(64px, 7vw, 96px) 0;
-    background: #ffffff;
+  /* =========================================================================
+     Phase 2 Homepage Visual Reconstruction (Sections 01–06)
+     Always visible by default (never blocked by legacy opacity:0 scroll reveal)
+     ========================================================================= */
+  .p2-sec {
+    position: relative;
+    z-index: 2;
+    padding: clamp(56px, 5.8vw, 88px) 0 clamp(72px, 7.2vw, 112px);
+    opacity: 1 !important;
+    visibility: visible !important;
   }
-  .hm-sage {
-    background: #f7f8f7;
-    border-top: 1px solid rgba(24, 32, 28, 0.07);
-    border-bottom: 1px solid rgba(24, 32, 28, 0.07);
+  .p2-sec--white {
+    background: var(--lufu-white);
   }
-  .hm-head {
+  .p2-sec--mist {
+    background: var(--lufu-mist);
+  }
+  .p2-sec--warm {
+    background: var(--lufu-warm-white);
+    border-top: 1px solid var(--lufu-border);
+  }
+  .p2-sec--forest {
+    background: var(--lufu-forest);
+    color: var(--lufu-white);
+    overflow: hidden;
+  }
+  .p2-wrap {
+    max-width: var(--lufu-container-max);
+    margin: 0 auto;
+    padding: 0 var(--lufu-gutter-desktop);
+    position: relative;
+    z-index: 2;
+  }
+
+  /* Satake-style Top-Left Architectural Title Bar (hugs far-left rail while content below stays centered at 1360px) */
+  .p2-title-bar {
+    max-width: 100%;
+    padding: 0 clamp(36px, 4.2vw, 72px);
+    margin-bottom: clamp(22px, 2.5vw, 32px);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px 32px;
+    flex-wrap: wrap;
+    position: relative;
+    z-index: 2;
+  }
+  .p2-title-bar h2 {
+    margin: 0;
+    font-family: var(--lufu-font-sans);
+    font-size: var(--lufu-text-h2);
+    font-weight: 700;
+    line-height: 1.18;
+    letter-spacing: -0.022em;
+    color: var(--lufu-forest);
+  }
+  .p2-lead {
+    margin: 0 0 clamp(32px, 3.6vw, 48px);
+    max-width: 66ch;
+    font-size: var(--lufu-text-body);
+    line-height: 1.7;
+    color: var(--lufu-secondary);
+  }
+  .p2-sub-wrap .p2-lead {
+    margin-bottom: clamp(24px, 2.8vw, 36px);
+  }
+
+  /* Editorial Section Header (for sections keeping inline header inside centered container) */
+  .p2-head {
     display: flex;
     align-items: flex-end;
     justify-content: space-between;
-    gap: 24px;
+    gap: 24px 40px;
     flex-wrap: wrap;
-    margin-bottom: 40px;
-    padding-bottom: 18px;
-    border-bottom: 1px solid rgba(24, 32, 28, 0.09);
+    margin-bottom: clamp(40px, 4.5vw, 56px);
   }
-  .hm-head h2 {
+  .p2-head-main {
+    max-width: 660px;
+  }
+  .p2-head h2 {
     margin: 0;
-    font-size: clamp(24px, 2.6vw, 34px);
+    font-family: var(--lufu-font-sans);
+    font-size: var(--lufu-text-h2);
     font-weight: 700;
-    color: #18201c;
-    letter-spacing: -0.02em;
-    line-height: 1.2;
+    line-height: 1.18;
+    letter-spacing: -0.022em;
+    color: var(--lufu-forest);
   }
-  .hm-head p {
-    margin: 10px 0 0;
-    max-width: 64ch;
-    font-size: 15px;
+  .p2-head p {
+    margin: 14px 0 0;
+    font-size: var(--lufu-text-body);
     line-height: 1.7;
-    color: #59665f;
+    color: var(--lufu-secondary);
   }
-  .hm-text-link {
+  .p2-head-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    flex: 0 1 auto;
+    max-width: 100%;
+  }
+  .p2-text-cta {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    font-size: 14px;
+    font-size: 15px;
     font-weight: 600;
-    color: #235347;
+    color: var(--lufu-forest);
     text-decoration: none;
-    padding-bottom: 3px;
-    border-bottom: 1px solid rgba(35, 83, 71, 0.35);
-    transition: border-color 0.18s ease, gap 0.18s ease;
+    padding: 6px 0;
+    border-bottom: 1.5px solid rgba(36, 86, 75, 0.35);
+    flex: none;
+    transition: border-color var(--lufu-dur-fast) var(--lufu-ease), color var(--lufu-dur-fast) var(--lufu-ease);
   }
-  .hm-text-link:hover {
-    border-color: #235347;
-    gap: 11px;
-  }
-
-  /* Fix legacy negative margin overlap & enable full-card clickable varieties */
-  .hm-varieties {
-    margin-top: 0 !important;
-    position: static !important;
-  }
-  .hm-variety-card {
-    text-decoration: none !important;
-    color: inherit;
-    cursor: pointer;
-    background: #ffffff;
-    border: 1px solid rgba(24, 32, 28, 0.08) !important;
-    border-radius: 8px !important;
-    box-shadow: none !important;
-    transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
-  }
-  .hm-variety-card:hover,
-  .hm-variety-card:focus-visible {
-    border-color: #235347 !important;
-    box-shadow: 0 14px 32px rgba(24, 32, 28, 0.06) !important;
-    transform: translateY(-2px);
-  }
-  .hm-v-ico {
-    padding: 0 !important;
-    overflow: hidden;
-    border-radius: 8px;
-    width: 58px;
-    height: 58px;
-  }
-  .hm-v-ico img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-    transition: transform 0.28s ease;
-  }
-  .hm-variety-card:hover .hm-v-ico img {
-    transform: scale(1.05);
-  }
-  .hm-v-arr {
+  .p2-arr {
     display: inline-block;
-    transition: transform 0.18s ease;
+    transition: transform var(--lufu-dur-fast) var(--lufu-ease);
   }
-  .hm-variety-card:hover .hm-v-arr {
+  .p2-text-cta:hover,
+  .p2-text-cta:focus-visible {
+    color: var(--lufu-forest-dark);
+    border-color: var(--lufu-forest-dark);
+  }
+  .p2-text-cta:hover .p2-arr {
     transform: translateX(4px);
   }
-  .hm-head-link,
-  .hm-head-btns {
-    flex: none;
+
+  /* Satake-inspired Far-Left Viewport Architectural Rail + Top Seam Node (never cuts into cards) */
+  .p2-rail-sec {
+    border-top: 1px solid var(--lufu-border);
   }
-  .hm-head-btns {
-    display: flex;
-    flex-wrap: wrap;
+  @media (min-width: 1025px) {
+    .p2-rail-sec::before {
+      content: "";
+      position: absolute;
+      left: clamp(16px, 1.5vw, 26px);
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      background: var(--lufu-border);
+      pointer-events: none;
+      z-index: 3;
+    }
+    .p2-rail-node {
+      position: absolute;
+      left: calc(clamp(16px, 1.5vw, 26px) - 5px);
+      top: -6px;
+      width: 11px;
+      height: 11px;
+      background: var(--lufu-forest);
+      transform: rotate(45deg);
+      pointer-events: none;
+      z-index: 4;
+    }
+  }
+  @media (max-width: 1024px) {
+    .p2-rail-node {
+      display: none;
+    }
+  }
+
+  /* Satake-style Pill CTA Button for Section Headers */
+  .p2-pill-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     gap: 10px;
+    min-height: 46px;
+    padding: 0 26px;
+    border-radius: 999px;
+    background: var(--lufu-forest);
+    border: 1px solid var(--lufu-forest);
+    color: var(--lufu-white);
+    font-family: var(--lufu-font-sans);
+    font-size: 14.5px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    box-shadow: 0 8px 20px rgba(36, 86, 75, 0.16);
+    transition: background-color var(--lufu-dur-fast) var(--lufu-ease), border-color var(--lufu-dur-fast) var(--lufu-ease), transform var(--lufu-dur-fast) var(--lufu-ease);
   }
-  .hm-p-sum {
+  .p2-pill-btn:hover,
+  .p2-pill-btn:focus-visible {
+    background: var(--lufu-forest-dark);
+    border-color: var(--lufu-forest-dark);
+    color: var(--lufu-white);
+    transform: translateY(-1px);
+  }
+  .p2-pill-btn:hover .p2-arr {
+    transform: translateX(3px);
+  }
+  .p2-pill-btn--ghost {
+    background: var(--lufu-white);
+    color: var(--lufu-forest);
+    border-color: rgba(36, 86, 75, 0.28);
+    box-shadow: none;
+  }
+  .p2-pill-btn--ghost:hover,
+  .p2-pill-btn--ghost:focus-visible {
+    background: var(--lufu-mist);
+    color: var(--lufu-forest-dark);
+    border-color: var(--lufu-forest);
+  }
+
+  /* -------------------------------------------------------------------------
+     Section 01 — Core Equipment (Satake Pick-up Big-Left-Spotlight + Right-Queue)
+     Fixed stage height guarantees 0px vertical page shift on switching
+     ------------------------------------------------------------------------- */
+  .p2-pickup {
+    display: grid;
+    grid-template-columns: clamp(340px, 34vw, 440px) minmax(0, 1fr);
+    gap: 28px;
+    align-items: start;
+  }
+  .p2-pickup-big {
+    position: relative;
+    height: 452px;
+  }
+  .p2-big-card {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--lufu-white);
+    border-radius: 14px;
+    border: 1px solid rgba(168, 200, 181, 0.72);
+    box-shadow: 0 16px 40px rgba(24, 63, 54, 0.09);
+    overflow: hidden;
+    opacity: 0;
+    transform: translateX(-10px) scale(0.985);
+    pointer-events: none;
+    transition: opacity 0.36s var(--lufu-ease), transform 0.36s var(--lufu-ease);
+  }
+  .p2-big-card.is-active {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+    pointer-events: auto;
+    z-index: 2;
+  }
+  .p2-big-media {
+    flex: none;
+    height: 256px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px 20px;
+    background: var(--lufu-warm-white);
+    overflow: hidden;
+    text-decoration: none;
+  }
+  .p2-big-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+    transition: transform 0.4s var(--lufu-ease);
+  }
+  .p2-big-card:hover .p2-big-media img {
+    transform: scale(1.04);
+  }
+  .p2-big-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 18px 22px 20px;
+  }
+  .p2-big-body h3 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: -0.015em;
+  }
+  .p2-big-body h3 a {
+    color: var(--lufu-graphite);
+    text-decoration: none;
+  }
+  .p2-big-card:hover .p2-big-body h3 a {
+    color: var(--lufu-forest);
+  }
+  .p2-big-sum {
+    margin: 8px 0 12px;
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: var(--lufu-secondary);
     display: -webkit-box;
-    -webkit-line-clamp: 3;
+    -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
   }
 
-  /* Module 4: Satake Editorial Numbered Pillars (Airy, Hairline-Ruled, Zero Heavy Boxes) */
-  .hm-pillars {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 32px;
-  }
-  .hm-pillar {
+  /* Right Column: Compact Equal-Height Queue + Controls Directly Underneath */
+  .p2-pickup-right {
     display: flex;
     flex-direction: column;
-    gap: 12px;
-    padding-top: 22px;
-    border-top: 2px solid #235347;
-    background: transparent;
+    justify-content: space-between;
+    min-height: 452px;
+    gap: 24px;
+    min-width: 0;
   }
-  .hm-pillar-num {
-    font-size: 28px;
-    font-weight: 300;
-    letter-spacing: -0.02em;
-    color: #235347;
-    line-height: 1;
+  .p2-pickup-queue {
+    display: flex;
+    gap: 20px;
+    overflow-x: auto;
+    padding: 2px 4px 10px 2px;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
   }
-  .hm-pillar h3 {
-    margin: 4px 0 0;
-    font-size: 16.5px;
-    font-weight: 700;
-    color: #18201c;
-    line-height: 1.35;
+  .p2-pickup-queue::-webkit-scrollbar {
+    display: none;
   }
-  .hm-pillar p {
+  .p2-small-card {
+    flex: 0 0 clamp(240px, 23vw, 290px);
+    height: 368px;
+    display: flex;
+    flex-direction: column;
+    background: var(--lufu-white);
+    border-radius: 12px;
+    border: 1px solid rgba(220, 229, 223, 0.85);
+    box-shadow: 0 8px 24px rgba(24, 63, 54, 0.055);
+    overflow: hidden;
+    transition: transform 0.25s var(--lufu-ease), box-shadow 0.25s var(--lufu-ease), border-color 0.25s var(--lufu-ease);
+  }
+  .p2-small-card.is-hidden {
+    display: none;
+  }
+  .p2-small-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 16px 34px rgba(24, 63, 54, 0.1);
+    border-color: var(--lufu-botanical);
+  }
+  .p2-small-media {
+    flex: none;
+    height: 176px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 14px;
+    background: var(--lufu-warm-white);
+    overflow: hidden;
+  }
+  .p2-small-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+    transition: transform 0.35s var(--lufu-ease);
+  }
+  .p2-small-card:hover .p2-small-media img {
+    transform: scale(1.04);
+  }
+  .p2-small-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 14px 16px 16px;
+  }
+  .p2-small-body h3 {
     margin: 0;
-    font-size: 14px;
-    line-height: 1.7;
-    color: #59665f;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.32;
+  }
+  .p2-small-body h3 a {
+    color: var(--lufu-graphite);
+    text-decoration: none;
+  }
+  .p2-small-card:hover .p2-small-body h3 a {
+    color: var(--lufu-forest);
+  }
+  .p2-small-body p {
+    margin: 8px 0 10px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--lufu-secondary);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .p2-small-foot {
+    margin-top: auto;
+    padding-top: 10px;
+    border-top: 1px solid var(--lufu-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .p2-small-focus {
+    background: none;
+    border: none;
+    padding: 4px 0;
+    font-family: var(--lufu-font-sans);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--lufu-forest);
+    cursor: pointer;
+  }
+  .p2-small-focus:hover {
+    text-decoration: underline;
+  }
+  .p2-small-arr {
+    color: var(--lufu-forest);
+    font-weight: 600;
+    text-decoration: none;
+    font-size: 15px;
+  }
+  .p2-prod-svg {
+    width: 64%;
+    height: 64%;
+    display: grid;
+    place-items: center;
+  }
+  .p2-prod-model {
+    font-family: var(--lufu-font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--lufu-natural);
+    margin-bottom: 4px;
+  }
+  .p2-prod-actions {
+    margin-top: auto;
+    padding-top: 12px;
+    border-top: 1px solid var(--lufu-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .p2-link-icon {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--lufu-forest);
+    text-decoration: none;
+    min-height: 36px;
+  }
+  .p2-link-icon:hover .p2-arr {
+    transform: translateX(4px);
+  }
+  .p2-link-quote {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 36px;
+    padding: 0 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(36, 86, 75, 0.28);
+    background: transparent;
+    color: var(--lufu-forest);
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color var(--lufu-dur-fast) var(--lufu-ease), border-color var(--lufu-dur-fast) var(--lufu-ease), color var(--lufu-dur-fast) var(--lufu-ease);
+  }
+  .p2-link-quote:hover,
+  .p2-link-quote:focus-visible {
+    background: var(--lufu-forest);
+    border-color: var(--lufu-forest);
+    color: var(--lufu-white);
   }
 
-  /* Module 5: Compact 6-Step Delivery + Auto Real Project Cases */
-  .hm-cases {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 20px;
-    margin-bottom: 24px;
+  /* Satake-style Circular Controls & Expanding Pill Pagination */
+  .p2-slider-nav {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px;
   }
-  .hm-case-card {
+  .p2-slider-btn {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    border: 1px solid var(--lufu-border);
+    background: var(--lufu-white);
+    color: var(--lufu-forest);
+    font-size: 22px;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(24, 63, 54, 0.06);
+    transition: background var(--lufu-dur-fast) var(--lufu-ease), border-color var(--lufu-dur-fast) var(--lufu-ease), color var(--lufu-dur-fast) var(--lufu-ease);
+  }
+  .p2-slider-btn:hover,
+  .p2-slider-btn:focus-visible {
+    background: var(--lufu-forest);
+    border-color: var(--lufu-forest);
+    color: var(--lufu-white);
+  }
+  .p2-slider-dots {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: 10px;
+  }
+  .p2-sdot {
+    width: 8px;
+    height: 4px;
+    border-radius: 999px;
+    border: none;
+    padding: 0;
+    background: rgba(36, 86, 75, 0.22);
+    cursor: pointer;
+    transition: width 0.28s var(--lufu-ease), background-color 0.28s var(--lufu-ease);
+  }
+  .p2-sdot.is-active {
+    width: 30px;
+    background: var(--lufu-forest);
+  }
+
+  /* -------------------------------------------------------------------------
+     Section 02 — Solutions by Variety (#E8F0EA Botanical Green — 1-Screen Compact)
+     ------------------------------------------------------------------------- */
+  .p2-varieties-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px 20px;
+  }
+  .p2-variety {
+    display: grid;
+    grid-template-columns: 104px minmax(0, 1fr);
+    gap: 16px;
+    align-items: center;
+    padding: 16px 18px;
+    text-decoration: none;
+    color: inherit;
+    background: var(--lufu-white);
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    box-shadow: 0 8px 24px rgba(24, 63, 54, 0.055);
+    transition: transform 0.25s var(--lufu-ease), box-shadow 0.25s var(--lufu-ease), border-color 0.25s var(--lufu-ease);
+  }
+  .p2-variety:hover,
+  .p2-variety:focus-visible {
+    transform: translateY(-3px);
+    box-shadow: 0 16px 34px rgba(24, 63, 54, 0.1);
+    border-color: var(--lufu-botanical);
+  }
+  .p2-var-media {
+    width: 104px;
+    height: 104px;
+    border-radius: 10px;
+    padding: 8px;
+    overflow: hidden;
+    background: var(--lufu-warm-white);
+    border: 1px solid rgba(220, 229, 223, 0.65);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+  }
+  .p2-var-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+    transition: transform 0.35s var(--lufu-ease);
+  }
+  .p2-var-svg {
+    width: 100%;
+    height: 100%;
+    display: grid;
+    place-items: center;
+    padding: 14px;
+  }
+  .p2-variety:hover .p2-var-media img,
+  .p2-variety:focus-visible .p2-var-media img {
+    transform: scale(1.06);
+  }
+  .p2-var-body {
     display: flex;
     flex-direction: column;
-    background: #ffffff;
-    border: 1px solid rgba(70, 89, 71, 0.15);
+    min-width: 0;
+  }
+  .p2-var-title-row {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+  .p2-var-body h3 {
+    margin: 0;
+    font-size: 16.5px;
+    font-weight: 600;
+    color: var(--lufu-graphite);
+    line-height: 1.28;
+    transition: color var(--lufu-dur-fast) var(--lufu-ease);
+  }
+  .p2-variety:hover .p2-var-body h3,
+  .p2-variety:focus-visible .p2-var-body h3 {
+    color: var(--lufu-forest);
+  }
+  .p2-var-latin {
+    font-size: 12px;
+    font-style: italic;
+    color: var(--lufu-natural);
+  }
+  .p2-var-body p {
+    margin: 6px 0 0;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--lufu-secondary);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .p2-var-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--lufu-forest);
+  }
+  .p2-variety:hover .p2-var-link .p2-arr {
+    transform: translateX(4px);
+  }
+
+  /* Integrated full-width bar for Other Mushroom Varieties (zero orphan cell) */
+  .p2-var-other-list {
+    margin-top: 20px;
+    display: grid;
+    gap: 14px;
+  }
+  .p2-var-other {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px 36px;
+    padding: 20px 28px;
+    border-radius: 12px;
+    background: var(--lufu-white);
+    border: 1px solid rgba(36, 86, 75, 0.14);
+    text-decoration: none;
+    color: inherit;
+    transition: border-color var(--lufu-dur-fast) var(--lufu-ease);
+  }
+  .p2-var-other:hover,
+  .p2-var-other:focus-visible {
+    border-color: var(--lufu-forest);
+  }
+  .p2-var-other-copy h3 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--lufu-forest);
+  }
+  .p2-var-other-copy p {
+    margin: 4px 0 0;
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--lufu-secondary);
+    max-width: 66ch;
+  }
+  .p2-var-other-btn {
+    flex: none;
+  }
+  .p2-var-other:hover .p2-var-other-btn {
+    background: var(--lufu-mist);
+    border-color: var(--lufu-forest);
+  }
+  .p2-var-other:hover .p2-var-other-btn .lufu-btn-arrow {
+    transform: translateX(3px);
+  }
+
+  /* -------------------------------------------------------------------------
+     Section 03 — How LUFU Works (Deep Forest Green #24564B — Satake 2x2 Layout)
+     ------------------------------------------------------------------------- */
+  .p2-title-bar--light h2 {
+    color: var(--lufu-white);
+  }
+  .p2-pill-btn--light {
+    background: transparent;
+    border-color: rgba(255, 255, 255, 0.42);
+    color: var(--lufu-white);
+    box-shadow: none;
+  }
+  .p2-pill-btn--light:hover,
+  .p2-pill-btn--light:focus-visible {
+    background: var(--lufu-white);
+    border-color: var(--lufu-white);
+    color: var(--lufu-forest);
+  }
+  .p2-forest-motif {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 48%;
+    pointer-events: none;
+    z-index: 1;
+    background: linear-gradient(135deg, rgba(168, 200, 181, 0.08) 0%, rgba(24, 63, 54, 0.24) 100%);
+    clip-path: polygon(28% 0%, 100% 0%, 100% 100%, 0% 100%);
+  }
+  .p2-works-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 42%) minmax(0, 58%);
+    gap: clamp(32px, 4.5vw, 64px);
+    align-items: start;
+  }
+  .p2-works-grid--solo {
+    grid-template-columns: 1fr;
+    max-width: 880px;
+  }
+  .p2-works-left {
+    display: flex;
+    flex-direction: column;
+    gap: 26px;
+  }
+  .p2-works-manifesto {
+    margin: 0;
+    font-size: clamp(18px, 1.55vw, 22px);
+    font-weight: 300;
+    line-height: 1.62;
+    color: rgba(255, 255, 255, 0.92);
+  }
+  .p2-works-media {
+    position: relative;
     border-radius: 12px;
     overflow: hidden;
-    text-decoration: none;
-    transition: border-color 0.18s ease, transform 0.18s ease;
-  }
-  .hm-case-card:hover {
-    border-color: #465947;
-    transform: translateY(-2px);
-  }
-  .hm-case-img {
     aspect-ratio: 16 / 10;
-    overflow: hidden;
-    background: #eef4ee;
+    background: var(--lufu-forest-dark);
+    border: 1px solid rgba(255, 255, 255, 0.14);
   }
-  .hm-case-img img {
+  .p2-works-media img {
     width: 100%;
     height: 100%;
     object-fit: cover;
     display: block;
   }
-  .hm-case-body {
-    padding: 16px 18px;
-    display: grid;
-    gap: 6px;
-  }
-  .hm-case-meta {
-    font-size: 12px;
-    font-weight: 600;
-    color: #5b6a5e;
-  }
-  .hm-case-body h3 {
-    margin: 0;
-    font-size: 16px;
-    color: var(--green-950);
-    line-height: 1.35;
-  }
-
-  .hm-steps {
+  .p2-cap-grid {
     list-style: none;
     margin: 0;
     padding: 0;
     display: grid;
-    grid-template-columns: repeat(6, 1fr);
-    gap: 14px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px 32px;
   }
-  .hm-steps li {
-    padding: 16px;
-    border-radius: 12px;
-    background: #ffffff;
-    border: 1px solid rgba(70, 89, 71, 0.14);
+  .p2-cap-card {
+    padding-top: 20px;
+    border-top: 1px solid rgba(168, 200, 181, 0.34);
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 8px;
   }
-  .hm-step-num {
-    font-size: 11.5px;
-    font-weight: 700;
-    color: #465947;
-    letter-spacing: 0.06em;
+  .p2-cap-num {
+    font-family: var(--lufu-font-mono);
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--lufu-botanical);
   }
-  .hm-steps h3 {
-    margin: 0;
-    font-size: 14px;
-    font-weight: 700;
-    color: var(--green-950);
+  .p2-cap-card h3 {
+    margin: 2px 0 0;
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--lufu-white);
     line-height: 1.35;
   }
-  .hm-steps p {
+  .p2-cap-card p {
     margin: 0;
-    font-size: 12.5px;
-    line-height: 1.55;
-    color: #4d6056;
+    font-size: 14px;
+    line-height: 1.65;
+    color: rgba(255, 255, 255, 0.78);
   }
 
-  @media (max-width: 1100px) {
-    .hm-ribbon-grid {
-      grid-template-columns: repeat(2, 1fr);
+  /* -------------------------------------------------------------------------
+     Section 04 — Project Implementation Process (Connected 3x2 Workflow)
+     ------------------------------------------------------------------------- */
+  .p2-cases {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+    margin-bottom: 48px;
+  }
+  .p2-case-card {
+    display: flex;
+    flex-direction: column;
+    text-decoration: none;
+    color: inherit;
+    border-radius: var(--lufu-radius-md);
+    border: 1px solid var(--lufu-border);
+    overflow: hidden;
+    background: var(--lufu-white);
+    transition: border-color var(--lufu-dur-fast) var(--lufu-ease);
+  }
+  .p2-case-card:hover {
+    border-color: var(--lufu-forest);
+  }
+  .p2-case-img {
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    background: var(--lufu-mist);
+  }
+  .p2-case-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .p2-case-body {
+    padding: 18px 20px;
+    display: grid;
+    gap: 6px;
+  }
+  .p2-case-meta {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--lufu-natural);
+  }
+  .p2-case-body h3 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--lufu-graphite);
+    line-height: 1.4;
+  }
+
+  .p2-workflow {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 44px 0;
+  }
+  .p2-wf-step {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding-right: clamp(20px, 2.8vw, 40px);
+  }
+  .p2-wf-step:nth-child(3n) {
+    padding-right: 0;
+  }
+  .p2-wf-track {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .p2-wf-num {
+    flex: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1.5px solid var(--lufu-forest);
+    background: var(--lufu-white);
+    color: var(--lufu-forest);
+    font-family: var(--lufu-font-mono);
+    font-size: 13px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .p2-wf-line {
+    flex: 1;
+    height: 1px;
+    background: var(--lufu-border);
+  }
+  .p2-wf-step:nth-child(3n) .p2-wf-line {
+    background: linear-gradient(90deg, var(--lufu-border) 0%, rgba(220, 229, 223, 0) 100%);
+  }
+  .p2-wf-copy h3 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--lufu-graphite);
+    line-height: 1.35;
+  }
+  .p2-wf-copy p {
+    margin: 8px 0 0;
+    font-size: 14.5px;
+    line-height: 1.65;
+    color: var(--lufu-secondary);
+  }
+
+  /* Conditional Resources Grid */
+  .p2-resources-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 32px;
+  }
+  .p2-resource-item {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-top: 20px;
+    border-top: 1px solid var(--lufu-border);
+  }
+  .p2-res-cat {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--lufu-natural);
+  }
+  .p2-resource-item h3 {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+  .p2-resource-item h3 a {
+    color: var(--lufu-graphite);
+    text-decoration: none;
+  }
+  .p2-resource-item h3 a:hover {
+    color: var(--lufu-forest);
+  }
+  .p2-resource-item p {
+    margin: 0;
+    font-size: 14.5px;
+    line-height: 1.65;
+    color: var(--lufu-secondary);
+  }
+
+  /* -------------------------------------------------------------------------
+     Section 05 — FAQs (Satake News-Style Centered Single-Column Editorial List)
+     ------------------------------------------------------------------------- */
+  .p2-faq-centered {
+    max-width: 980px;
+    margin: 12px auto 0;
+  }
+  .p2-faq-list {
+    border-top: 1px solid var(--lufu-border);
+  }
+  .p2-faq-item {
+    border: none !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    margin: 0 !important;
+    border-bottom: 1px solid var(--lufu-border) !important;
+  }
+  .p2-faq-q {
+    width: 100%;
+    display: grid !important;
+    grid-template-columns: 64px minmax(0, 1fr) 24px;
+    align-items: center;
+    gap: 20px;
+    padding: 22px 0 !important;
+    background: transparent !important;
+    border: none !important;
+    text-align: left;
+    font-family: var(--lufu-font-sans);
+    font-size: 16.5px !important;
+    font-weight: 500 !important;
+    line-height: 1.45;
+    color: var(--lufu-graphite) !important;
+    cursor: pointer;
+    transition: color var(--lufu-dur-fast) var(--lufu-ease);
+  }
+  .p2-faq-tag {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 28px;
+    border-radius: 5px;
+    border: 1px solid var(--lufu-border);
+    background: var(--lufu-white);
+    font-family: var(--lufu-font-mono);
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--lufu-secondary);
+    transition: border-color var(--lufu-dur-fast) var(--lufu-ease), color var(--lufu-dur-fast) var(--lufu-ease);
+  }
+  .p2-faq-q:hover .p2-faq-tag,
+  .p2-faq-item.open .p2-faq-tag {
+    border-color: var(--lufu-forest);
+    color: var(--lufu-forest);
+  }
+  .p2-faq-q:hover,
+  .p2-faq-q:focus-visible,
+  .p2-faq-item.open .p2-faq-q {
+    color: var(--lufu-forest) !important;
+  }
+  .p2-faq-q:focus-visible {
+    outline: 2px solid var(--lufu-forest);
+    outline-offset: 2px;
+  }
+  .p2-faq-ico {
+    position: relative;
+    justify-self: end;
+    width: 16px;
+    height: 16px;
+  }
+  .p2-faq-ico::before,
+  .p2-faq-ico::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 50%;
+    width: 16px;
+    height: 1.5px;
+    background: var(--lufu-forest);
+    transition: transform var(--lufu-dur-fast) var(--lufu-ease), opacity var(--lufu-dur-fast) var(--lufu-ease);
+  }
+  .p2-faq-ico::after {
+    transform: rotate(90deg);
+  }
+  .p2-faq-item.open .p2-faq-ico::after {
+    transform: rotate(0deg);
+    opacity: 0;
+  }
+  .p2-faq-a {
+    display: none;
+    padding: 0 36px 24px 84px !important;
+  }
+  .p2-faq-item.open .p2-faq-a {
+    display: block;
+  }
+  .p2-faq-a p {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.72;
+    color: var(--lufu-secondary);
+  }
+
+  /* -------------------------------------------------------------------------
+     Section 06 — Bottom Inquiry CTA (Strong Forest Brand Band)
+     ------------------------------------------------------------------------- */
+  .p2-cta-band {
+    position: relative;
+    z-index: 2;
+    background: var(--lufu-forest);
+    color: var(--lufu-white);
+    overflow: hidden;
+    padding: clamp(68px, 7vw, 108px) 0;
+  }
+  .p2-cta-bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    opacity: 0.16;
+    pointer-events: none;
+  }
+  .p2-cta-bg img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: grayscale(40%);
+    display: block;
+  }
+  .p2-cta-veil {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(115deg, rgba(24, 63, 54, 0.94) 0%, rgba(36, 86, 75, 0.88) 62%, rgba(24, 63, 54, 0.78) 100%);
+  }
+  .p2-cta-in {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 28px 48px;
+    flex-wrap: wrap;
+  }
+  .p2-cta-copy {
+    max-width: 640px;
+  }
+  .p2-cta-copy h2 {
+    margin: 0;
+    font-size: clamp(28px, 3vw, 42px);
+    font-weight: 700;
+    line-height: 1.18;
+    letter-spacing: -0.022em;
+    color: var(--lufu-white);
+  }
+  .p2-cta-copy p {
+    margin: 14px 0 0;
+    font-size: clamp(16px, 1.25vw, 18px);
+    line-height: 1.65;
+    color: rgba(255, 255, 255, 0.84);
+  }
+  .p2-cta-action {
+    flex: none;
+  }
+  .p2-btn-white {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 52px;
+    padding: 0 28px;
+    border-radius: var(--lufu-radius-btn);
+    background: var(--lufu-white);
+    border: 1px solid var(--lufu-white);
+    color: var(--lufu-forest);
+    font-family: var(--lufu-font-sans);
+    font-size: 15.5px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color var(--lufu-dur-fast) var(--lufu-ease), color var(--lufu-dur-fast) var(--lufu-ease);
+  }
+  .p2-btn-white:hover,
+  .p2-btn-white:focus-visible {
+    background: var(--lufu-mist);
+    color: var(--lufu-forest-dark);
+  }
+  .p2-btn-white:hover .p2-arr {
+    transform: translateX(4px);
+  }
+
+  /* -------------------------------------------------------------------------
+     Phase 2 Responsive Breakpoints
+     ------------------------------------------------------------------------- */
+  @media (max-width: 1080px) {
+    .p2-products-grid,
+    .p2-varieties-grid,
+    .p2-cases,
+    .p2-resources-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-    .hm-rib-item:nth-child(3)::before {
-      display: none;
+    .p2-works-grid {
+      grid-template-columns: 1fr;
+      gap: 36px;
     }
-    .hm-rib-item:nth-child(n + 3) {
-      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    .p2-works-media {
+      aspect-ratio: 16 / 10;
+      max-height: 420px;
     }
-    .hm-pillars {
-      grid-template-columns: repeat(2, 1fr);
+    .p2-workflow {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 36px 0;
     }
-    .hm-steps {
-      grid-template-columns: repeat(3, 1fr);
+    .p2-wf-step:nth-child(3n) {
+      padding-right: 28px;
+    }
+    .p2-wf-step:nth-child(2n) {
+      padding-right: 0;
+    }
+    .p2-faq-grid {
+      grid-template-columns: 1fr;
+      gap: 36px;
     }
   }
+
   @media (max-width: 720px) {
-    .hm-ribbon-grid {
-      grid-template-columns: 1fr 1fr;
+    .p2-sec {
+      padding: 56px 0;
     }
-    .hm-rib-item {
-      padding: 14px 12px;
-      gap: 8px;
+    .p2-wrap,
+    .p2-title-bar {
+      padding: 0 var(--lufu-gutter-mobile);
     }
-    .hm-rib-title {
-      font-size: 12.5px;
+    .p2-title-bar {
+      align-items: flex-start;
+      margin-bottom: 16px;
     }
-    .hm-pillars,
-    .hm-cases,
-    .hm-steps {
+    .p2-head {
+      flex-direction: column;
+      align-items: flex-start;
+      margin-bottom: 32px;
+      gap: 16px;
+    }
+    .p2-head-main {
+      text-align: left;
+      margin-left: 0;
+    }
+    .p2-head-actions {
+      width: 100%;
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .p2-head-actions > a {
+      width: 100%;
+      text-align: center;
+    }
+    .p2-pickup {
       grid-template-columns: 1fr;
+      gap: 20px;
     }
-    .hm-steps {
-      grid-template-columns: repeat(2, 1fr);
+    .p2-pickup-big {
+      height: 430px;
+    }
+    .p2-pickup-right {
+      min-height: 0;
+    }
+    .p2-pickup-queue {
+      display: none;
+    }
+    .p2-slider-nav {
+      justify-content: center;
+    }
+    .p2-varieties-grid,
+    .p2-cases,
+    .p2-resources-grid,
+    .p2-cap-grid {
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    .p2-variety {
+      grid-template-columns: 84px minmax(0, 1fr);
+      padding: 14px;
+    }
+    .p2-var-media {
+      width: 84px;
+      height: 84px;
+    }
+    .p2-var-other {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 18px;
+      padding: 22px 20px;
+    }
+    .p2-var-other-btn {
+      width: 100%;
+    }
+
+    /* Mobile Vertical Connected Engineering Timeline */
+    .p2-workflow {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+    .p2-wf-step,
+    .p2-wf-step:nth-child(3n),
+    .p2-wf-step:nth-child(2n) {
+      display: grid;
+      grid-template-columns: 40px minmax(0, 1fr);
+      gap: 16px;
+      padding: 0 0 28px 0;
+    }
+    .p2-wf-step:last-child {
+      padding-bottom: 0;
+    }
+    .p2-wf-track {
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+    }
+    .p2-wf-line {
+      width: 1px;
+      height: auto;
+      min-height: 28px;
+      margin-top: 8px;
+      background: var(--lufu-border) !important;
+    }
+    .p2-wf-step:last-child .p2-wf-line {
+      display: none;
+    }
+    .p2-wf-copy {
+      padding-top: 6px;
+    }
+
+    .p2-cta-band {
+      padding: 56px 0;
+    }
+    .p2-faq-q {
+      grid-template-columns: 50px minmax(0, 1fr) 20px;
+      gap: 12px;
+      font-size: 15px !important;
+    }
+    .p2-faq-a {
+      padding: 0 0 20px 0 !important;
+    }
+    .p2-cta-action,
+    .p2-btn-white {
+      width: 100%;
     }
   }
 </style>
