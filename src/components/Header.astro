@@ -831,13 +831,13 @@ const navItems = [
     display: block;
   }
 
-  /* Primary Navigation — right-aligned like Satake, full header height so hover bridge has ZERO gap */
+  /* Primary Navigation — follows directly to the right of Logo like Satake, leaving airy whitespace before right actions */
   .lufu-nav {
     display: flex !important;
     align-items: stretch;
     height: 100%;
-    margin-left: auto;
-    margin-right: clamp(12px, 1.5vw, 24px);
+    margin-left: clamp(24px, 2.8vw, 44px);
+    margin-right: auto;
     background: transparent !important;
     border: none !important;
     box-shadow: none !important;
@@ -956,7 +956,21 @@ const navItems = [
     gap: 10px;
     padding-left: 14px;
     margin-left: 4px;
-    border-left: 1px solid rgba(36, 86, 75, 0.2);
+    border-left: 1px solid rgba(36, 86, 75, 0.22);
+    transition: background var(--lufu-dur-fast) var(--lufu-ease), border-color var(--lufu-dur-fast) var(--lufu-ease), padding var(--lufu-dur-fast) var(--lufu-ease);
+  }
+  /* Crisp high-contrast frosted-white backing over top-right Hero photography */
+  @media (min-width: 981px) {
+    .lufu-header.lufu-header--home:not(.scrolled):not(.has-open-mega) .lufu-header-socials {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(36, 86, 75, 0.16);
+      border-radius: var(--lufu-radius-btn);
+      padding: 0 12px;
+      height: 42px;
+      margin-left: 0;
+    }
   }
   .h-soc {
     display: inline-flex;
@@ -964,7 +978,7 @@ const navItems = [
     justify-content: center;
     width: 24px;
     height: 24px;
-    color: var(--lufu-forest);
+    color: var(--lufu-forest-dark);
     text-decoration: none;
     transition: color var(--lufu-dur-fast) var(--lufu-ease), opacity var(--lufu-dur-fast) var(--lufu-ease), transform var(--lufu-dur-fast) var(--lufu-ease);
   }
@@ -974,16 +988,16 @@ const navItems = [
     display: block;
   }
   .h-soc:hover {
-    color: var(--lufu-forest-dark);
+    color: var(--lufu-forest);
     transform: translateY(-1px);
   }
   .h-soc.is-reserved {
-    color: var(--lufu-forest);
-    opacity: 0.78;
+    color: var(--lufu-forest-dark);
+    opacity: 0.92;
     cursor: default;
   }
   .h-soc.is-reserved:hover {
-    color: var(--lufu-forest-dark);
+    color: var(--lufu-forest);
     opacity: 1;
     transform: none;
   }
