@@ -1,7 +1,7 @@
 ---
 import { ACTIVE_LANGS, getLangMeta, localePath, type LangCode } from "../lib/i18n";
 import { LOCALES } from "../lib/content";
-import { getProducts, getSolutions, getProjectCases } from "../lib/sanity";
+import { getHomePage, getProducts, getSolutions, getProjectCases } from "../lib/sanity";
 import type { SiteSettingsData } from "../lib/types";
 import ProductSvg from "./ProductSvg.astro";
 
@@ -16,10 +16,11 @@ export interface Props {
 
 const { lang, routePath, activeNav, settings: _settings, alternates, langSwitchFallback } = Astro.props;
 const t = LOCALES[lang];
-const [products, solutions, projectCases] = await Promise.all([
+const [products, solutions, projectCases, homeCms] = await Promise.all([
   getProducts(lang),
   getSolutions(lang),
   getProjectCases(lang),
+  getHomePage(lang),
 ]);
 const curLangMeta = getLangMeta(lang);
 
@@ -166,20 +167,56 @@ const mega = MEGA_INTRO[lang];
 const rDrop = RESOURCE_DROP_COPY[lang];
 const pDrop = PROJECT_DROP_COPY[lang];
 
+const heroSlideUrls = (homeCms?.heroSlides || []).map((s) => s.url).filter(Boolean);
+const pickSanityImg = (url?: string) => (url ? `${url}?auto=format&w=560&h=350&fit=crop&q=82` : "");
+
+const turnkeyCaseImg = projectCases.find((c) => c.projectType === "turnkey" && c.imageUrl)?.imageUrl;
+const lineCaseImg = projectCases.find((c) => c.projectType === "production-line" && c.imageUrl)?.imageUrl;
+const equipCaseImg = projectCases.find((c) => c.projectType === "equipment" && c.imageUrl)?.imageUrl;
+
 const resourceDropdownItems = [
-  { title: rDrop.guidesTitle, sub: rDrop.guidesSub, href: localePath(lang, "/resources/") },
-  { title: rDrop.faqsTitle, sub: rDrop.faqsSub, href: localePath(lang, "/faqs/") },
+  {
+    title: rDrop.guidesTitle,
+    sub: rDrop.guidesSub,
+    href: localePath(lang, "/resources/"),
+    img: pickSanityImg(heroSlideUrls[2] || heroSlideUrls[1] || heroSlideUrls[0]) || "/assets/art-valley.webp",
+  },
+  {
+    title: rDrop.faqsTitle,
+    sub: rDrop.faqsSub,
+    href: localePath(lang, "/faqs/"),
+    img: pickSanityImg(heroSlideUrls[3] || heroSlideUrls[4] || heroSlideUrls[0]) || "/assets/art-varieties.webp",
+  },
 ];
 
 const hasLineCases = projectCases.some((c) => c.projectType === "production-line");
 const hasEquipCases = projectCases.some((c) => c.projectType === "equipment");
 const projectDropdownItems = [
-  { title: pDrop.turnkeyTitle, sub: pDrop.turnkeySub, href: localePath(lang, "/turnkey-projects/") },
+  {
+    title: pDrop.turnkeyTitle,
+    sub: pDrop.turnkeySub,
+    href: localePath(lang, "/turnkey-projects/"),
+    img: pickSanityImg(turnkeyCaseImg || heroSlideUrls[1] || heroSlideUrls[0]) || "/assets/hero-stage.webp",
+  },
   ...(hasLineCases
-    ? [{ title: pDrop.lineTitle, sub: pDrop.lineSub, href: `${localePath(lang, "/projects/")}?type=production-line` }]
+    ? [
+        {
+          title: pDrop.lineTitle,
+          sub: pDrop.lineSub,
+          href: `${localePath(lang, "/projects/")}?type=production-line`,
+          img: pickSanityImg(lineCaseImg || heroSlideUrls[0] || products[0]?.imageUrl) || "/assets/hero-stage.webp",
+        },
+      ]
     : []),
   ...(hasEquipCases
-    ? [{ title: pDrop.equipTitle, sub: pDrop.equipSub, href: `${localePath(lang, "/projects/")}?type=equipment` }]
+    ? [
+        {
+          title: pDrop.equipTitle,
+          sub: pDrop.equipSub,
+          href: `${localePath(lang, "/projects/")}?type=equipment`,
+          img: pickSanityImg(equipCaseImg || products[0]?.imageUrl || heroSlideUrls[0]) || "/assets/hero-stage.webp",
+        },
+      ]
     : []),
 ];
 
@@ -360,18 +397,26 @@ const navItems = [
                   <div class="mega-panel" role="region" aria-label={item.label}>
                     <div class="lufu-mega-in">
                       <div class="mega-intro">
-                        <span class="mega-kicker">{item.label}</span>
+                        <span class="mega-title-lg">{item.label}</span>
                         <p>{mega.projectsDesc}</p>
-                        <a class="mega-all" href={localePath(lang, "/projects/")}>
+                        <a class="mega-circle-link" href={localePath(lang, "/projects/")} aria-label={pDrop.allProjects}>
+                          <span class="mega-circle-btn" aria-hidden="true">›</span>
                           <span>{pDrop.allProjects}</span>
-                          <span aria-hidden="true">→</span>
                         </a>
                       </div>
-                      <div class="mega-cols mega-cols--2">
+                      <div class="mega-photo-grid mega-photo-grid--prod">
                         {projectDropdownItems.map((pi) => (
-                          <a class="mega-card-link" href={pi.href}>
-                            <span class="ml-title">{pi.title} <span class="ml-arr" aria-hidden="true">→</span></span>
-                            <span class="ml-sub">{pi.sub}</span>
+                          <a class="mega-photo-card" href={pi.href}>
+                            <span class="mpc-img">
+                              <img src={pi.img} alt={pi.title} width="560" height="350" loading="lazy" />
+                            </span>
+                            <span class="mpc-foot">
+                              <span class="mpc-text">
+                                <span class="mpc-title">{pi.title}</span>
+                                <span class="mpc-sub">{pi.sub}</span>
+                              </span>
+                              <span class="mpc-chev" aria-hidden="true">›</span>
+                            </span>
                           </a>
                         ))}
                       </div>
@@ -385,18 +430,26 @@ const navItems = [
                   <div class="mega-panel" role="region" aria-label={item.label}>
                     <div class="lufu-mega-in">
                       <div class="mega-intro">
-                        <span class="mega-kicker">{item.label}</span>
+                        <span class="mega-title-lg">{item.label}</span>
                         <p>{mega.resourcesDesc}</p>
-                        <a class="mega-all" href={localePath(lang, "/resources/")}>
+                        <a class="mega-circle-link" href={localePath(lang, "/resources/")} aria-label={t.nav.resources}>
+                          <span class="mega-circle-btn" aria-hidden="true">›</span>
                           <span>{t.nav.resources}</span>
-                          <span aria-hidden="true">→</span>
                         </a>
                       </div>
-                      <div class="mega-cols mega-cols--2">
+                      <div class="mega-photo-grid mega-photo-grid--prod">
                         {resourceDropdownItems.map((ri) => (
-                          <a class="mega-card-link" href={ri.href}>
-                            <span class="ml-title">{ri.title} <span class="ml-arr" aria-hidden="true">→</span></span>
-                            <span class="ml-sub">{ri.sub}</span>
+                          <a class="mega-photo-card" href={ri.href}>
+                            <span class="mpc-img">
+                              <img src={ri.img} alt={ri.title} width="560" height="350" loading="lazy" />
+                            </span>
+                            <span class="mpc-foot">
+                              <span class="mpc-text">
+                                <span class="mpc-title">{ri.title}</span>
+                                <span class="mpc-sub">{ri.sub}</span>
+                              </span>
+                              <span class="mpc-chev" aria-hidden="true">›</span>
+                            </span>
                           </a>
                         ))}
                       </div>
