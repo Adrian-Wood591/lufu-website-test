@@ -216,9 +216,9 @@ const faqSchema = {
             <span>{homeCms?.heroEyebrow || t.hero.eyebrow}</span>
           </p>
           <h1>
-            {homeCms?.heroTitlePart1 || t.hero.h1Part1}
+            <span class="lufu-hero-h1-strong">{homeCms?.heroTitlePart1 || t.hero.h1Part1}</span>
             {" "}<span class="lufu-hero-amp">&amp;</span>{" "}
-            {homeCms?.heroTitlePart2 || t.hero.h1Part2}
+            <span class="lufu-hero-h1-light">{homeCms?.heroTitlePart2 || t.hero.h1Part2}</span>
           </h1>
           <p class="lufu-hero-sub">{homeCms?.heroSubtitle || t.hero.sub}</p>
           <div class="lufu-hero-ctas">
@@ -665,17 +665,17 @@ const faqSchema = {
   }
   .lufu-hero-copy {
     width: 100%;
-    max-width: min(560px, 47%);
+    max-width: min(620px, 50%);
   }
   .lufu-hero-eyebrow {
-    margin: 0 0 20px;
+    margin: 0 0 22px;
     display: inline-flex;
     align-items: center;
     gap: 12px;
     font-family: var(--lufu-font-sans);
-    font-size: 12px;
+    font-size: 11.5px;
     font-weight: 600;
-    letter-spacing: 0.14em;
+    letter-spacing: 0.16em;
     text-transform: uppercase;
     color: var(--lufu-natural);
   }
@@ -688,25 +688,35 @@ const faqSchema = {
   .lufu-hero-copy h1 {
     margin: 0;
     font-family: var(--lufu-font-sans);
-    font-size: var(--lufu-text-hero);
+    font-size: clamp(2.35rem, 3.9vw, 4.15rem);
     font-weight: 700;
-    line-height: 1.1;
-    letter-spacing: -0.028em;
+    line-height: 1.12;
+    letter-spacing: -0.026em;
     color: var(--lufu-forest);
-    max-width: 15ch;
-    text-wrap: balance;
+    max-width: 18ch;
+  }
+  .lufu-hero-h1-strong {
+    font-weight: 700;
+    color: var(--lufu-forest);
   }
   .lufu-hero-amp {
-    font-weight: 500;
+    font-weight: 300;
     color: var(--lufu-natural);
+    margin: 0 0.04em;
+  }
+  .lufu-hero-h1-light {
+    font-weight: 300;
+    color: var(--lufu-forest);
+    letter-spacing: -0.014em;
   }
   .lufu-hero-sub {
-    margin: 22px 0 0;
+    margin: 24px 0 0;
     font-family: var(--lufu-font-sans);
-    font-size: clamp(16px, 1.25vw, 18px);
+    font-size: clamp(16.5px, 1.28vw, 18.5px);
     font-weight: 400;
-    line-height: 1.65;
-    color: var(--lufu-secondary);
+    line-height: 1.75;
+    letter-spacing: 0.005em;
+    color: var(--lufu-graphite);
     max-width: 44ch;
   }
   .lufu-hero-ctas {

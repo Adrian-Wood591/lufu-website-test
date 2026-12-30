@@ -12,7 +12,7 @@ export interface LangMeta {
 }
 
 const BASE_FONTS =
-  "family=Manrope:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600";
+  "family=Manrope:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600";
 
 export const ACTIVE_LANGS: LangMeta[] = [
   {
@@ -33,7 +33,7 @@ export const ACTIVE_LANGS: LangMeta[] = [
     dir: "ltr",
     hreflang: "th",
     ogLocale: "th_TH",
-    fontUrl: `https://fonts.googleapis.com/css2?${BASE_FONTS}&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap`,
+    fontUrl: `https://fonts.googleapis.com/css2?${BASE_FONTS}&family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap`,
     flagSvg:
       '<svg class="lang-flag" viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="16" fill="#a51931"/><rect y="2.6" width="24" height="10.8" fill="#fff"/><rect y="5.2" width="24" height="5.6" fill="#2d2a4a"/></svg>',
   },

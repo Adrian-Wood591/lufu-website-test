@@ -503,10 +503,6 @@ const navItems = [
         </div>
       </div>
 
-      <a class="lufu-btn-primary lufu-header-cta" href={localePath(lang, "/contact/")}>
-        {t.nav.getQuote}
-      </a>
-
       <div class="lufu-header-socials" aria-label="Official social media accounts">
         {getSocialUrl("facebook") ? (
           <a class="h-soc" href={getSocialUrl("facebook")} target="_blank" rel="noopener noreferrer" aria-label="LUFU Facebook" title="Facebook">
@@ -1387,24 +1383,20 @@ const navItems = [
     .lufu-lang-btn {
       padding: 0 10px !important;
     }
-    .lufu-header-cta {
-      padding: 0 14px;
-      font-size: 13.5px;
-    }
     .lufu-header-socials {
-      gap: 6px;
-      padding-left: 8px;
+      gap: 7px;
+      padding-left: 10px;
     }
     .h-soc {
       width: 22px;
       height: 22px;
     }
     .h-soc svg {
-      width: 14px;
-      height: 14px;
+      width: 14.5px;
+      height: 14.5px;
     }
   }
-  @media (max-width: 1360px) {
+  @media (max-width: 1240px) {
     .lufu-header-socials {
       display: none !important;
     }
