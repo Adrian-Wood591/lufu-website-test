@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 720" preserveAspectRatio="none">
+  <defs>
+    <filter id="shade" filterUnits="userSpaceOnUse" x="-320" y="-300" width="2040" height="1320" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="90 65"/>
+    </filter>
+  </defs>
+  <g filter="url(#shade)">
+    <path fill="#a8c8b5" fill-opacity=".095" d="M-186 60C124 15 216 91 380 60C500 37 670 77 605 169C534 268 398 202 285 286C135 396 -62 289 -186 253Z"/>
+    <path transform="translate(0 -80)" fill="#0e3028" fill-opacity=".27" d="M1464 314C1228 341 1179 450 1004 464C847 476 695 589 824 642C976 702 1066 600 1199 624Q1372 665 1464 598Z"/>
+  </g>
+</svg>

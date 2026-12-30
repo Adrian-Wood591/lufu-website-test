@@ -1289,6 +1289,32 @@ const faqSchema = {
     color: var(--lufu-white);
     overflow: hidden;
   }
+  :global(#main-content) > .p2-sec--white,
+  :global(#main-content) > .p2-sec--warm,
+  :global(#main-content) > #solutions.p2-sec--mist {
+    background-image: url("/images/lufu-section-mist.svg");
+    background-position: center top;
+    background-size: 100% clamp(320px, 34vw, 510px);
+    background-repeat: no-repeat;
+  }
+  :global(#main-content) > #about.p2-sec--forest {
+    background-image: url("/images/lufu-section-forest.svg");
+    background-position: center top;
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+  }
+  @media (max-width: 760px) {
+    :global(#main-content) > .p2-sec--white,
+    :global(#main-content) > .p2-sec--warm,
+    :global(#main-content) > #solutions.p2-sec--mist {
+      background-size: 145% 360px;
+      background-position: 65% top;
+    }
+    :global(#main-content) > #about.p2-sec--forest {
+      background-size: 155% 540px;
+      background-position: left top;
+    }
+  }
   .p2-wrap {
     max-width: var(--lufu-container-max);
     margin: 0 auto;

@@ -135,6 +135,35 @@
   color: var(--lufu-white);
 }
 
+.p3-sec,
+.p3-sec--warm,
+.p3-sec--mist {
+  background-image: url("/images/lufu-section-mist.svg");
+  background-position: center top;
+  background-size: 100% clamp(300px, 32vw, 480px);
+  background-repeat: no-repeat;
+}
+
+.p3-sec--forest {
+  background-image: url("/images/lufu-section-forest.svg");
+  background-position: center top;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+
+@media (max-width: 760px) {
+  .p3-sec,
+  .p3-sec--warm,
+  .p3-sec--mist {
+    background-size: 145% 360px;
+    background-position: 65% top;
+  }
+  .p3-sec--forest {
+    background-size: 155% 540px;
+    background-position: left top;
+  }
+}
+
 .p3-sec--compact {
   padding: clamp(40px, 4.5vw, 68px) 0 !important;
 }
