@@ -600,6 +600,30 @@ const faqSchema = {
 
       syncPauseUi();
       start();
+
+      /* Satake-style subtle receding depth as lower curtain glides over sticky Hero (desktop only) */
+      var heroGrid = stage.querySelector(".lufu-hero-grid");
+      if (heroGrid && !(mq && mq.matches)) {
+        var ticking = false;
+        function updateStickyDepth() {
+          ticking = false;
+          if (window.innerWidth <= 980) {
+            heroGrid.style.transform = "";
+            heroGrid.style.opacity = "";
+            return;
+          }
+          var h = stage.offsetHeight || 720;
+          var p = Math.min(Math.max(window.scrollY / h, 0), 1);
+          heroGrid.style.transform = "scale(" + (1 - p * 0.025).toFixed(4) + ") translate3d(0," + (p * 18).toFixed(1) + "px,0)";
+          heroGrid.style.opacity = (1 - p * 0.42).toFixed(3);
+        }
+        window.addEventListener("scroll", function () {
+          if (!ticking) {
+            ticking = true;
+            window.requestAnimationFrame(updateStickyDepth);
+          }
+        }, { passive: true });
+      }
     })();
   </script>
 </BaseLayout>
@@ -616,6 +640,22 @@ const faqSchema = {
     background: var(--lufu-white);
     border-bottom: 1px solid var(--lufu-border);
     overflow: hidden;
+  }
+  /* Satake-style Sticky Curtain Reveal on desktop: Hero anchors while lower sections glide smoothly over it */
+  @media (min-width: 981px) {
+    .lufu-hero {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+    .lufu-hero ~ section {
+      position: relative;
+      z-index: 2;
+    }
+    #products {
+      box-shadow: 0 -20px 52px rgba(24, 63, 54, 0.08);
+      border-top: 1px solid var(--lufu-border);
+    }
   }
   /* Ethereal, layered atmospheric botanical-mist wash (Satake luminosity in LUFU green atmosphere) */
   .lufu-hero-canvas {
@@ -772,14 +812,27 @@ const faqSchema = {
     object-position: center center;
     display: block;
   }
+  @keyframes lufuKenBurns {
+    0% {
+      transform: scale(1) translate3d(0, 0, 0);
+    }
+    100% {
+      transform: scale(1.075) translate3d(-1.1%, -0.7%, 0);
+    }
+  }
   .lufu-hero-slide {
     opacity: 0;
-    transition: opacity var(--lufu-dur-slide) var(--lufu-ease);
-    will-change: opacity;
+    transform: scale(1);
+    transition: opacity 0.85s var(--lufu-ease);
+    will-change: opacity, transform;
   }
   .lufu-hero-slide.is-active {
     opacity: 1;
     z-index: 1;
+    animation: lufuKenBurns 8.5s ease-out forwards;
+  }
+  .lufu-hero.is-paused .lufu-hero-slide.is-active {
+    animation-play-state: paused;
   }
 
   /* Discreet Accessible Slideshow Controls */
@@ -919,8 +972,13 @@ const faqSchema = {
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .lufu-hero {
+      position: relative !important;
+    }
     .lufu-hero-slide {
       transition: none !important;
+      animation: none !important;
+      transform: none !important;
     }
   }
 
