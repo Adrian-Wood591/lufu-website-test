@@ -1409,12 +1409,34 @@ const faqSchema = {
     }
     .p2-rail-node {
       position: absolute;
-      left: calc(clamp(16px, 1.5vw, 26px) - 5px);
-      top: -6px;
-      width: 11px;
-      height: 11px;
-      background: var(--lufu-forest);
-      transform: rotate(45deg);
+      left: calc(clamp(16px, 1.5vw, 26px) - 20px);
+      top: -21px;
+      width: 41px;
+      height: 41px;
+      background:
+        linear-gradient(
+          to bottom,
+          transparent 0%,
+          rgba(36, 86, 75, 0.28) 28%,
+          var(--lufu-forest) 50%,
+          rgba(36, 86, 75, 0.28) 72%,
+          transparent 100%
+        ) center / 1px 100% no-repeat,
+        linear-gradient(
+          to right,
+          transparent 0%,
+          rgba(36, 86, 75, 0.28) 28%,
+          var(--lufu-forest) 50%,
+          rgba(36, 86, 75, 0.28) 72%,
+          transparent 100%
+        ) center / 100% 1px no-repeat,
+        radial-gradient(
+          circle at center,
+          rgba(36, 86, 75, 0.72) 0%,
+          rgba(36, 86, 75, 0.22) 11%,
+          rgba(86, 141, 117, 0.08) 26%,
+          transparent 48%
+        ) center / 100% 100% no-repeat;
       pointer-events: none;
       z-index: 4;
     }
