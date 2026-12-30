@@ -612,7 +612,7 @@ const faqSchema = {
     position: relative;
     width: 100%;
     padding: 0 !important;
-    margin: 0 !important;
+    margin: calc(var(--lufu-header-h) * -1) 0 0 !important;
     background: var(--lufu-white);
     border-bottom: 1px solid var(--lufu-border);
     overflow: hidden;
@@ -648,18 +648,18 @@ const faqSchema = {
     position: relative;
     z-index: 1;
     display: block;
-    min-height: clamp(560px, 80vh, 760px);
+    min-height: clamp(640px, 90vh, 840px);
     width: 100%;
   }
 
-  /* Left Content Column — generous open white space, never collides with sweeping diagonal */
+  /* Left Content Column — generous open white space, seamlessly below transparent Header */
   .lufu-hero-content {
     position: relative;
     z-index: 3;
-    min-height: clamp(560px, 80vh, 760px);
+    min-height: clamp(640px, 90vh, 840px);
     max-width: var(--lufu-container-max);
     margin: 0 auto;
-    padding: clamp(52px, 6.5vw, 88px) var(--lufu-gutter-desktop);
+    padding: calc(var(--lufu-header-h) + clamp(36px, 4.5vw, 68px)) var(--lufu-gutter-desktop) clamp(52px, 6vw, 84px);
     display: flex;
     align-items: center;
   }
@@ -736,14 +736,14 @@ const faqSchema = {
       rgba(232, 240, 234, 0.46) 52%,
       rgba(255, 255, 255, 0) 100%
     );
-    clip-path: polygon(54% 0%, 100% 0%, 100% 100%, 4% 100%);
+    clip-path: polygon(68% 0%, 100% 0%, 100% 100%, 4% 100%);
     z-index: 1;
     pointer-events: none;
   }
   .lufu-hero-frame {
     position: absolute;
     inset: 0;
-    clip-path: polygon(58% 0%, 100% 0%, 100% 100%, 9% 100%);
+    clip-path: polygon(72% 0%, 100% 0%, 100% 100%, 9% 100%);
     z-index: 2;
     background: var(--lufu-mist);
     overflow: hidden;
@@ -841,6 +841,9 @@ const faqSchema = {
 
   /* Tablet & Mobile Dedicated Hero Composition (<= 980px) */
   @media (max-width: 980px) {
+    .lufu-hero {
+      margin: 0 !important;
+    }
     .lufu-hero-grid {
       min-height: 0;
     }
