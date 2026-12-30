@@ -14,7 +14,7 @@ export interface Props {
   langSwitchFallback?: string;
 }
 
-const { lang, routePath, activeNav, settings: _settings, alternates, langSwitchFallback } = Astro.props;
+const { lang, routePath, activeNav, settings, alternates, langSwitchFallback } = Astro.props;
 const t = LOCALES[lang];
 const [products, solutions, projectCases, homeCms] = await Promise.all([
   getProducts(lang),
@@ -241,6 +241,19 @@ const getLangHref = (targetLang: LangCode) => {
   }
   return localePath(targetLang, routePath);
 };
+
+const socialMap = new Map<string, string>();
+const sa = settings.socialAccounts || {};
+if (sa.facebook) socialMap.set("facebook", sa.facebook);
+if (sa.youtube) socialMap.set("youtube", sa.youtube);
+if (sa.instagram) socialMap.set("instagram", sa.instagram);
+if (sa.linkedin) socialMap.set("linkedin", sa.linkedin);
+if (sa.tiktok) socialMap.set("tiktok", sa.tiktok);
+for (const s of settings.socialLinks || []) {
+  const key = s.platform.toLowerCase();
+  if (!socialMap.has(key) && s.url) socialMap.set(key, s.url);
+}
+const getSocialUrl = (key: string) => socialMap.get(key) || "";
 
 const navItems = [
   { key: "home", label: t.nav.home, path: "/" },
@@ -494,6 +507,54 @@ const navItems = [
         {t.nav.getQuote}
       </a>
 
+      <div class="lufu-header-socials" aria-label="Official social media accounts">
+        {getSocialUrl("facebook") ? (
+          <a class="h-soc" href={getSocialUrl("facebook")} target="_blank" rel="noopener noreferrer" aria-label="LUFU Facebook" title="Facebook">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5z"/></svg>
+          </a>
+        ) : (
+          <span class="h-soc is-reserved" aria-label="Facebook (Coming soon)" title="Facebook — Coming soon">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5z"/></svg>
+          </span>
+        )}
+        {getSocialUrl("youtube") ? (
+          <a class="h-soc" href={getSocialUrl("youtube")} target="_blank" rel="noopener noreferrer" aria-label="LUFU YouTube" title="YouTube">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3.02 3.02 0 0 0-2.12-2.14C19.5 3.55 12 3.55 12 3.55s-7.5 0-9.38.51A3.02 3.02 0 0 0 .5 6.2 31.6 31.6 0 0 0 0 12a31.6 31.6 0 0 0 .5 5.8 3.02 3.02 0 0 0 2.12 2.14c1.88.51 9.38.51 9.38.51s7.5 0 9.38-.51a3.02 3.02 0 0 0 2.12-2.14A31.6 31.6 0 0 0 24 12a31.6 31.6 0 0 0-.5-5.8zM9.6 15.57V8.43L15.82 12 9.6 15.57z"/></svg>
+          </a>
+        ) : (
+          <span class="h-soc is-reserved" aria-label="YouTube (Coming soon)" title="YouTube — Coming soon">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3.02 3.02 0 0 0-2.12-2.14C19.5 3.55 12 3.55 12 3.55s-7.5 0-9.38.51A3.02 3.02 0 0 0 .5 6.2 31.6 31.6 0 0 0 0 12a31.6 31.6 0 0 0 .5 5.8 3.02 3.02 0 0 0 2.12 2.14c1.88.51 9.38.51 9.38.51s7.5 0 9.38-.51a3.02 3.02 0 0 0 2.12-2.14A31.6 31.6 0 0 0 24 12a31.6 31.6 0 0 0-.5-5.8zM9.6 15.57V8.43L15.82 12 9.6 15.57z"/></svg>
+          </span>
+        )}
+        {getSocialUrl("instagram") ? (
+          <a class="h-soc" href={getSocialUrl("instagram")} target="_blank" rel="noopener noreferrer" aria-label="LUFU Instagram" title="Instagram">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5"></rect><circle cx="12" cy="12" r="4.2"></circle><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"></circle></svg>
+          </a>
+        ) : (
+          <span class="h-soc is-reserved" aria-label="Instagram (Coming soon)" title="Instagram — Coming soon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5"></rect><circle cx="12" cy="12" r="4.2"></circle><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"></circle></svg>
+          </span>
+        )}
+        {getSocialUrl("linkedin") ? (
+          <a class="h-soc" href={getSocialUrl("linkedin")} target="_blank" rel="noopener noreferrer" aria-label="LUFU LinkedIn" title="LinkedIn">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.48 2.48 0 1 1 0 4.96 2.48 2.48 0 0 1 0-4.96zM3 9h4v12H3V9zm7 0h3.8v1.64h.05c.53-1 1.83-2.06 3.77-2.06 4.03 0 4.78 2.65 4.78 6.1V21h-4v-5.58c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94V21h-4V9z"/></svg>
+          </a>
+        ) : (
+          <span class="h-soc is-reserved" aria-label="LinkedIn (Coming soon)" title="LinkedIn — Coming soon">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.48 2.48 0 1 1 0 4.96 2.48 2.48 0 0 1 0-4.96zM3 9h4v12H3V9zm7 0h3.8v1.64h.05c.53-1 1.83-2.06 3.77-2.06 4.03 0 4.78 2.65 4.78 6.1V21h-4v-5.58c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94V21h-4V9z"/></svg>
+          </span>
+        )}
+        {getSocialUrl("tiktok") ? (
+          <a class="h-soc" href={getSocialUrl("tiktok")} target="_blank" rel="noopener noreferrer" aria-label="LUFU TikTok" title="TikTok">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64c.298 0 .593.048.87.14V9.4a6.33 6.33 0 0 0-.87-.06A6.34 6.34 0 0 0 3.13 15.7a6.34 6.34 0 0 0 10.86 4.43A6.28 6.28 0 0 0 15.82 15.7V8.77a8.16 8.16 0 0 0 4.77 1.52V6.84c-.34 0-.67-.05-1-.15z"/></svg>
+          </a>
+        ) : (
+          <span class="h-soc is-reserved" aria-label="TikTok (Coming soon)" title="TikTok — Coming soon">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64c.298 0 .593.048.87.14V9.4a6.33 6.33 0 0 0-.87-.06A6.34 6.34 0 0 0 3.13 15.7a6.34 6.34 0 0 0 10.86 4.43A6.28 6.28 0 0 0 15.82 15.7V8.77a8.16 8.16 0 0 0 4.77 1.52V6.84c-.34 0-.67-.05-1-.15z"/></svg>
+          </span>
+        )}
+      </div>
+
       <button class="burger lufu-burger" id="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobileNav">
         <span></span><span></span><span></span>
       </button>
@@ -724,7 +785,7 @@ const navItems = [
     -webkit-backdrop-filter: blur(10px) !important;
     pointer-events: auto !important;
     z-index: 100 !important;
-    transition: height var(--lufu-dur-fast) var(--lufu-ease), box-shadow var(--lufu-dur-fast) var(--lufu-ease), border-color var(--lufu-dur-fast) var(--lufu-ease), background var(--lufu-dur-fast) var(--lufu-ease);
+    transition: box-shadow var(--lufu-dur-fast) var(--lufu-ease), border-color var(--lufu-dur-fast) var(--lufu-ease), background var(--lufu-dur-fast) var(--lufu-ease);
   }
   .lufu-header.scrolled {
     background: var(--lufu-white) !important;
@@ -740,12 +801,8 @@ const navItems = [
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 24px;
+    gap: 20px;
     pointer-events: auto !important;
-    transition: height var(--lufu-dur-fast) var(--lufu-ease);
-  }
-  .lufu-header.scrolled .lufu-header-in {
-    height: var(--lufu-header-h-scrolled);
   }
 
   /* Official LUFU Logo — preserved, sharper & larger presence */
@@ -875,9 +932,45 @@ const navItems = [
   }
   .lufu-header-cta {
     min-height: 42px;
-    padding: 0 20px;
+    padding: 0 18px;
     font-size: 14px;
     white-space: nowrap;
+  }
+  .lufu-header-socials {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding-left: 12px;
+    margin-left: 2px;
+    border-left: 1px solid var(--lufu-border);
+  }
+  .h-soc {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    color: var(--lufu-secondary);
+    text-decoration: none;
+    transition: color var(--lufu-dur-fast) var(--lufu-ease), opacity var(--lufu-dur-fast) var(--lufu-ease), transform var(--lufu-dur-fast) var(--lufu-ease);
+  }
+  .h-soc svg {
+    width: 15px;
+    height: 15px;
+    display: block;
+  }
+  .h-soc:hover {
+    color: var(--lufu-forest);
+    transform: translateY(-1px);
+  }
+  .h-soc.is-reserved {
+    opacity: 0.45;
+    cursor: default;
+  }
+  .h-soc.is-reserved:hover {
+    color: var(--lufu-forest);
+    opacity: 0.72;
+    transform: none;
   }
 
   /* =========================================================================
@@ -1239,8 +1332,8 @@ const navItems = [
     margin-left: 4px;
   }
 
-  /* Compact Desktop Density (1241px–1400px) so EN & ES fit cleanly with zero right-edge clipping */
-  @media (max-width: 1400px) and (min-width: 1241px) {
+  /* Compact Desktop Density (1241px–1440px) so EN & ES fit cleanly with zero right-edge clipping */
+  @media (max-width: 1440px) and (min-width: 1241px) {
     .lufu-header-in {
       padding: 0 24px;
       gap: 12px;
@@ -1268,6 +1361,23 @@ const navItems = [
     .lufu-header-cta {
       padding: 0 14px;
       font-size: 13.5px;
+    }
+    .lufu-header-socials {
+      gap: 6px;
+      padding-left: 8px;
+    }
+    .h-soc {
+      width: 22px;
+      height: 22px;
+    }
+    .h-soc svg {
+      width: 14px;
+      height: 14px;
+    }
+  }
+  @media (max-width: 1360px) {
+    .lufu-header-socials {
+      display: none !important;
     }
   }
 
