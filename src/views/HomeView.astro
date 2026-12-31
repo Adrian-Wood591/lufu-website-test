@@ -175,13 +175,28 @@ const featuredSolutions = solutions
 const otherSolutions = solutions.filter((s) => s.isWide || s.slug === "other-mushroom-varieties");
 
 const rawHeroUrls = (homeCms?.heroSlides || []).map((s) => ({ url: s.url, alt: s.alt })).filter((s) => Boolean(s.url));
-const worksImages = [
-  { name: "manufacturing", width: 480, height: 480 },
-  { name: "integration", width: 640, height: 360 },
-  { name: "engineering", width: 640, height: 420 },
-  { name: "support", width: 640, height: 420 },
-];
-const ctaBgPhoto = rawHeroUrls[2] || rawHeroUrls[1] || rawHeroUrls[0] || null;
+const worksSteps = [
+  {
+    image: "/images/lufu-works-01.jpg",
+    description: "Vetted specialized machinery builders across substrate preparation, bagging, sterilization, and packaging.",
+    badge: "01 · Manufacturing Network",
+  },
+  {
+    image: "/images/lufu-works-02.jpg",
+    description: "Aligning machine capacities and workflow stages to your target mushroom variety and cultivation method.",
+    badge: "02 · Process & Line Integration",
+  },
+  {
+    image: "/images/lufu-works-03.jpg",
+    description: "Unified technical specs, local voltage standards, factory inspection, and consolidated export delivery.",
+    badge: "03 · Specs & Factory Inspection",
+  },
+  {
+    image: "/images/lufu-works-04.jpg",
+    description: "Layout guidance, installation commissioning, operator training, and ongoing spare-parts assistance.",
+    badge: "04 · Commissioning & Lifecycle Support",
+  },
+];const ctaBgPhoto = rawHeroUrls[2] || rawHeroUrls[1] || rawHeroUrls[0] || null;
 
 const faqSchema = {
   "@type": "FAQPage",
@@ -493,64 +508,118 @@ const faqSchema = {
   </section>
 
   <!-- Section 03 — How LUFU Works -->
-  <section class="p2-sec p2-works p2-rail-sec" id="about" aria-labelledby="works-title">
-    <div class="lufu-hero-canvas p2-works-canvas" aria-hidden="true"></div>
+  <section class="p2-sec p2-sec--white p2-rail-sec p2-works" id="about" aria-labelledby="works-title" data-lufu-works>
     <span class="p2-rail-node" aria-hidden="true"></span>
-    <div class="p2-title-bar">
+    <header class="p2-title-bar">
       <h2 id="works-title">{hm.title}</h2>
-    </div>
-    <div class="p2-wrap">
+      <a class="p2-pill-btn" href={localePath(lang, "/about/")}>
+        <span>{hm.aboutLink}</span>
+        <span class="p2-arr" aria-hidden="true">&gt;</span>
+      </a>
+    </header>
+    <div class="p2-wrap p2-sub-wrap">
+      <p class="p2-lead">{hm.lead}</p>
+
       <div class="p2-works-grid">
-        <div class="p2-works-diagram">
-          <svg class="p2-works-arcs" viewBox="0 0 160 300" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-            <g fill="none" stroke="currentColor" stroke-linecap="round">
-              <path vector-effect="non-scaling-stroke" d="M34 48 Q74 12 122 40" />
-              <path vector-effect="non-scaling-stroke" d="M139 75 Q165 137 143 207" />
-              <path vector-effect="non-scaling-stroke" d="M126 246 Q88 285 37 263" />
-              <path vector-effect="non-scaling-stroke" d="M22 226 Q-4 162 17 89" />
-            </g>
-            <g fill="currentColor">
-              <circle cx="34" cy="48" r="3" />
-              <circle cx="139" cy="75" r="3" />
-              <circle cx="126" cy="246" r="3" />
-              <circle cx="22" cy="226" r="3" />
-            </g>
-          </svg>
-          <img class="p2-works-logo" src="/assets/lufu-logo-crop.svg" alt="LUFU — Mushroom Technology" width="973" height="1342" loading="lazy" />
-          <ol class="p2-works-pillars" role="list">
-            {hm.pillars.map((pillar, idx) => {
-              const illustration = worksImages[idx];
-              const photo = homeCms?.worksImages[idx];
-              return (
-                <li class="p2-works-pillar">
-                  <div class="p2-works-copy">
-                    <span class="p2-works-number" aria-hidden="true">0{idx + 1}</span>
-                    <h3>{pillar}</h3>
-                  </div>
-                  <img
-                    class="p2-works-image"
-                    src={photo ? `${photo.url}?auto=format&w=640&fit=max&q=84` : `/images/lufu-works/${illustration.name}.webp`}
-                    alt={photo?.alt || ""}
-                    width={photo ? photo.width : illustration.width}
-                    height={photo ? photo.height : illustration.height}
-                    loading="lazy"
-                  />
-                </li>
-              );
-            })}
-          </ol>
-        </div>
-        <div class="p2-works-intro">
-          <p>{hm.lead}</p>
-          <a class="p2-pill-btn" href={localePath(lang, "/about/")}>
-            <span>{hm.aboutLink}</span>
-            <span class="p2-arr" aria-hidden="true">›</span>
-          </a>
+        <ol class="p2-works-steps" role="list">
+          {worksSteps.map((step, idx) => (
+            <li class:list={["p2-works-step", { "is-active": idx === 0 }]} data-works-step>
+              <h3>
+                <button
+                  type="button"
+                  class="p2-works-toggle"
+                  id={`works-step-${idx + 1}`}
+                  aria-controls={`works-panel-${idx + 1}`}
+                  aria-expanded={idx === 0 ? "true" : "false"}
+                  data-works-toggle={idx}
+                >
+                  <span class="p2-works-number" aria-hidden="true">0{idx + 1}</span>
+                  <span>{hm.pillars[idx]}</span>
+                  <span class="p2-works-icon" aria-hidden="true">{idx === 0 ? "−" : "+"}</span>
+                </button>
+              </h3>
+              <div
+                class="p2-works-panel"
+                id={`works-panel-${idx + 1}`}
+                aria-hidden={idx === 0 ? "false" : "true"}
+              >
+                <div class="p2-works-panel-inner">
+                  <p>{step.description}</p>
+                </div>
+              </div>
+            </li>
+          ))}
+        </ol>
+
+        <div class="p2-works-stage">
+          {worksSteps.map((step, idx) => {
+            const photo = homeCms?.worksImages[idx];
+            return (
+              <figure
+                class:list={["p2-works-slide", { "is-active": idx === 0 }]}
+                aria-hidden={idx === 0 ? "false" : "true"}
+                data-works-slide
+              >
+                <img
+                  src={photo ? `${photo.url}?auto=format&w=960&fit=max&q=84` : step.image}
+                  alt={photo?.alt || ""}
+                  width={photo ? photo.width : 960}
+                  height={photo ? photo.height : 720}
+                  data-works-image-fallback={photo ? undefined : step.image.replace(/\.jpg$/, ".webp")}
+                />
+                <figcaption>{step.badge}</figcaption>
+              </figure>
+            );
+          })}
         </div>
       </div>
     </div>
   </section>
 
+  <script>
+    const initializedWorksSections = new WeakSet();
+
+    function initializeWorksSection() {
+      const section = document.querySelector("[data-lufu-works]");
+      if (!section || initializedWorksSections.has(section)) return;
+      initializedWorksSections.add(section);
+
+      const steps = section.querySelectorAll("[data-works-step]");
+      const slides = section.querySelectorAll("[data-works-slide]");
+
+      section.addEventListener("click", (event) => {
+        if (!(event.target instanceof Element)) return;
+        const button = event.target.closest("[data-works-toggle]");
+        if (!button || button.getAttribute("aria-expanded") === "true") return;
+        const selected = Number(button.dataset.worksToggle);
+
+        steps.forEach((step, idx) => {
+          const active = idx === selected;
+          step.classList.toggle("is-active", active);
+          step.querySelector("[data-works-toggle]")?.setAttribute("aria-expanded", String(active));
+          step.querySelector(".p2-works-panel")?.setAttribute("aria-hidden", String(!active));
+          const icon = step.querySelector(".p2-works-icon");
+          if (icon) icon.textContent = active ? "−" : "+";
+
+          slides[idx].classList.toggle("is-active", active);
+          slides[idx].setAttribute("aria-hidden", String(!active));
+        });
+      });
+
+      section.querySelectorAll("[data-works-image-fallback]").forEach((image) => {
+        const useFallback = () => {
+          const fallback = image.dataset.worksImageFallback;
+          if (fallback) image.src = fallback;
+        };
+
+        if (image.complete && image.naturalWidth === 0) useFallback();
+        else image.addEventListener("error", useFallback, { once: true });
+      });
+    }
+
+    initializeWorksSection();
+    document.addEventListener("astro:page-load", initializeWorksSection);
+  </script>
   <!-- Section 04 — Project Process (Connected Engineering Workflow) -->
   <section class="p2-sec p2-sec--white p2-rail-sec" id="turnkey">
     <span class="p2-rail-node" aria-hidden="true"></span>
@@ -2012,187 +2081,152 @@ const faqSchema = {
 
   /* Section 03 - How LUFU Works */
   .p2-works {
-    background: var(--lufu-white);
-  }
-  .p2-works-canvas {
-    overflow: hidden;
-  }
-  .p2-works-canvas::before,
-  .p2-works-canvas::after {
-    animation: none;
+    --works-green: #316859;
+    --works-green-hover: #38725e;
+    --works-active: #f2fbee;
+    --works-heading: #1e352f;
+    --works-body: #5a6964;
+    --works-divider: #e5ece9;
+    --works-step-padding: clamp(14px, 2vw, 24px);
+    --works-step-gap: clamp(10px, 1.5vw, 18px);
   }
   .p2-works-grid {
     display: grid;
-    grid-template-columns: minmax(0, 7fr) minmax(0, 3fr);
-    gap: clamp(20px, 2.6vw, 36px);
+    grid-template-columns: minmax(0, 46fr) minmax(0, 54fr);
+    gap: 48px;
     align-items: center;
   }
-  .p2-works-diagram {
-    position: relative;
-    min-width: 0;
-  }
-  .p2-works-arcs,
-  .p2-works-logo {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    pointer-events: none;
-  }
-  .p2-works-arcs {
-    width: 17%;
-    height: min(88%, 300px);
-    color: var(--lufu-moss);
-    opacity: 0.78;
-  }
-  .p2-works-logo {
-    width: 9%;
-    max-width: 92px;
-    height: auto;
-  }
-  .p2-works-pillars {
-    position: relative;
-    display: grid;
-    grid-template-columns: minmax(0, 42fr) 17% minmax(0, 41fr);
-    gap: 20px 0;
-    align-items: start;
+  .p2-works-steps {
+    list-style: none;
     margin: 0;
     padding: 0;
-    list-style: none;
+    border-block-start: 1px solid var(--works-divider);
   }
-  .p2-works-pillar {
+  .p2-works-step {
+    border-block-end: 1px solid var(--works-divider);
+    border-inline-start: 3px solid transparent;
+    transition: background-color 280ms ease, border-color 280ms ease;
+  }
+  .p2-works-step.is-active {
+    background: var(--works-active);
+    border-inline-start-color: var(--works-green);
+  }
+  .p2-works-step h3 {
+    margin: 0;
+  }
+  .p2-works-toggle {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr);
-    gap: 8px;
+    grid-template-columns: 2ch minmax(0, 1fr) auto;
     align-items: center;
-    min-width: 0;
-  }
-  .p2-works-pillar:nth-child(odd) {
-    grid-column: 1;
-  }
-  .p2-works-pillar:nth-child(even) {
-    grid-column: 3;
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-  }
-  .p2-works-pillar:first-child .p2-works-image {
-    align-self: start;
-    width: 94%;
-  }
-  .p2-works-pillar:nth-child(2) {
-    margin-block-start: 50px;
-  }
-  .p2-works-pillar:nth-child(3) {
-    margin-block-start: 50px;
-  }
-  .p2-works-pillar:last-child .p2-works-image {
-    align-self: start;
-    width: 88%;
-  }
-  .p2-works-pillar:nth-child(even) .p2-works-image {
-    grid-column: 1;
-    grid-row: 1;
-  }
-  .p2-works-pillar:nth-child(even) .p2-works-copy {
-    grid-column: 2;
-    grid-row: 1;
-  }
-  .p2-works-copy {
-    min-width: 0;
-    overflow-wrap: anywhere;
-  }
-  .p2-works-number {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-family: var(--lufu-font-mono);
-    font-size: 12px;
-    font-style: italic;
-    font-weight: 500;
-    line-height: 1.4;
-    color: var(--lufu-natural);
-  }
-  .p2-works-number::after {
-    content: "";
-    width: 1px;
-    height: 0.85em;
-    background: currentColor;
-    opacity: 0.45;
-    transform: skew(-28deg);
-  }
-  .p2-works-copy h3 {
-    margin: 4px 0 6px;
-    font-size: 17px;
+    gap: var(--works-step-gap);
+    width: 100%;
+    padding: 18px var(--works-step-padding);
+    border: 0;
+    background: transparent;
+    color: var(--works-heading);
+    font-family: inherit;
+    font-size: clamp(16px, 1.35vw, 20px);
     font-weight: 600;
     line-height: 1.35;
-    color: var(--lufu-graphite);
+    text-align: start;
+    cursor: pointer;
   }
-  .p2-works-intro p {
-    margin: 0;
-    font-size: 14.5px;
+  .p2-works-toggle:focus-visible {
+    outline: 2px solid var(--works-green);
+    outline-offset: -3px;
+  }
+  .p2-works-number,
+  .p2-works-icon {
+    color: var(--works-body);
+  }
+  .p2-works-number {
+    font-variant-numeric: tabular-nums;
+  }
+  .p2-works-icon {
+    width: 1em;
+    font-size: 22px;
     font-weight: 400;
-    line-height: 1.65;
-    color: var(--lufu-secondary);
+    line-height: 1;
+    text-align: center;
   }
-  .p2-works-image {
+  .p2-works-step.is-active .p2-works-number,
+  .p2-works-step.is-active .p2-works-icon {
+    color: var(--works-green);
+  }
+  .p2-works-panel {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 280ms ease;
+  }
+  .p2-works-step.is-active .p2-works-panel {
+    grid-template-rows: 1fr;
+  }
+  .p2-works-panel-inner {
+    overflow: hidden;
+  }
+  .p2-works-panel p {
+    margin: 0;
+    padding: 0 var(--works-step-padding) 18px;
+    padding-inline-start: calc(var(--works-step-padding) + var(--works-step-gap) + 2ch);
+    font-size: var(--lufu-text-body);
+    line-height: 1.6;
+    color: var(--works-body);
+  }
+  .p2-works-stage {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border-radius: 16px;
+    background: var(--works-active);
+    box-shadow: 0 12px 36px rgba(24, 52, 44, 0.08);
+  }
+  .p2-works-slide {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 350ms ease;
+  }
+  .p2-works-slide.is-active {
+    opacity: 1;
+  }
+  .p2-works-slide img {
     display: block;
     width: 100%;
-    height: auto;
-    max-height: 190px;
-    justify-self: center;
-    object-fit: contain;
+    height: 100%;
+    object-fit: cover;
   }
-  .p2-works-intro {
-    min-width: 0;
-    padding-inline-start: clamp(16px, 2vw, 28px);
-    border-inline-start: 1px solid var(--lufu-border);
+  .p2-works-slide figcaption {
+    position: absolute;
+    bottom: clamp(10px, 2vw, 24px);
+    left: clamp(10px, 2vw, 24px);
+    max-width: calc(100% - 2 * clamp(10px, 2vw, 24px));
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(8px);
+    color: var(--works-heading);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.35;
   }
-  .p2-works-intro .p2-pill-btn {
-    margin-top: 20px;
-    box-shadow: none;
-    white-space: normal;
-  }
-  @media (max-width: 1100px) {
+  @media (width < 960px) {
     .p2-works-grid {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
       gap: 24px;
     }
-    .p2-works-intro {
-      padding: 16px 0 0;
-      border-inline-start: 0;
-      border-block-start: 1px solid var(--lufu-border);
+    .p2-works-stage {
+      grid-row: 1;
     }
   }
-  @media (max-width: 720px) {
-    .p2-works-arcs {
-      display: none;
-    }
-    .p2-works-logo {
-      position: static;
-      display: block;
-      width: 76px;
-      margin: 0 auto 24px;
-      transform: none;
-    }
-    .p2-works-pillars {
-      grid-template-columns: 1fr;
-      gap: 20px;
-    }
-    .p2-works-pillar:nth-child(n) {
-      grid-column: 1;
-      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-      margin-block-start: 0;
-    }
-    .p2-works-pillar:nth-child(n) .p2-works-image {
-      align-self: center;
-    }
-    .p2-works-pillar:nth-child(even) .p2-works-copy {
-      grid-column: 1;
-    }
-    .p2-works-pillar:nth-child(even) .p2-works-image {
-      grid-column: 2;
+  @media (prefers-reduced-motion: reduce) {
+    .p2-works-step,
+    .p2-works-panel,
+    .p2-works-slide {
+      transition: none;
     }
   }
-
   /* -------------------------------------------------------------------------
      Section 04 — Project Implementation Process (Connected 3x2 Workflow)
      ------------------------------------------------------------------------- */
