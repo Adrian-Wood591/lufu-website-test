@@ -251,10 +251,6 @@ const faqSchema = {
 >
   <!-- Phase 1 Redesigned Hero — Modern Agricultural Engineering (Asymmetric Split Composition) -->
   <section class="lufu-hero" id="home" data-hero-slider>
-    <label class="ambient-pause">
-      <input type="checkbox" />
-      {{ en: "Pause background light", th: "หยุดแสงพื้นหลังชั่วคราว", hi: "पृष्ठभूमि की रोशनी रोकें", vi: "Tạm dừng ánh sáng nền", es: "Pausar la luz de fondo" }[lang]}
-    </label>
     <div class="lufu-hero-canvas" aria-hidden="true"></div>
 
     <div class="lufu-hero-grid">
@@ -930,42 +926,12 @@ const faqSchema = {
   .lufu-hero-canvas::after {
     background: radial-gradient(ellipse 29% 57% at 11% 73%, rgb(177 201 163 / 21%), transparent 100%);
   }
-  .ambient-pause {
-    display: none;
-  }
   @media (min-width: 1025px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-    .ambient-pause {
-      position: absolute;
-      z-index: 4;
-      bottom: 8px;
-      left: 5%;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      min-height: 32px;
-      cursor: pointer;
-      font-size: 0.8125rem;
-      color: var(--lufu-forest-dark);
-    }
-    .ambient-pause input {
-      width: 1rem;
-      height: 1rem;
-      margin: 0;
-      accent-color: var(--lufu-forest);
-    }
-    .ambient-pause:focus-within {
-      outline: 2px solid var(--lufu-forest);
-      outline-offset: 2px;
-    }
     .lufu-hero-canvas::before {
-      animation: sage-drift 24s ease-in-out infinite;
+      animation: sage-drift 24s ease-in-out;
     }
     .lufu-hero-canvas::after {
-      animation: sage-drift 28s ease-in-out -12s infinite reverse;
-    }
-    .ambient-pause:has(input:checked) + .lufu-hero-canvas::before,
-    .ambient-pause:has(input:checked) + .lufu-hero-canvas::after {
-      animation-play-state: paused;
+      animation: sage-drift 24s ease-in-out reverse;
     }
   }
   @keyframes sage-drift {
