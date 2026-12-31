@@ -1986,12 +1986,14 @@ const faqSchema = {
     justify-content: space-between;
     gap: 20px 36px;
     padding: 20px 28px;
+    padding-left: 0;
     border-radius: 12px;
     background: var(--lufu-white);
     border: 1px solid rgba(36, 86, 75, 0.14);
     text-decoration: none;
     color: inherit;
     transition: border-color var(--lufu-dur-fast) var(--lufu-ease);
+    overflow: hidden;
   }
   .p2-var-other:hover,
   .p2-var-other:focus-visible {
@@ -2004,16 +2006,31 @@ const faqSchema = {
     color: var(--lufu-forest);
   }
   .p2-var-other-media {
-    flex: 0 0 96px;
-    height: 64px;
+    position: relative;
+    align-self: stretch;
+    flex: 0 0 clamp(120px, 15vw, 210px);
+    min-height: 100px;
     overflow: hidden;
-    border-radius: 8px;
+    margin: -20px 0;
+    background: var(--lufu-forest-dark);
+  }
+  .p2-var-other-media::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, transparent 35%, rgba(12, 23, 17, 0.18) 55%, rgba(12, 23, 17, 0.86) 100%);
+    pointer-events: none;
   }
   .p2-var-other-media img {
     display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
+    transition: transform 0.35s var(--lufu-ease);
+  }
+  .p2-var-other:hover .p2-var-other-media img,
+  .p2-var-other:focus-visible .p2-var-other-media img {
+    transform: scale(1.04);
   }
   .p2-var-other-fallback {
     display: grid;
@@ -2590,15 +2607,20 @@ const faqSchema = {
       grid-template-columns: auto minmax(0, 1fr);
       align-items: flex-start;
       gap: 12px;
-      padding: 22px 20px;
+      padding: 0 20px 20px 0;
     }
     .p2-var-other-media {
-      flex: none;
       width: 96px;
+      min-height: 100px;
+      margin: 0;
+    }
+    .p2-var-other-copy {
+      align-self: center;
     }
     .p2-var-other-btn {
       grid-column: 1 / -1;
-      width: 100%;
+      margin-left: 20px;
+      width: calc(100% - 20px);
     }
 
     /* Mobile Vertical Connected Engineering Timeline */
