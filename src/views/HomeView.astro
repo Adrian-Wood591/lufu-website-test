@@ -28,7 +28,6 @@ const HOME_MODEL_COPY: Record<
     productsTitle: string;
     solutionsTitle: string;
     title: string;
-    worksIntroTitle: string;
     processTitle: string;
     faqTitle: string;
     lead: string;
@@ -44,7 +43,6 @@ const HOME_MODEL_COPY: Record<
     productsTitle: "Core Equipment",
     solutionsTitle: "Solutions by Variety",
     title: "How LUFU Works",
-    worksIntroTitle: "An Integrated Partner for Mushroom Projects",
     processTitle: "Project Process",
     faqTitle: "FAQs",
     lead: "Integrating China's specialized mushroom machinery manufacturing, process engineering, and project coordination under one accountable partner.",
@@ -76,7 +74,6 @@ const HOME_MODEL_COPY: Record<
     productsTitle: "เครื่องจักรหลัก",
     solutionsTitle: "โซลูชันตามสายพันธุ์",
     title: "รูปแบบการทำงานของ LUFU",
-    worksIntroTitle: "พันธมิตรครบวงจรสำหรับโครงการเพาะเห็ด",
     processTitle: "ขั้นตอนดำเนินโครงการ",
     faqTitle: "คำถามที่พบบ่อย",
     lead: "ผสานเครือข่ายผู้ผลิตเครื่องจักรเฉพาะทาง วิศวกรรมกระบวนการ และการประสานงานโครงการไว้ในจุดเดียวเพื่อผู้ผลิตเห็ดเชิงพาณิชย์",
@@ -108,7 +105,6 @@ const HOME_MODEL_COPY: Record<
     productsTitle: "मुख्य उपकरण",
     solutionsTitle: "प्रजाति के अनुसार समाधान",
     title: "LUFU कैसे काम करता है",
-    worksIntroTitle: "मशरूम परियोजनाओं के लिए एकीकृत भागीदार",
     processTitle: "प्रोजेक्ट प्रक्रिया",
     faqTitle: "सामान्य प्रश्न",
     lead: "एक जिम्मेदार भागीदार के तहत विशेष मशीन निर्माण, प्रोसेस इंजीनियरिंग और प्रोजेक्ट समन्वय का एकीकरण।",
@@ -140,7 +136,6 @@ const HOME_MODEL_COPY: Record<
     productsTitle: "Thiết bị chủ lực",
     solutionsTitle: "Giải pháp theo giống nấm",
     title: "Mô hình vận hành",
-    worksIntroTitle: "Đối tác tích hợp cho các dự án trồng nấm",
     processTitle: "Quy trình dự án",
     faqTitle: "Câu hỏi thường gặp",
     lead: "Kết nối đối tác chế tạo máy chuyên sâu, tích hợp quy trình và điều phối dự án qua một đầu mối chịu trách nhiệm duy nhất.",
@@ -172,7 +167,6 @@ const HOME_MODEL_COPY: Record<
     productsTitle: "Equipos Principales",
     solutionsTitle: "Soluciones por Variedad",
     title: "Cómo Trabaja LUFU",
-    worksIntroTitle: "Un socio integral para proyectos de cultivo de hongos",
     processTitle: "Proceso del Proyecto",
     faqTitle: "Preguntas Frecuentes",
     lead: "Integramos socios fabricantes especializados, ingeniería de procesos y coordinación de proyectos bajo un único punto responsable.",
@@ -606,7 +600,6 @@ const faqSchema = {
           </ol>
         </div>
         <div class="p2-works-intro">
-          <h3>{hm.worksIntroTitle}</h3>
           <p>{hm.lead}</p>
           <a class="p2-pill-btn" href={localePath(lang, "/about/")}>
             <span>{hm.aboutLink}</span>
@@ -2087,71 +2080,69 @@ const faqSchema = {
   }
   .p2-works-wrap {
     position: relative;
-    max-width: 1820px;
+    max-width: var(--lufu-container-max);
     margin-inline: auto;
     padding-inline: var(--lufu-gutter-desktop);
   }
-  .p2-works h2,
-  .p2-works-intro h3 {
-    margin: 0;
-    color: var(--lufu-forest-dark);
-    font-weight: 700;
-    line-height: 1.12;
-  }
   .p2-works h2 {
-    margin-bottom: clamp(28px, 3vw, 52px);
-    font-size: clamp(34px, 3.3vw, 60px);
-  }
-  .p2-works h2::before {
-    content: "";
-    display: block;
-    width: clamp(42px, 4vw, 70px);
-    height: 4px;
-    margin-bottom: 14px;
-    background: var(--lufu-forest-dark);
+    margin: 0 0 28px;
+    font-family: var(--lufu-font-sans);
+    font-size: clamp(1.65rem, 2.6vw, 2.35rem);
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    color: var(--lufu-graphite);
   }
   .p2-works-grid {
     display: grid;
     grid-template-columns: minmax(0, 7fr) minmax(0, 3fr);
-    gap: clamp(20px, 2.6vw, 48px);
+    gap: clamp(20px, 2.6vw, 36px);
     align-items: center;
   }
   .p2-works-diagram {
     position: relative;
+    min-width: 0;
   }
   .p2-works-arcs,
   .p2-works-logo {
     position: absolute;
     top: 50%;
-    left: 48%;
+    left: 50%;
     transform: translate(-50%, -50%);
     pointer-events: none;
   }
   .p2-works-arcs {
-    width: min(40%, 420px);
+    width: 22%;
     height: auto;
   }
+  .p2-works-arcs g {
+    stroke-width: 1.5;
+  }
   .p2-works-logo {
-    width: clamp(78px, 7.6vw, 140px);
+    width: 9%;
     height: auto;
   }
   .p2-works-pillars {
-    position: relative;
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: clamp(86px, 7vw, 122px) clamp(12px, 2vw, 36px);
+    grid-template-columns: minmax(0, 1fr) 24% minmax(0, 1fr);
+    gap: 24px 0;
     margin: 0;
     padding: 0;
     list-style: none;
   }
   .p2-works-pillar {
     display: grid;
-    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-    gap: clamp(6px, 1vw, 18px);
-    align-items: start;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr);
+    gap: 10px;
+    align-items: center;
+    min-width: 0;
+  }
+  .p2-works-pillar:nth-child(odd) {
+    grid-column: 1;
   }
   .p2-works-pillar:nth-child(even) {
-    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    grid-column: 3;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
   }
   .p2-works-pillar:nth-child(even) .p2-works-image {
     grid-column: 1;
@@ -2159,86 +2150,63 @@ const faqSchema = {
   }
   .p2-works-pillar:nth-child(even) .p2-works-copy {
     grid-column: 2;
+    grid-row: 1;
   }
   .p2-works-copy {
-    grid-row: 1;
-    padding-block: clamp(4px, 0.7vw, 12px);
+    min-width: 0;
     overflow-wrap: anywhere;
   }
   .p2-works-number {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 8px;
-    color: #63794e;
-    font-size: clamp(26px, 2.4vw, 43px);
-    font-style: italic;
-    font-weight: 600;
-    line-height: 1;
-  }
-  .p2-works-number::after {
-    content: "";
-    width: 1px;
-    height: 1em;
-    background: #a3b298;
-    transform: skew(-28deg);
+    font-family: var(--lufu-font-mono);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.4;
+    color: var(--lufu-natural);
   }
   .p2-works-copy h3 {
-    margin: 0 0 8px;
+    margin: 4px 0 6px;
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.35;
     color: var(--lufu-graphite);
-    font-size: clamp(17px, 1.35vw, 25px);
-    font-weight: 700;
-    line-height: 1.17;
   }
   .p2-works-copy p,
   .p2-works-intro p {
     margin: 0;
-    color: var(--lufu-graphite);
-  }
-  .p2-works-copy p {
-    font-size: clamp(14px, 1vw, 18px);
-    line-height: 1.42;
+    font-size: 14.5px;
+    font-weight: 400;
+    line-height: 1.65;
+    color: var(--lufu-secondary);
   }
   .p2-works-image {
     display: block;
-    align-self: center;
-    width: 100%;
+    width: 75%;
     height: auto;
+    justify-self: center;
     object-fit: contain;
   }
-  .p2-works-photo {
-    mask-image: radial-gradient(ellipse closest-side, #000 65%, transparent 100%);
-  }
   .p2-works-intro {
-    padding-block: clamp(12px, 2vw, 36px);
-    padding-inline-start: clamp(20px, 2.6vw, 48px);
+    min-width: 0;
+    padding-inline-start: clamp(16px, 2vw, 28px);
     border-inline-start: 1px solid var(--lufu-border);
   }
-  .p2-works-intro h3 {
-    font-size: clamp(26px, 2.25vw, 42px);
-  }
-  .p2-works-intro p {
-    margin-block: clamp(16px, 1.7vw, 28px) clamp(22px, 2.25vw, 38px);
-    font-size: clamp(16px, 1.25vw, 23px);
-    line-height: 1.5;
-  }
   .p2-works-intro .p2-pill-btn {
-    min-height: 48px;
+    margin-top: 20px;
     box-shadow: none;
     white-space: normal;
   }
-  @media (max-width: 1080px) {
+  @media (max-width: 1100px) {
     .p2-works-grid {
       grid-template-columns: 1fr;
-      gap: 36px;
+      gap: 24px;
     }
     .p2-works-intro {
-      padding: 26px 0 0;
+      padding: 16px 0 0;
       border-inline-start: 0;
       border-block-start: 1px solid var(--lufu-border);
     }
   }
-  @media (max-width: 640px) {
+  @media (max-width: 720px) {
     .p2-works-wrap {
       padding-inline: var(--lufu-gutter-mobile);
     }
@@ -2247,17 +2215,18 @@ const faqSchema = {
     }
     .p2-works-logo {
       position: static;
+      display: block;
       width: 76px;
-      margin: 0 auto 28px;
+      margin: 0 auto 24px;
       transform: none;
     }
     .p2-works-pillars {
       grid-template-columns: 1fr;
-      gap: 24px;
+      gap: 20px;
     }
     .p2-works-pillar:nth-child(n) {
+      grid-column: 1;
       grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-      gap: 16px;
     }
     .p2-works-pillar:nth-child(even) .p2-works-copy {
       grid-column: 1;
