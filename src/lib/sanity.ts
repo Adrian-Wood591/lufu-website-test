@@ -927,6 +927,12 @@ export async function getHomePage(lang: LangCode) {
       ...,
       "heroImageUrl": heroImage.asset->url,
       "heroSlidesRef": heroSlides[]{ "url": asset->url, alt },
+      "worksImages": [
+        worksManufacturingImage{ "url": asset->url, "dimensions": asset->metadata.dimensions, alt },
+        worksIntegrationImage{ "url": asset->url, "dimensions": asset->metadata.dimensions, alt },
+        worksEngineeringImage{ "url": asset->url, "dimensions": asset->metadata.dimensions, alt },
+        worksSupportImage{ "url": asset->url, "dimensions": asset->metadata.dimensions, alt }
+      ],
       "varietiesBannerUrl": varietiesBannerImage.asset->url,
       "valleyBannerUrl": valleyBannerImage.asset->url,
       "ogImageUrl": seo.ogImage.asset->url
@@ -948,6 +954,16 @@ export async function getHomePage(lang: LangCode) {
     heroSubtitle: pickLocalized(doc.heroSubtitle, lang, t.hero.sub),
     heroIntro: pickLocalized(doc.heroIntro, lang, t.hero.intro),
     heroSlides,
+    worksImages: (doc.worksImages ?? []).map((image: {
+      url?: string;
+      dimensions?: { width: number; height: number };
+      alt?: Parameters<typeof pickLocalized>[0];
+    } | null) => image?.url ? {
+      url: image.url,
+      width: image.dimensions?.width,
+      height: image.dimensions?.height,
+      alt: pickLocalized(image.alt, lang, ""),
+    } : null),
     heroVideoUrl: typeof doc.heroVideoUrl === "string" ? doc.heroVideoUrl.trim() : "",
     heroImageUrl: doc.heroImageUrl || undefined,
     varietiesBannerUrl: doc.varietiesBannerUrl || undefined,

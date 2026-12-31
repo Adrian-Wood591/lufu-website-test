@@ -60,8 +60,8 @@
 
 ### 5. 更新首页 How LUFU Works 配图
 
-- 工艺集成位置按第 2、第 3、第 1 张的顺序选用首页已发布的 Hero 轮播图。无轮播图时使用本地去背占位图。
-- 四张本地占位图位于 [板块配图目录](public/images/lufu-works/)。拿到确认可公开使用的实物图片后，由网站维护人员更新对应的透明 WebP 文件并重新构建。四项业务说明及右侧标题维护在 [首页的五语文案](src/views/HomeView.astro)。
+- 在更新后的 Sanity Studio 打开「全局与页面文案 → 首页配置 → How LUFU Works 配图」，按 01–04 对应位置分别上传或替换图片。建议使用透明背景 PNG 或 WebP，并填写五语 Alt Text。
+- 发布首页配置后，网站在下一次构建中读取图片。未上传的位置继续使用 [本地占位图](public/images/lufu-works/)。四项业务标题及右侧介绍维护在 [首页的五语文案](src/views/HomeView.astro)。
 
 ---
 

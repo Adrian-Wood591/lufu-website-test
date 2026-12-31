@@ -7,6 +7,7 @@ export const homePage = defineType({
   groups: [
     { name: "hero", title: "首屏 Hero", default: true },
     { name: "sections", title: "各区块标题与引导语" },
+    { name: "works", title: "How LUFU Works 配图" },
     { name: "seo", title: "SEO 设置" },
   ],
   fields: [
@@ -41,6 +42,18 @@ export const homePage = defineType({
     defineField({ name: "finalCtaHeading", title: "底部行动号召标题 (5 语种)", type: "localizedString", group: "sections" }),
     defineField({ name: "finalCtaDesc", title: "底部行动号召说明 (5 语种)", type: "localizedText", group: "sections" }),
 
+    ...[
+      { name: "worksManufacturingImage", title: "01 专业制造合作伙伴" },
+      { name: "worksIntegrationImage", title: "02 设备与工艺集成" },
+      { name: "worksEngineeringImage", title: "03 工程协调" },
+      { name: "worksSupportImage", title: "04 项目技术支持" },
+    ].map(({ name, title }) => defineField({
+      name,
+      title,
+      type: "mediaImage",
+      group: "works",
+      description: "可单独替换，推荐透明背景 PNG 或 WebP。请填写各语种 Alt Text，前台按原比例完整显示。",
+    })),
     defineField({ name: "seo", title: "首页 SEO", type: "seoFields", group: "seo" }),
   ],
   preview: {

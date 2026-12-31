@@ -103,7 +103,7 @@ Loaded via Google Fonts in `src/layouts/BaseLayout.astro`:
 5. **Engineering Capabilities & FAQ Split**: 4-pillar integration strengths paired with collapsible `<details>` buyer FAQs.
 6. **Dark-Forest Project Conversion Band**: Direct dual-pathway CTA leading to `/contact/?type=project` or `/products/`.
 
-**How LUFU Works (`#about`)** shares the Hero's light background. On desktop the logo, four capabilities and thin SVG arcs occupy roughly 70% of the split. The vertically centered introduction and About LUFU button occupy the remaining space. On narrower screens the introduction follows the diagram. On phones the capabilities stack beneath the official logo.
+**How LUFU Works (`#about`)** shares the Hero's light background and reuses the Core Equipment heading, architectural rail and homepage content container. On desktop four numbered capabilities with uncropped illustrations are staggered around the official logo and thin arcs. The introduction and About LUFU button sit to the right. On narrower screens the introduction follows the diagram. On phones the capabilities stack beneath the logo without offsets or arcs.
 
 ### C. Inner-Page `.p3-*` System (`src/styles/inner-pages.css` — 14 Templates)
 All 13 inner views share unified `.p3-*` primitives:

@@ -51,6 +51,7 @@ This document is the technical reference for developers and AI coding agents mai
 ### B. Page Singletons & Legal Documents (9 Singletons + `legalPage`)
 - `siteSettings` (`siteSettings.ts`) — Brand names, default SEO, contact email/phone/WhatsApp/address/hours, inquiry routing email note, header/footer nav overrides, and social media URLs.
 - `homePage` (`pages.ts`) — Hero eyebrow, mixed-weight `heroTitlePart1` & `heroTitlePart2`, `heroSubtitle`, `heroIntro`, `heroSlides` (Ken Burns gallery), optional `heroVideoUrl`, section headings, banner images, and SEO.
+  - The How LUFU Works tab contains four independent `mediaImage` fields with localized alt text. Each published image replaces only its matching local illustration and is rendered without cropping.
 - `aboutPage` (`pages.ts`) — Corporate story, mission text, facility/pillar photography (`factoryImage`, `equipmentSupplyImage`, `systemIntegrationImage`, `turnkeySolutionsImage`, `supportImage`), and SEO.
 - `contactPage` (`pages.ts`) — Inquiry page heading, lead copy, helpful pre-submission note, and SEO.
 - `productsPage`, `solutionsPage`, `turnkeyPage`, `projectsPage`, `resourcesPage` (`pages.ts`) — Listing page banner tags, headings, lead paragraphs, scope notes, and SEO.
