@@ -1,31 +1,40 @@
-# LUFU 国际 B2B 官网（Astro + Sanity CMS + Cloudflare Pages + Resend）
+# LUFU 国际 B2B 官网
 
-本工程是 LUFU 官网的生产级架构版本，完整保留了原有视觉设计（森林绿 + 薄荷绿通透配色、悬浮胶囊导航、国旗切换器与插画首屏），并将全站升级为**真正独立的静态 SEO 页面**。
+LUFU 为商业食用菌生产提供设备及整厂工程集成服务。站点使用 Astro 5 静态构建、Sanity Studio v3 和 Cloudflare Workers，兼容 Pages。
+AI 协作从 [AGENTS.md](AGENTS.md) 开始。项目进度见 [开发路线图](docs/DEVELOPMENT_ROADMAP.md)。
 
-## 核心特性
-- **首批 5 国精翻上线**：英语（`/`）、泰语（`/th/`）、印地语（`/hi/`）、越南语（`/vi/`）、西班牙语（`/es/`），含 100% 完整正文、详情页、FAQ 与表单翻译；Sanity 后台预置 14 语种结构，后续翻译完可一键开启。
-- **极致性能与 SEO**：每个页面均为 ~20 KB 独立预渲染静态 HTML（告别旧版 220 KB 重复单页壳），3 张核心插画已压缩瘦身 83%（仅 382 KB），内置自动生成的多语种 `sitemap.xml`、`robots.txt`、`hreflang` 及 `Product`/`Article`/`FAQPage`/`BreadcrumbList` JSON-LD。
-- **可视化内容后台（Sanity CMS）**：`sanity/` 目录已内置中文友好字段模型（站点全局配置、产品设备、菌种方案、项目案例、行业文章、FAQ），未配置 Sanity ID 时自动使用本地 5 语种数据无缝构建。
-- **安全询盘发信（Cloudflare Pages + Resend）**：`functions/api/inquiry.js` 支持 Resend 业务发信、自动向买家发送确认回执、蜜罐防机器人及可选 Cloudflare Turnstile 人机验证。
+<a id="map"></a>
+## 项目文件地图
 
-## 常用本地命令
-```bash
-npm install      # 安装依赖
-npm run dev      # 启动本地开发预览（http://localhost:4321）
-npm run build    # 构建生产静态站点到 dist/ 目录
-```
+查目标所在行即可。页面内容优先看 View，路由参数看 [架构 §2](docs/ARCHITECTURE.md)。
+英文入口在 `src/pages/`，其余语言在 `src/pages/[lang]/`。下表文件名均相对于 `src/views/`。
 
-## 上线 4 步走（GitHub + Cloudflare Pages + Resend）
-1. **推送到 GitHub**：将整个 `lufu-astro/` 文件夹作为根目录推送到私有 GitHub 仓库。
-2. **连接 Cloudflare Pages**：在 Cloudflare 控制台选择 **Workers & Pages → Connect to Git**：
-   - **Framework preset**：`Astro`
-   - **Build command**：`npm run build`
-   - **Build output directory**：`dist`
-   - （Cloudflare 会自动识别根目录下的 `functions/api/inquiry.js`、`dist/_redirects` 和 `dist/_headers`）
-3. **配置环境变量（Cloudflare 控制台 Settings → Environment variables）**：
-   - `SITE_URL`：你的正式域名（如 `https://www.lufumachinery.com`）
-   - `RESEND_API_KEY`：Resend 发信密钥
-   - `INQUIRY_TO_EMAIL`：接收询盘的 LUFU 业务邮箱
-   - `INQUIRY_FROM_EMAIL`：`LUFU Website <inquiry@yourdomain.com>`
-   - （可选）`SANITY_PROJECT_ID`、`SANITY_DATASET=production`、`PUBLIC_GA4_ID`、`PUBLIC_GSC_VERIFICATION`、`PUBLIC_TURNSTILE_SITE_KEY`
-4. **绑定域名与提交收录**：在 Cloudflare Pages 添加自定义域名（自动免费签发 HTTPS），随后在 Google Search Console 提交 `https://你的域名/sitemap.xml`。
+| 页面 | View 文件 |
+| --- | --- |
+| 首页、关于 | `HomeView.astro`、`AboutView.astro` |
+| 设备列表与详情 | `ProductsView.astro`、`ProductDetailView.astro` |
+| 菌种方案列表与详情、整厂工程 | `SolutionsView.astro`、`SolutionDetailView.astro`、`TurnkeyView.astro` |
+| 案例列表与详情 | `ProjectsView.astro`、`ProjectDetailView.astro` |
+| 资源列表与文章、常见问题 | `ResourcesView.astro`、`ArticleDetailView.astro`、`FaqsView.astro` |
+| 联系、三项法律页面 | `ContactView.astro`、`LegalView.astro` |
+| 独立错误页 | `src/pages/404.astro`（仓库根目录起算） |
+
+| 模块 | 从仓库根目录定位 |
+| --- | --- |
+| 全站外壳、页头与页脚 | `src/layouts/BaseLayout.astro`、`src/components/Header.astro`、`src/components/Footer.astro` |
+| 内页复用组件 | `src/components/` 下的 `InnerPageHero.astro`、`Breadcrumbs.astro`、`InnerCtaBand.astro`、`ProductSvg.astro` |
+| 样式 | 局部先查组件或 View 的 `<style>`，共享变量 `src/styles/design-tokens.css`，内页 `src/styles/inner-pages.css`，基础层 `public/assets/base.css`、`public/assets/theme.css` |
+| 品牌与图像 | `public/assets/` 存放 Logo、图标和首页素材，`public/images/` 存放背景光效 SVG |
+| 询盘 | `src/components/InquiryForm.astro` → `/api/inquiry` → `worker/index.js` → `worker/inquiry.js`，Pages 适配 `functions/api/inquiry.js` |
+| 语言与回退文案 | `src/lib/i18n.ts`、`src/lib/locales/`、`src/lib/content.ts` |
+| CMS 数据与渲染 | `src/lib/sanity.ts`、`src/lib/types.ts`、`src/lib/format.ts`、`src/lib/portableText.ts` |
+| Studio | `sanity/sanity.config.ts`、`sanity/structure.ts`、`sanity/schemas/index.ts` 及同目录模型 |
+| SEO / GEO | 全站外壳及 `src/pages/` 下的 `robots.txt.ts`、`sitemap.xml.ts`、`llms.txt.ts` |
+| 构建与部署 | `package.json`、`astro.config.mjs`、`wrangler.jsonc`、`public/_headers`、`public/_redirects`、`.env.example` |
+
+## 常用操作
+
+- 新环境缺依赖时可在目标包目录运行 `npm ci`。根目录 `npm run build` 生成 `dist/`，未配置 Sanity 时使用本地五语回退数据。
+- Studio 独立构建在 `sanity/` 运行 `npm run build`。内容编辑见 [中文维护手册](LUFU_WEBSITE_MAINTENANCE.md)。
+- [部署手册](docs/DEPLOYMENT.md) 维护测试仓库、Workers 与 Pages、Resend / Formspree、Turnstile 和回滚说明。正式域名切换见路线图 §3。
+- [当前设计规范](docs/DESIGN_SYSTEM.md) 用于开发，根目录 [设计快照](DESIGN_SYSTEM.md) 保留 Phase 1–3 历史。
