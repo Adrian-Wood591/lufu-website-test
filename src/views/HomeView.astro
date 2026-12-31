@@ -222,7 +222,16 @@ function isGenuineModel(val?: string | null): boolean {
   return !SEQ_LABEL_RE.test((val || "").trim());
 }
 
-const featuredSolutions = solutions.filter((s) => !s.isWide && s.slug !== "other-mushroom-varieties");
+const featuredSolutions = solutions
+  .filter((s) => !s.isWide && s.slug !== "other-mushroom-varieties")
+  .sort((a, b) => {
+    const priority = ["shiitake", "oyster-mushroom"];
+    const rank = (slug: string) => {
+      const index = priority.indexOf(slug);
+      return index < 0 ? priority.length : index;
+    };
+    return rank(a.slug) - rank(b.slug);
+  });
 const otherSolutions = solutions.filter((s) => s.isWide || s.slug === "other-mushroom-varieties");
 
 const rawHeroUrls = (homeCms?.heroSlides || []).map((s) => ({ url: s.url, alt: s.alt })).filter((s) => Boolean(s.url));
@@ -471,45 +480,43 @@ const faqSchema = {
   <!-- Section 02 — Solutions by Variety (Light Botanical Green #E8F0EA, 1-Screen Compact Grid) -->
   <section class="p2-sec p2-sec--mist p2-rail-sec" id="solutions">
     <span class="p2-rail-node" aria-hidden="true"></span>
-    <div class="p2-title-bar">
-      <h2>{hm.solutionsTitle}</h2>
-      <a class="p2-pill-btn" href={localePath(lang, "/solutions/")}>
-        <span>{t.nav.solutions}</span>
-        <span class="p2-arr" aria-hidden="true">›</span>
-      </a>
-    </div>
     <div class="p2-wrap">
-      <p class="p2-lead">{t.solutionsUi.lead}</p>
-
-      <div class="p2-varieties-grid">
-        {featuredSolutions.map((s) => (
-          <a class="p2-variety" href={localePath(lang, `/solutions/${s.slug}/`)}>
-            <div class="p2-var-media">
-              {s.imageUrl ? (
-                <img
-                  src={`${s.imageUrl}?auto=format&w=320&h=320&fit=crop&q=85`}
-                  alt={s.imageAlt || s.name}
-                  width="104"
-                  height="104"
-                  loading="lazy"
-                />
-              ) : (
-                <span class="p2-var-svg" aria-hidden="true"><ProductSvg kind={s.svgKey} /></span>
-              )}
-            </div>
-            <div class="p2-var-body">
-              <div class="p2-var-title-row">
-                <h3>{s.name}</h3>
-                {s.latin && <span class="p2-var-latin">{s.latin}</span>}
-              </div>
-              <p>{s.summary}</p>
-              <span class="p2-var-link">
-                <span>{t.solutionsUi.explore}</span>
-                <span class="p2-arr" aria-hidden="true">→</span>
-              </span>
-            </div>
+      <div class="p2-solutions-layout">
+        <div class="p2-solutions-intro">
+          <h2>{hm.solutionsTitle}</h2>
+          <p class="p2-lead">{t.solutionsUi.lead}</p>
+          <a class="p2-pill-btn" href={localePath(lang, "/solutions/")}>
+            <span>{t.nav.solutions}</span>
+            <span class="p2-arr" aria-hidden="true">→</span>
           </a>
-        ))}
+        </div>
+
+        <div class="p2-varieties-grid">
+          {featuredSolutions.map((s) => (
+            <a class="p2-variety" href={localePath(lang, `/solutions/${s.slug}/`)}>
+              <div class="p2-var-media" aria-hidden="true">
+                {s.imageUrl ? (
+                  <img
+                    src={`${s.imageUrl}?auto=format&w=1000&h=700&fit=crop&q=85`}
+                    alt=""
+                    width="1000"
+                    height="700"
+                    loading="lazy"
+                  />
+                ) : (
+                  <span class="p2-var-svg"><ProductSvg kind={s.svgKey} /></span>
+                )}
+              </div>
+              <div class="p2-var-body">
+                <div class="p2-var-title-row">
+                  <h3>{s.name}</h3>
+                  {s.latin && <span class="p2-var-latin">{s.latin}</span>}
+                </div>
+                <span class="p2-arr" aria-hidden="true">→</span>
+              </div>
+            </a>
+          ))}
+        </div>
       </div>
 
       {otherSolutions.length > 0 && (
@@ -1851,48 +1858,71 @@ const faqSchema = {
   /* -------------------------------------------------------------------------
      Section 02 — Solutions by Variety (#E8F0EA Botanical Green — 1-Screen Compact)
      ------------------------------------------------------------------------- */
+  .p2-solutions-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.55fr);
+    align-items: center;
+    gap: clamp(32px, 4vw, 64px);
+  }
+  .p2-solutions-intro h2 {
+    margin: 0;
+    color: var(--lufu-forest);
+    font-size: var(--lufu-text-h2);
+    font-weight: 700;
+    line-height: 1.18;
+    letter-spacing: -0.022em;
+  }
+  .p2-solutions-intro h2::after {
+    content: "";
+    display: block;
+    width: 48px;
+    height: 3px;
+    margin-top: 20px;
+    background: var(--lufu-natural);
+  }
+  .p2-solutions-intro .p2-lead {
+    margin: 24px 0 32px;
+  }
   .p2-varieties-grid {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 18px 20px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(10px, 0.9vw, 16px);
   }
   .p2-variety {
-    display: grid;
-    grid-template-columns: 104px minmax(0, 1fr);
-    gap: 16px;
-    align-items: center;
-    padding: 16px 18px;
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    min-width: 0;
+    min-height: 0;
+    aspect-ratio: 1 / 1.05;
+    overflow: hidden;
+    border-radius: clamp(12px, 1.4vw, 22px);
+    background: var(--lufu-forest-dark);
+    color: var(--lufu-white);
     text-decoration: none;
-    color: inherit;
-    background: var(--lufu-white);
-    border-radius: 12px;
-    border: 1px solid rgba(255, 255, 255, 0.9);
-    box-shadow: 0 8px 24px rgba(24, 63, 54, 0.055);
-    transition: transform 0.25s var(--lufu-ease), box-shadow 0.25s var(--lufu-ease), border-color 0.25s var(--lufu-ease);
+    isolation: isolate;
   }
-  .p2-variety:hover,
-  .p2-variety:focus-visible {
-    transform: translateY(-3px);
-    box-shadow: 0 16px 34px rgba(24, 63, 54, 0.1);
-    border-color: var(--lufu-botanical);
+  .p2-variety:nth-child(-n + 2) {
+    grid-column: span 2;
+    aspect-ratio: 16 / 9;
+  }
+  .p2-variety::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(180deg, transparent 35%, rgba(12, 23, 17, 0.18) 55%, rgba(12, 23, 17, 0.86) 100%);
+    pointer-events: none;
   }
   .p2-var-media {
-    width: 104px;
-    height: 104px;
-    border-radius: 10px;
-    padding: 8px;
-    overflow: hidden;
-    background: var(--lufu-warm-white);
-    border: 1px solid rgba(220, 229, 223, 0.65);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex: none;
+    position: absolute;
+    inset: 0;
+    z-index: -2;
   }
   .p2-var-media img {
     width: 100%;
     height: 100%;
-    object-fit: contain;
+    object-fit: cover;
     display: block;
     transition: transform 0.35s var(--lufu-ease);
   }
@@ -1901,60 +1931,54 @@ const faqSchema = {
     height: 100%;
     display: grid;
     place-items: center;
-    padding: 14px;
+    padding: 16%;
+    background: var(--lufu-natural);
   }
   .p2-variety:hover .p2-var-media img,
   .p2-variety:focus-visible .p2-var-media img {
-    transform: scale(1.06);
+    transform: scale(1.04);
+  }
+  .p2-variety:focus-visible {
+    outline: 2px solid var(--lufu-forest);
+    outline-offset: 3px;
   }
   .p2-var-body {
+    width: 100%;
     display: flex;
-    flex-direction: column;
-    min-width: 0;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 6px;
+    padding: clamp(12px, 1.2vw, 20px);
   }
   .p2-var-title-row {
     display: flex;
     flex-direction: column;
-    gap: 1px;
+    gap: 3px;
+    min-width: 0;
   }
   .p2-var-body h3 {
     margin: 0;
-    font-size: 16.5px;
-    font-weight: 600;
-    color: var(--lufu-graphite);
-    line-height: 1.28;
-    transition: color var(--lufu-dur-fast) var(--lufu-ease);
+    color: inherit;
+    font-size: clamp(14px, 1.1vw, 18px);
+    font-weight: 700;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
   }
-  .p2-variety:hover .p2-var-body h3,
-  .p2-variety:focus-visible .p2-var-body h3 {
-    color: var(--lufu-forest);
+  .p2-variety:nth-child(-n + 2) h3 {
+    font-size: clamp(18px, 1.6vw, 26px);
   }
   .p2-var-latin {
-    font-size: 12px;
+    font-size: clamp(12px, 0.95vw, 16px);
     font-style: italic;
-    color: var(--lufu-natural);
+    line-height: 1.35;
+    overflow-wrap: anywhere;
   }
-  .p2-var-body p {
-    margin: 6px 0 0;
-    font-size: 13px;
-    line-height: 1.5;
-    color: var(--lufu-secondary);
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
+  .p2-var-body > .p2-arr {
+    flex: none;
+    transition: transform 0.25s var(--lufu-ease);
   }
-  .p2-var-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    margin-top: 8px;
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--lufu-forest);
-  }
-  .p2-variety:hover .p2-var-link .p2-arr {
-    transform: translateX(4px);
+  .p2-variety:hover .p2-var-body > .p2-arr {
+    transform: translateX(3px);
   }
 
   /* Integrated full-width bar for Other Mushroom Varieties (zero orphan cell) */
@@ -2446,8 +2470,12 @@ const faqSchema = {
      Phase 2 Responsive Breakpoints
      ------------------------------------------------------------------------- */
   @media (max-width: 1080px) {
+    .p2-solutions-layout {
+      grid-template-columns: 1fr;
+      gap: 28px;
+    }
+
     .p2-products-grid,
-    .p2-varieties-grid,
     .p2-cases,
     .p2-resources-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2524,20 +2552,21 @@ const faqSchema = {
     .p2-slider-nav {
       justify-content: center;
     }
-    .p2-varieties-grid,
     .p2-cases,
     .p2-resources-grid,
     .p2-cap-grid {
       grid-template-columns: 1fr;
       gap: 16px;
     }
-    .p2-variety {
-      grid-template-columns: 84px minmax(0, 1fr);
-      padding: 14px;
+    .p2-varieties-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-    .p2-var-media {
-      width: 84px;
-      height: 84px;
+    .p2-variety:nth-child(-n + 2) {
+      grid-column: span 1;
+      aspect-ratio: 4 / 3;
+    }
+    .p2-variety:nth-child(-n + 2) h3 {
+      font-size: clamp(14px, 3.5vw, 18px);
     }
     .p2-var-other {
       flex-direction: column;
