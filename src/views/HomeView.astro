@@ -561,7 +561,7 @@ const faqSchema = {
       <div class="p2-works-grid">
         <div class="p2-works-diagram">
           <svg class="p2-works-arcs" viewBox="0 0 400 400" aria-hidden="true" focusable="false">
-            <g fill="none" stroke="#768c61" stroke-width="2.4" stroke-linecap="round">
+            <g fill="none" stroke="#768c61" stroke-width="2" stroke-linecap="round">
               <path d="M119 35 A180 180 0 0 1 246 24" />
               <path d="M359 116 A180 180 0 0 1 371 256" />
               <path d="M276 363 A180 180 0 0 1 137 369" />
@@ -2112,28 +2112,28 @@ const faqSchema = {
     pointer-events: none;
   }
   .p2-works-arcs {
-    width: 22%;
+    width: 38%;
+    max-width: 320px;
     height: auto;
-  }
-  .p2-works-arcs g {
-    stroke-width: 1.5;
+    opacity: 0.78;
   }
   .p2-works-logo {
-    width: 9%;
+    width: 10%;
     height: auto;
   }
   .p2-works-pillars {
+    position: relative;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 24% minmax(0, 1fr);
-    gap: 24px 0;
+    grid-template-columns: minmax(0, 45fr) 12% minmax(0, 43fr);
+    gap: 12px 0;
     margin: 0;
     padding: 0;
     list-style: none;
   }
   .p2-works-pillar {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr);
-    gap: 10px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr);
+    gap: 8px;
     align-items: center;
     min-width: 0;
   }
@@ -2142,7 +2142,21 @@ const faqSchema = {
   }
   .p2-works-pillar:nth-child(even) {
     grid-column: 3;
-    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  }
+  .p2-works-pillar:first-child .p2-works-image {
+    align-self: start;
+    width: 94%;
+  }
+  .p2-works-pillar:nth-child(2) {
+    padding-block-start: 20px;
+  }
+  .p2-works-pillar:nth-child(3) {
+    padding-block-start: 14px;
+  }
+  .p2-works-pillar:last-child .p2-works-image {
+    align-self: start;
+    width: 88%;
   }
   .p2-works-pillar:nth-child(even) .p2-works-image {
     grid-column: 1;
@@ -2157,11 +2171,23 @@ const faqSchema = {
     overflow-wrap: anywhere;
   }
   .p2-works-number {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     font-family: var(--lufu-font-mono);
     font-size: 12px;
+    font-style: italic;
     font-weight: 500;
     line-height: 1.4;
     color: var(--lufu-natural);
+  }
+  .p2-works-number::after {
+    content: "";
+    width: 1px;
+    height: 0.85em;
+    background: currentColor;
+    opacity: 0.45;
+    transform: skew(-28deg);
   }
   .p2-works-copy h3 {
     margin: 4px 0 6px;
@@ -2180,10 +2206,13 @@ const faqSchema = {
   }
   .p2-works-image {
     display: block;
-    width: 75%;
+    width: 100%;
     height: auto;
     justify-self: center;
     object-fit: contain;
+  }
+  .p2-works-photo {
+    mask-image: radial-gradient(ellipse farthest-corner, #000 48%, transparent 92%);
   }
   .p2-works-intro {
     min-width: 0;
@@ -2227,6 +2256,10 @@ const faqSchema = {
     .p2-works-pillar:nth-child(n) {
       grid-column: 1;
       grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+      padding-block-start: 0;
+    }
+    .p2-works-pillar:nth-child(n) .p2-works-image {
+      align-self: center;
     }
     .p2-works-pillar:nth-child(even) .p2-works-copy {
       grid-column: 1;
