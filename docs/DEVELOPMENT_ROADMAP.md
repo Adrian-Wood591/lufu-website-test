@@ -31,6 +31,8 @@ These items do **not** require code refactoring; they are verified content/data 
 4. **Populate Official Corporate Contact & Social Channels (`Global Settings`)**:
    - Replace placeholder contact values in `站点全局设置 (Global Settings)` with LUFU's official sales email, WhatsApp/phone number, physical business address, working hours, and real social channel URLs (Facebook, YouTube, Instagram, LinkedIn, TikTok).
 
+Replace the [How LUFU Works placeholder illustrations](../public/images/lufu-works/) with approved cutout photography as it becomes available.
+
 ---
 
 ## 3. Production Domain Cutover Checklist

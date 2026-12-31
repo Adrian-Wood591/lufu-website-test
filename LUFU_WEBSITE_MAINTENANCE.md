@@ -58,6 +58,11 @@
    - **Social Accounts（Facebook / YouTube / Instagram / LinkedIn / TikTok 主页链接）**
 3. 点击 **Publish** 发布后，触发重新构建即可全站同步生效。
 
+### 5. 更新首页 How LUFU Works 配图
+
+- 工艺集成位置按第 2、第 3、第 1 张的顺序选用首页已发布的 Hero 轮播图。无轮播图时使用本地去背占位图。
+- 四张本地占位图位于 [板块配图目录](public/images/lufu-works/)。拿到确认可公开使用的实物图片后，由网站维护人员更新对应的透明 WebP 文件并重新构建。四项业务说明及右侧标题维护在 [首页的五语文案](src/views/HomeView.astro)。
+
 ---
 
 ## 三、待管理员优先核对的当前数据清单

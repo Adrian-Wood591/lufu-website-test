@@ -28,6 +28,7 @@ const HOME_MODEL_COPY: Record<
     productsTitle: string;
     solutionsTitle: string;
     title: string;
+    worksIntroTitle: string;
     processTitle: string;
     faqTitle: string;
     lead: string;
@@ -43,6 +44,7 @@ const HOME_MODEL_COPY: Record<
     productsTitle: "Core Equipment",
     solutionsTitle: "Solutions by Variety",
     title: "How LUFU Works",
+    worksIntroTitle: "An Integrated Partner for Mushroom Projects",
     processTitle: "Project Process",
     faqTitle: "FAQs",
     lead: "Integrating China's specialized mushroom machinery manufacturing, process engineering, and project coordination under one accountable partner.",
@@ -74,6 +76,7 @@ const HOME_MODEL_COPY: Record<
     productsTitle: "เครื่องจักรหลัก",
     solutionsTitle: "โซลูชันตามสายพันธุ์",
     title: "รูปแบบการทำงานของ LUFU",
+    worksIntroTitle: "พันธมิตรครบวงจรสำหรับโครงการเพาะเห็ด",
     processTitle: "ขั้นตอนดำเนินโครงการ",
     faqTitle: "คำถามที่พบบ่อย",
     lead: "ผสานเครือข่ายผู้ผลิตเครื่องจักรเฉพาะทาง วิศวกรรมกระบวนการ และการประสานงานโครงการไว้ในจุดเดียวเพื่อผู้ผลิตเห็ดเชิงพาณิชย์",
@@ -105,6 +108,7 @@ const HOME_MODEL_COPY: Record<
     productsTitle: "मुख्य उपकरण",
     solutionsTitle: "प्रजाति के अनुसार समाधान",
     title: "LUFU कैसे काम करता है",
+    worksIntroTitle: "मशरूम परियोजनाओं के लिए एकीकृत भागीदार",
     processTitle: "प्रोजेक्ट प्रक्रिया",
     faqTitle: "सामान्य प्रश्न",
     lead: "एक जिम्मेदार भागीदार के तहत विशेष मशीन निर्माण, प्रोसेस इंजीनियरिंग और प्रोजेक्ट समन्वय का एकीकरण।",
@@ -136,6 +140,7 @@ const HOME_MODEL_COPY: Record<
     productsTitle: "Thiết bị chủ lực",
     solutionsTitle: "Giải pháp theo giống nấm",
     title: "Mô hình vận hành",
+    worksIntroTitle: "Đối tác tích hợp cho các dự án trồng nấm",
     processTitle: "Quy trình dự án",
     faqTitle: "Câu hỏi thường gặp",
     lead: "Kết nối đối tác chế tạo máy chuyên sâu, tích hợp quy trình và điều phối dự án qua một đầu mối chịu trách nhiệm duy nhất.",
@@ -167,6 +172,7 @@ const HOME_MODEL_COPY: Record<
     productsTitle: "Equipos Principales",
     solutionsTitle: "Soluciones por Variedad",
     title: "Cómo Trabaja LUFU",
+    worksIntroTitle: "Un socio integral para proyectos de cultivo de hongos",
     processTitle: "Proceso del Proyecto",
     faqTitle: "Preguntas Frecuentes",
     lead: "Integramos socios fabricantes especializados, ingeniería de procesos y coordinación de proyectos bajo un único punto responsable.",
@@ -236,6 +242,12 @@ const otherSolutions = solutions.filter((s) => s.isWide || s.slug === "other-mus
 
 const rawHeroUrls = (homeCms?.heroSlides || []).map((s) => ({ url: s.url, alt: s.alt })).filter((s) => Boolean(s.url));
 const worksPhoto = rawHeroUrls[1] || rawHeroUrls[2] || rawHeroUrls[0] || null;
+const worksImages = [
+  { name: "manufacturing", width: 480, height: 480 },
+  { name: "integration", width: 640, height: 360 },
+  { name: "engineering", width: 640, height: 420 },
+  { name: "support", width: 640, height: 420 },
+];
 const ctaBgPhoto = rawHeroUrls[2] || rawHeroUrls[1] || rawHeroUrls[0] || null;
 
 const faqSchema = {
@@ -547,43 +559,60 @@ const faqSchema = {
     </div>
   </section>
 
-  <!-- Section 03 — How LUFU Works (Deep Forest Green #24564B — Satake Editorial 2x2 Layout) -->
-  <section class="p2-sec p2-sec--forest" id="about">
-    <div class="p2-forest-motif" aria-hidden="true"></div>
-    <div class="p2-title-bar p2-title-bar--light">
-      <h2>{hm.title}</h2>
-      <a class="p2-pill-btn p2-pill-btn--light" href={localePath(lang, "/about/")}>
-        <span>{hm.aboutLink}</span>
-        <span class="p2-arr" aria-hidden="true">›</span>
-      </a>
-    </div>
-    <div class="p2-wrap">
-      <div class={worksPhoto ? "p2-works-grid" : "p2-works-grid p2-works-grid--solo"}>
-        <div class="p2-works-left">
-          <p class="p2-works-manifesto">{hm.lead}</p>
-          {worksPhoto && (
-            <div class="p2-works-media">
-              <img
-                src={`${worksPhoto.url}?auto=format&w=1000&h=625&fit=crop&q=84`}
-                alt={worksPhoto.alt || "Commercial mushroom cultivation equipment and production line integration"}
-                width="1000"
-                height="625"
-                sizes="(max-width: 980px) 100vw, 42vw"
-                loading="lazy"
-              />
-            </div>
-          )}
+  <!-- Section 03 — How LUFU Works -->
+  <section class="p2-sec p2-works" id="about" aria-labelledby="works-title">
+    <div class="lufu-hero-canvas p2-works-canvas" aria-hidden="true"></div>
+    <div class="p2-works-wrap">
+      <h2 id="works-title">{hm.title}</h2>
+      <div class="p2-works-grid">
+        <div class="p2-works-diagram">
+          <svg class="p2-works-arcs" viewBox="0 0 400 400" aria-hidden="true" focusable="false">
+            <g fill="none" stroke="#768c61" stroke-width="2.4" stroke-linecap="round">
+              <path d="M119 35 A180 180 0 0 1 246 24" />
+              <path d="M359 116 A180 180 0 0 1 371 256" />
+              <path d="M276 363 A180 180 0 0 1 137 369" />
+              <path d="M38 279 A180 180 0 0 1 37 123" />
+            </g>
+            <g fill="var(--lufu-moss)">
+              <circle cx="119" cy="35" r="5" />
+              <circle cx="359" cy="116" r="5" />
+              <circle cx="276" cy="363" r="5" />
+              <circle cx="38" cy="279" r="5" />
+            </g>
+          </svg>
+          <img class="p2-works-logo" src="/assets/lufu-logo-crop.svg" alt="LUFU — Mushroom Technology" width="973" height="1342" loading="lazy" />
+          <ol class="p2-works-pillars" role="list">
+            {hm.pillars.map((pillar, idx) => {
+              const illustration = worksImages[idx];
+              const photo = idx === 1 ? worksPhoto : null;
+              return (
+                <li class="p2-works-pillar">
+                  <div class="p2-works-copy">
+                    <span class="p2-works-number" aria-hidden="true">0{idx + 1}</span>
+                    <h3>{pillar.title}</h3>
+                    <p>{pillar.desc}</p>
+                  </div>
+                  <img
+                    class:list={["p2-works-image", { "p2-works-photo": photo }]}
+                    src={photo ? `${photo.url}?auto=format&w=640&h=360&fit=crop&q=84` : `/images/lufu-works/${illustration.name}.webp`}
+                    alt={photo?.alt || ""}
+                    width={illustration.width}
+                    height={illustration.height}
+                    loading="lazy"
+                  />
+                </li>
+              );
+            })}
+          </ol>
         </div>
-
-        <ol class="p2-cap-grid">
-          {hm.pillars.map((pillar, idx) => (
-            <li class="p2-cap-card">
-              <span class="p2-cap-num">0{idx + 1}</span>
-              <h3>{pillar.title}</h3>
-              <p>{pillar.desc}</p>
-            </li>
-          ))}
-        </ol>
+        <div class="p2-works-intro">
+          <h3>{hm.worksIntroTitle}</h3>
+          <p>{hm.lead}</p>
+          <a class="p2-pill-btn" href={localePath(lang, "/about/")}>
+            <span>{hm.aboutLink}</span>
+            <span class="p2-arr" aria-hidden="true">›</span>
+          </a>
+        </div>
       </div>
     </div>
   </section>
@@ -1319,11 +1348,6 @@ const faqSchema = {
     background: var(--lufu-warm-white);
     border-top: 1px solid var(--lufu-border);
   }
-  .p2-sec--forest {
-    background: var(--lufu-forest);
-    color: var(--lufu-white);
-    overflow: hidden;
-  }
   :global(#main-content) > .p2-sec--white,
   :global(#main-content) > .p2-sec--warm,
   :global(#main-content) > #solutions.p2-sec--mist {
@@ -1332,22 +1356,12 @@ const faqSchema = {
     background-size: 100% clamp(320px, 34vw, 510px);
     background-repeat: no-repeat;
   }
-  :global(#main-content) > #about.p2-sec--forest {
-    background-image: url("/images/lufu-section-forest.svg");
-    background-position: center top;
-    background-size: 100% 100%;
-    background-repeat: no-repeat;
-  }
   @media (max-width: 760px) {
     :global(#main-content) > .p2-sec--white,
     :global(#main-content) > .p2-sec--warm,
     :global(#main-content) > #solutions.p2-sec--mist {
       background-size: 145% 360px;
       background-position: 65% top;
-    }
-    :global(#main-content) > #about.p2-sec--forest {
-      background-size: 155% 540px;
-      background-position: left top;
     }
   }
   .p2-wrap {
@@ -2062,104 +2076,195 @@ const faqSchema = {
     transform: translateX(3px);
   }
 
-  /* -------------------------------------------------------------------------
-     Section 03 — How LUFU Works (Deep Forest Green #24564B — Satake 2x2 Layout)
-     ------------------------------------------------------------------------- */
-  .p2-title-bar--light h2 {
-    color: var(--lufu-white);
-  }
-  .p2-pill-btn--light {
-    background: transparent;
-    border-color: rgba(255, 255, 255, 0.42);
-    color: var(--lufu-white);
-    box-shadow: none;
-  }
-  .p2-pill-btn--light:hover,
-  .p2-pill-btn--light:focus-visible {
+  /* Section 03 - How LUFU Works */
+  .p2-works {
+    overflow: hidden;
     background: var(--lufu-white);
-    border-color: var(--lufu-white);
-    color: var(--lufu-forest);
   }
-  .p2-forest-motif {
-    position: absolute;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    width: 48%;
-    pointer-events: none;
-    z-index: 1;
-    background: linear-gradient(135deg, rgba(168, 200, 181, 0.08) 0%, rgba(24, 63, 54, 0.24) 100%);
-    clip-path: polygon(28% 0%, 100% 0%, 100% 100%, 0% 100%);
+  .p2-works-canvas::before,
+  .p2-works-canvas::after {
+    animation: none;
+  }
+  .p2-works-wrap {
+    position: relative;
+    max-width: 1820px;
+    margin-inline: auto;
+    padding-inline: var(--lufu-gutter-desktop);
+  }
+  .p2-works h2,
+  .p2-works-intro h3 {
+    margin: 0;
+    color: var(--lufu-forest-dark);
+    font-weight: 700;
+    line-height: 1.12;
+  }
+  .p2-works h2 {
+    margin-bottom: clamp(28px, 3vw, 52px);
+    font-size: clamp(34px, 3.3vw, 60px);
+  }
+  .p2-works h2::before {
+    content: "";
+    display: block;
+    width: clamp(42px, 4vw, 70px);
+    height: 4px;
+    margin-bottom: 14px;
+    background: var(--lufu-forest-dark);
   }
   .p2-works-grid {
     display: grid;
-    grid-template-columns: minmax(0, 42%) minmax(0, 58%);
-    gap: clamp(32px, 4.5vw, 64px);
-    align-items: start;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 3fr);
+    gap: clamp(20px, 2.6vw, 48px);
+    align-items: center;
   }
-  .p2-works-grid--solo {
-    grid-template-columns: 1fr;
-    max-width: 880px;
-  }
-  .p2-works-left {
-    display: flex;
-    flex-direction: column;
-    gap: 26px;
-  }
-  .p2-works-manifesto {
-    margin: 0;
-    font-size: clamp(18px, 1.55vw, 22px);
-    font-weight: 300;
-    line-height: 1.62;
-    color: rgba(255, 255, 255, 0.92);
-  }
-  .p2-works-media {
+  .p2-works-diagram {
     position: relative;
-    border-radius: 12px;
-    overflow: hidden;
-    aspect-ratio: 16 / 10;
-    background: var(--lufu-forest-dark);
-    border: 1px solid rgba(255, 255, 255, 0.14);
   }
-  .p2-works-media img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
+  .p2-works-arcs,
+  .p2-works-logo {
+    position: absolute;
+    top: 50%;
+    left: 48%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
   }
-  .p2-cap-grid {
-    list-style: none;
-    margin: 0;
-    padding: 0;
+  .p2-works-arcs {
+    width: min(40%, 420px);
+    height: auto;
+  }
+  .p2-works-logo {
+    width: clamp(78px, 7.6vw, 140px);
+    height: auto;
+  }
+  .p2-works-pillars {
+    position: relative;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 28px 32px;
-  }
-  .p2-cap-card {
-    padding-top: 20px;
-    border-top: 1px solid rgba(168, 200, 181, 0.34);
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-  .p2-cap-num {
-    font-family: var(--lufu-font-mono);
-    font-size: 12.5px;
-    font-weight: 500;
-    color: var(--lufu-botanical);
-  }
-  .p2-cap-card h3 {
-    margin: 2px 0 0;
-    font-size: 17px;
-    font-weight: 600;
-    color: var(--lufu-white);
-    line-height: 1.35;
-  }
-  .p2-cap-card p {
+    gap: clamp(86px, 7vw, 122px) clamp(12px, 2vw, 36px);
     margin: 0;
-    font-size: 14px;
-    line-height: 1.65;
-    color: rgba(255, 255, 255, 0.78);
+    padding: 0;
+    list-style: none;
+  }
+  .p2-works-pillar {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: clamp(6px, 1vw, 18px);
+    align-items: start;
+  }
+  .p2-works-pillar:nth-child(even) {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+  .p2-works-pillar:nth-child(even) .p2-works-image {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .p2-works-pillar:nth-child(even) .p2-works-copy {
+    grid-column: 2;
+  }
+  .p2-works-copy {
+    grid-row: 1;
+    padding-block: clamp(4px, 0.7vw, 12px);
+    overflow-wrap: anywhere;
+  }
+  .p2-works-number {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+    color: #63794e;
+    font-size: clamp(26px, 2.4vw, 43px);
+    font-style: italic;
+    font-weight: 600;
+    line-height: 1;
+  }
+  .p2-works-number::after {
+    content: "";
+    width: 1px;
+    height: 1em;
+    background: #a3b298;
+    transform: skew(-28deg);
+  }
+  .p2-works-copy h3 {
+    margin: 0 0 8px;
+    color: var(--lufu-graphite);
+    font-size: clamp(17px, 1.35vw, 25px);
+    font-weight: 700;
+    line-height: 1.17;
+  }
+  .p2-works-copy p,
+  .p2-works-intro p {
+    margin: 0;
+    color: var(--lufu-graphite);
+  }
+  .p2-works-copy p {
+    font-size: clamp(14px, 1vw, 18px);
+    line-height: 1.42;
+  }
+  .p2-works-image {
+    display: block;
+    align-self: center;
+    width: 100%;
+    height: auto;
+    object-fit: contain;
+  }
+  .p2-works-photo {
+    mask-image: radial-gradient(ellipse closest-side, #000 65%, transparent 100%);
+  }
+  .p2-works-intro {
+    padding-block: clamp(12px, 2vw, 36px);
+    padding-inline-start: clamp(20px, 2.6vw, 48px);
+    border-inline-start: 1px solid var(--lufu-border);
+  }
+  .p2-works-intro h3 {
+    font-size: clamp(26px, 2.25vw, 42px);
+  }
+  .p2-works-intro p {
+    margin-block: clamp(16px, 1.7vw, 28px) clamp(22px, 2.25vw, 38px);
+    font-size: clamp(16px, 1.25vw, 23px);
+    line-height: 1.5;
+  }
+  .p2-works-intro .p2-pill-btn {
+    min-height: 48px;
+    box-shadow: none;
+    white-space: normal;
+  }
+  @media (max-width: 1080px) {
+    .p2-works-grid {
+      grid-template-columns: 1fr;
+      gap: 36px;
+    }
+    .p2-works-intro {
+      padding: 26px 0 0;
+      border-inline-start: 0;
+      border-block-start: 1px solid var(--lufu-border);
+    }
+  }
+  @media (max-width: 640px) {
+    .p2-works-wrap {
+      padding-inline: var(--lufu-gutter-mobile);
+    }
+    .p2-works-arcs {
+      display: none;
+    }
+    .p2-works-logo {
+      position: static;
+      width: 76px;
+      margin: 0 auto 28px;
+      transform: none;
+    }
+    .p2-works-pillars {
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+    .p2-works-pillar:nth-child(n) {
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+      gap: 16px;
+    }
+    .p2-works-pillar:nth-child(even) .p2-works-copy {
+      grid-column: 1;
+    }
+    .p2-works-pillar:nth-child(even) .p2-works-image {
+      grid-column: 2;
+    }
   }
 
   /* -------------------------------------------------------------------------
@@ -2514,14 +2619,6 @@ const faqSchema = {
     .p2-resources-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-    .p2-works-grid {
-      grid-template-columns: 1fr;
-      gap: 36px;
-    }
-    .p2-works-media {
-      aspect-ratio: 16 / 10;
-      max-height: 420px;
-    }
     .p2-workflow {
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 36px 0;
@@ -2587,8 +2684,7 @@ const faqSchema = {
       justify-content: center;
     }
     .p2-cases,
-    .p2-resources-grid,
-    .p2-cap-grid {
+    .p2-resources-grid {
       grid-template-columns: 1fr;
       gap: 16px;
     }
