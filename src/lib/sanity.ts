@@ -299,6 +299,8 @@ export async function getProducts(lang: LangCode): Promise<ProductItem[]> {
       categoryName: d.categoryName ? pickLocalized(d.categoryName, lang, "") : undefined,
       categorySlug: d.categorySlug ? String(d.categorySlug) : undefined,
       categoryOrder: typeof d.categoryOrder === "number" ? d.categoryOrder : 999,
+      featuredInMenu: typeof d.featuredInMenu === "boolean" ? d.featuredInMenu : undefined,
+      menuOrder: typeof d.menuOrder === "number" ? d.menuOrder : undefined,
       svgKey: fallback?.svgKey || "bagging",
       stage: pickLocalized(d.stage, lang, fallback?.stage || ""),
       modelLabel: d.model || fallback?.modelLabel || "To be confirmed",

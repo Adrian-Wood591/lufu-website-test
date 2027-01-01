@@ -69,3 +69,8 @@ This log preserves the verified historical decisions made between December 2026'
   - **Phase 1**: Replace the floating pill navbar with an `82px` full-width corporate `Header.astro` featuring visual photo-card Mega-Menus for Products and Mushroom Solutions, seamless transparent Header-over-Hero integration on the homepage, Ken Burns / `<video>` Hero with sticky curtain scroll reveal, and restrained `4px`–`12px` architectural radii.
   - **Phase 2**: Streamline `HomeView.astro` to 6 high-impact modules with subtle optical crosshair reticles (`+`), transparent SVG ambient lighting washes, and dark-forest global `Footer.astro`.
   - **Phase 3**: Unify all 14 inner-page templates under `src/styles/inner-pages.css` (`.p3-*` system) with immediate `opacity: 1` static rendering (eliminating `IntersectionObserver` blank-screen risks).
+
+## ADR-12: Bounded Desktop Products Mega-Menu
+
+- The desktop menu renders up to two rows per selection and reuses the existing localized `/products/?cat=<slug>` filter for catalog links.
+- Groups with more than eight published products show up to seven eligible product cards plus a catalog card with the full count. Optional CMS fields control eligibility and order within the menu.

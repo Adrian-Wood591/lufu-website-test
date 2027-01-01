@@ -61,6 +61,7 @@ This document is the technical reference for developers and AI coding agents mai
 1. `productCategory` (`product.ts`) — 6 process-based equipment categories (`order`, `slug`, `name`, `description`). Categories with `0` published referencing products auto-hide their filter pill on `/products/`.
 2. `product` (`product.ts`) — Commercial machinery item:
    - Identity & taxonomy: `code` (internal tracking e.g. `EQ-01`, hidden publicly), `modelNumber` (real public model when confirmed), `slug`, `order`, `featured`, `category` (`-> productCategory`), `processStages` (`-> processStage[]`), `cultivationSystems` (`bag` / `bottle` / `shelf` / `general`).
+   - Desktop Products menu: Optional `featuredInMenu` prioritizes a product when true and excludes its card when false. Unset products remain eligible. Within a priority tier, configured `menuOrder` values sort first in ascending order, with ties and unset values retaining catalog order.
    - Content & media: `name`, `stage` label, `shortSummary`, `overview`, `highlights[]`, `mainImage`, `gallery[]`.
    - Core & custom specs: `capacity`, `power`, `dimensions`, `weight`, `voltage`, `applicableContainer`, plus custom `specifications[]` (`technicalSpec`).
    - Cross-links: `compatibleVarieties` (`-> mushroomVariety[]`), `compatibleSolutions` (`-> solution[]`), `relatedDemos` (`-> equipmentDemo[]`), `downloads` (`-> resourceItem[]`), `editorial`, `seo`.

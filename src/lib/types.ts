@@ -90,6 +90,8 @@ export interface ProductItem {
   categoryName?: string;
   categorySlug?: string;
   categoryOrder?: number;
+  featuredInMenu?: boolean;
+  menuOrder?: number;
   svgKey: "bagging" | "ringcap" | "packaging";
   stage: string;
   modelLabel: string;

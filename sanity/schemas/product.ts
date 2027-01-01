@@ -77,6 +77,20 @@ export const product = defineType({
       group: "shared",
     }),
     defineField({
+      name: "featuredInMenu",
+      title: "桌面产品菜单主推",
+      description: "开启优先展示，关闭排除设备卡片，留空按现有产品顺序参与展示。此设置仅用于桌面 Products 菜单。",
+      type: "boolean",
+      group: "shared",
+    }),
+    defineField({
+      name: "menuOrder",
+      title: "桌面产品菜单排序",
+      description: "在同一主推优先级内，已填写的设备排在留空设备之前，数字越小越靠前。相同数字或都留空时沿用现有产品顺序。",
+      type: "number",
+      group: "shared",
+    }),
+    defineField({
       name: "cultivationSystems",
       title: "适用栽培系统（用于防止袋栽/瓶栽设备错配）",
       type: "array",

@@ -91,7 +91,7 @@ Loaded via Google Fonts in `src/layouts/BaseLayout.astro`:
 - **Desktop**: Full-width bar (`82px`), official horizontal LUFU logo (`152px` width) on the left, 6 primary navigation items (`Products`, `Mushroom Solutions`, `Turnkey Solutions`, `Projects`, `Resources`, `About`), inline SVG Flag Language Switcher (`EN`, `TH`, `HI`, `VI`, `ES`), and high-contrast `Send Inquiry` CTA button.
 - **Seamless Homepage Mode (`seamlessHeader={true}`)**: Over the homepage Hero, the header starts transparent with white text and `lufu-logo-horizontal-white.svg`, transitioning smoothly (`--ease-industrial`) to solid white with `lufu-logo-horizontal.svg` when scrolled (`> 32px`), hovered, or when a Mega-Menu opens.
 - **Visual Mega-Menus**:
-  - **Products Mega-Menu**: Featured equipment spotlight + visual photo cards with `object-fit: contain` thumbnails and direct category/catalog links.
+  - **Products Mega-Menu**: Shares the Solutions container, split, and card geometry. The left column previews populated categories on hover or focus and links to the filtered catalog. The right grid uses four desktop columns and at most two rows. At the compact desktop breakpoint it uses two or three columns when that fits, and keeps four when seven or eight cards are visible. Thumbnails use padded `object-fit: contain` frames.
   - **Mushroom Solutions Mega-Menu**: 6 core variety photo cards (with Latin names) + custom variety / turnkey system quick links.
 - **Mobile Drawer (`<= 1024px`)**: Clean full-height slide-over panel with `<details>` accordions for Products and Solutions, touch-friendly language grid (`>= 44px` tap targets), and sticky bottom Inquiry CTA. Locks `document.body` scroll while open and closes on `Escape`.
 

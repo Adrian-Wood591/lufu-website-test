@@ -236,6 +236,45 @@ for (const p of products) {
 }
 const productGroups = Array.from(productGroupMap.values()).sort((a, b) => a.order - b.order);
 
+const productMenuCopy = {
+  en: { all: "All Equipment", catalog: "View All Equipment", viewAll: "View All", count: (n: number) => `${n} equipment ${n === 1 ? "item" : "items"}` },
+  th: { all: "อุปกรณ์ทั้งหมด", catalog: "ดูอุปกรณ์ทั้งหมด", viewAll: "ดูทั้งหมด", count: (n: number) => `อุปกรณ์ ${n} รายการ` },
+  hi: { all: "सभी उपकरण", catalog: "सभी उपकरण देखें", viewAll: "सभी देखें", count: (n: number) => `${n} उपकरण` },
+  vi: { all: "Tất cả thiết bị", catalog: "Xem tất cả thiết bị", viewAll: "Xem tất cả", count: (n: number) => `${n} thiết bị` },
+  es: { all: "Todos los equipos", catalog: "Ver todos los equipos", viewAll: "Ver todos", count: (n: number) => `${n} ${n === 1 ? "equipo" : "equipos"}` },
+}[lang];
+const productsHref = localePath(lang, "/products/");
+const productMenuGroups = [
+  { name: productMenuCopy.all, href: productsHref, items: products },
+  ...productGroups.flatMap((group) => {
+    const category = group.items.find((product) => product.categorySlug && product.categoryName);
+    return category?.categoryName ? [{
+      name: category.categoryName,
+      href: `${productsHref}?cat=${encodeURIComponent(group.slug)}`,
+      items: group.items,
+    }] : [];
+  }),
+].map((group, index) => {
+  const ranked = group.items
+    .filter((product) => product.featuredInMenu !== false)
+    .sort((a, b) =>
+      Number(b.featuredInMenu === true) - Number(a.featuredInMenu === true) ||
+      (a.menuOrder ?? Infinity) - (b.menuOrder ?? Infinity)
+    );
+  const showCatalog = group.items.length > 8 || ranked.length === 0;
+  const cards = ranked.slice(0, showCatalog ? 7 : 8);
+  return {
+    name: group.name,
+    href: group.href,
+    id: `products-menu-group-${index}`,
+    cards,
+    total: group.items.length,
+    showCatalog,
+    catalogLabel: index === 0 ? productMenuCopy.catalog : `${productMenuCopy.viewAll} · ${group.name}`,
+    columns: Math.max(2, Math.ceil((cards.length + Number(showCatalog)) / 2)),
+  };
+});
+
 const getLangHref = (targetLang: LangCode) => {
   if (alternates) {
     return alternates[targetLang] || localePath(targetLang, langSwitchFallback || "/");
@@ -310,51 +349,69 @@ const navItems = [
                 <div class="mega-wrap" data-mega-panel="products">
                   <div class="mega-panel" role="region" aria-label={item.label}>
                     <div class="lufu-mega-in">
-                      <div class="mega-intro">
+                      <div class="mega-intro mega-intro--products">
                         <span class="mega-title-lg">{item.label}</span>
                         <p>{mega.productsDesc}</p>
-                        <a class="mega-circle-link" href={localePath(lang, "/products/")} aria-label={t.nav.exploreEquipment}>
+                        <ul class="product-menu-categories">
+                          {productMenuGroups.map((group, index) => (
+                            <li>
+                              <a
+                                href={group.href}
+                                data-product-menu-category
+                                aria-controls={group.id}
+                                aria-current={index === 0 ? "true" : undefined}
+                              >{group.name}</a>
+                            </li>
+                          ))}
+                        </ul>
+                        <a class="mega-circle-link" href={productsHref} aria-label={t.nav.exploreEquipment}>
                           <span class="mega-circle-btn" aria-hidden="true">›</span>
                           <span>{t.nav.exploreEquipment}</span>
                         </a>
                       </div>
-                      <div class="mega-visual-sections">
-                        {productGroups.map((grp) => (
-                          <div class="mega-visual-group">
-                            {productGroups.length > 1 && (
-                              <a
-                                class="mega-col-head"
-                                href={`${localePath(lang, "/products/")}?cat=${encodeURIComponent(grp.slug)}`}
-                              >
-                                {grp.name}
+                      <div>
+                        {productMenuGroups.map((group, index) => (
+                          <div
+                            id={group.id}
+                            class="mega-photo-grid mega-photo-grid--sol product-menu-grid"
+                            style={`--product-menu-columns: ${group.columns}`}
+                            hidden={index !== 0}
+                          >
+                            {group.cards.map((p) => (
+                              <a class="mega-photo-card" href={localePath(lang, `/products/${p.slug}/`)}>
+                                <span class="mpc-img">
+                                  {p.imageUrl ? (
+                                    <img
+                                      src={`${p.imageUrl}?auto=format&w=480&q=82`}
+                                      alt=""
+                                      loading="lazy"
+                                    />
+                                  ) : (
+                                    <span class="mpc-svg"><ProductSvg kind={p.svgKey} /></span>
+                                  )}
+                                </span>
+                                <span class="mpc-foot">
+                                  <span class="mpc-text">
+                                    <span class="mpc-title">{p.name}</span>
+                                    {p.stage && <span class="mpc-sub">{p.stage}</span>}
+                                  </span>
+                                  <span class="mpc-chev" aria-hidden="true">›</span>
+                                </span>
+                              </a>
+                            ))}
+                            {group.showCatalog && (
+                              <a class="mega-photo-card" href={group.href}>
+                                <span class="mpc-img product-menu-catalog">
+                                  <span class="mega-circle-btn" aria-hidden="true">›</span>
+                                </span>
+                                <span class="mpc-foot">
+                                  <span class="mpc-text">
+                                    <span class="mpc-title">{group.catalogLabel}</span>
+                                    <span class="mpc-sub">{productMenuCopy.count(group.total)}</span>
+                                  </span>
+                                </span>
                               </a>
                             )}
-                            <div class="mega-photo-grid mega-photo-grid--prod">
-                              {grp.items.map((p) => (
-                                <a class="mega-photo-card" href={localePath(lang, `/products/${p.slug}/`)}>
-                                  <span class="mpc-img">
-                                    {p.imageUrl ? (
-                                      <img
-                                        src={`${p.imageUrl}?auto=format&w=480&h=300&fit=crop&q=82`}
-                                        alt={p.name}
-                                        width="480"
-                                        height="300"
-                                        loading="lazy"
-                                      />
-                                    ) : (
-                                      <span class="mpc-svg"><ProductSvg kind={p.svgKey} /></span>
-                                    )}
-                                  </span>
-                                  <span class="mpc-foot">
-                                    <span class="mpc-text">
-                                      <span class="mpc-title">{p.name}</span>
-                                      {p.stage && <span class="mpc-sub">{p.code ? `${p.code} · ` : ""}{p.stage}</span>}
-                                    </span>
-                                    <span class="mpc-chev" aria-hidden="true">›</span>
-                                  </span>
-                                </a>
-                              ))}
-                            </div>
                           </div>
                         ))}
                       </div>
@@ -632,6 +689,33 @@ const navItems = [
     var items = Array.from(nav.querySelectorAll("[data-mega-item]"));
     var closeTimer = null;
     var activeItem = null;
+    var productsPanel = nav.querySelector('[data-mega-panel="products"]');
+    var productCategories = productsPanel ? Array.from(productsPanel.querySelectorAll("[data-product-menu-category]")) : [];
+
+    function selectProductCategory(selected) {
+      productCategories.forEach(function (link) {
+        var selectedCategory = link === selected;
+        var grid = document.getElementById(link.getAttribute("aria-controls"));
+        grid.hidden = !selectedCategory;
+        if (selectedCategory) link.setAttribute("aria-current", "true");
+        else link.removeAttribute("aria-current");
+      });
+    }
+
+    productCategories.forEach(function (link) {
+      link.addEventListener("pointerenter", function (e) {
+        if (e.pointerType === "mouse") selectProductCategory(link);
+      });
+      link.addEventListener("focus", function () { selectProductCategory(link); });
+      link.addEventListener("keydown", function (e) {
+        if (e.key !== "ArrowRight") return;
+        var firstCard = document.getElementById(link.getAttribute("aria-controls")).querySelector("a");
+        if (firstCard) {
+          e.preventDefault();
+          firstCard.focus();
+        }
+      });
+    });
 
     var headerEl = document.getElementById("siteHeader");
     var backdropEl = document.getElementById("megaBackdrop");
@@ -659,6 +743,7 @@ const navItems = [
         closeTimer = null;
       }
       if (activeItem === li) return;
+      if (li.contains(productsPanel) && productCategories.length) selectProductCategory(productCategories[0]);
       items.forEach(function (other) {
         if (other !== li) {
           other.classList.remove("is-open");
@@ -1062,14 +1147,6 @@ const navItems = [
   }
 
   /* Satake-style Large Visual Photo Cards in Mega-Menu */
-  .mega-visual-sections {
-    display: grid;
-    gap: 28px;
-  }
-  .mega-visual-group {
-    display: grid;
-    gap: 14px;
-  }
   .mega-photo-grid {
     display: grid;
     gap: 20px;
@@ -1168,6 +1245,89 @@ const navItems = [
   .mega-photo-card:focus-visible .mpc-chev {
     color: var(--lufu-forest);
     transform: translateX(3px);
+  }
+
+  .mega-intro--products {
+    gap: 10px;
+  }
+  .product-menu-categories {
+    display: grid;
+    align-items: start;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .product-menu-categories a {
+    display: block;
+    min-height: 0;
+    padding: 5px 8px;
+    border-radius: var(--lufu-radius-sm);
+    color: var(--lufu-graphite);
+    font-size: 13px;
+    line-height: 1.3;
+    text-decoration: none;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .product-menu-categories a[aria-current="true"] {
+    background: var(--lufu-warm-white);
+    color: var(--lufu-forest);
+    box-shadow: inset 2px 0 var(--lufu-forest);
+    font-weight: 600;
+  }
+  .product-menu-categories a:focus-visible,
+  .product-menu-grid a:focus-visible {
+    outline: 2px solid var(--lufu-forest);
+    outline-offset: 2px;
+  }
+  .product-menu-grid[hidden] {
+    display: none;
+  }
+  .product-menu-grid .mpc-img {
+    background: var(--lufu-white);
+  }
+  .product-menu-grid .mpc-img img {
+    box-sizing: border-box;
+    padding: 10px;
+    object-fit: contain;
+    transform: none;
+  }
+  .product-menu-grid .mpc-foot {
+    min-height: calc(2 * 14px * 1.35 + 2px + 12px * 1.4);
+  }
+  .product-menu-grid .mpc-title {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+  }
+  .product-menu-grid .mpc-sub {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .product-menu-grid .product-menu-catalog {
+    display: grid;
+    place-items: center;
+    background: var(--lufu-warm-white);
+  }
+  .product-menu-grid a:hover .mega-circle-btn,
+  .product-menu-grid a:focus-visible .mega-circle-btn {
+    background: var(--lufu-forest);
+    border-color: var(--lufu-forest);
+    color: var(--lufu-white);
+  }
+  @media (max-width: 1279px) {
+    .product-menu-grid {
+      grid-template-columns: repeat(var(--product-menu-columns), minmax(0, 255px));
+    }
+  }
+  @media (max-height: 680px) {
+    [data-mega-panel="products"] .mega-panel {
+      padding-block: 24px;
+    }
   }
   .mega-all {
     display: inline-flex !important;
